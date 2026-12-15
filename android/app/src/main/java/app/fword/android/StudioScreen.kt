@@ -151,8 +151,8 @@ private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () 
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(c.title + if (session.hasUnsavedChanges) " •" else "", fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).clickable(onClick = onRename).testTag("songTitle"))
-        IconButton({ session.undo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.editor.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
-        IconButton({ session.redo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.editor.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
+        IconButton({ session.undo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
+        IconButton({ session.redo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
         IconButton(onPractice, Modifier.size(40.dp)) { Icon(Icons.Filled.SelfImprovement, "Practice mode") }
         Box {
             IconButton({ menu = true }, Modifier.size(40.dp).testTag("songMenu")) { Icon(Icons.Filled.MoreVert, "Song menu") }

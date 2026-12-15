@@ -38,7 +38,11 @@ class StudioSession(composition: Composition, recordID: String?, val warnings: L
     var lastError by mutableStateOf<String?>(null)
     var revision by mutableIntStateOf(0); private set
 
-    val composition: Composition get() = editor.composition
+    // Reading `revision` (Compose state) makes every reader recompose after an edit, undo or redo;
+    // the editor's own fields are plain values Compose cannot observe.
+    val composition: Composition get() = revision.let { editor.composition }
+    val canUndo: Boolean get() = revision.let { editor.canUndo }
+    val canRedo: Boolean get() = revision.let { editor.canRedo }
     val selectedNote: NoteEvent? get() = (selection as? ScoreSelection.Note)?.let { s -> composition.notes.firstOrNull { it.id == s.id } }
 
     /** Runs an edit; on failure the song is unchanged and the reason is shown. */
