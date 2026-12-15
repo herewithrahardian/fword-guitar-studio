@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -59,7 +58,7 @@ class AppTourTest {
         // Generate with the built-in local generator (no server configured).
         compose.onNodeWithTag("tab_Generate").performClick()
         shot("02-generate-parameters")
-        compose.onNodeWithTag("generateButton").performScrollTo().performClick()
+        compose.onNodeWithTag("generateButton").performClick()
         compose.waitUntil(30_000) { vm.tab == AppTab.STUDIO && vm.session != null }
         waitForTag("score")
         shot("03-studio")
@@ -149,7 +148,8 @@ class AppTourTest {
         compose.onNodeWithTag("tab_Settings").performClick()
         shot("13-settings")
         compose.onNodeWithTag("tab_Home").performClick()
-        compose.onNodeWithText(c.title).assertExists()
+        // The title shows twice on Home: the song open in the Studio and the same song under Recent.
+        assertEquals(2, compose.onAllNodes(hasText(c.title)).fetchSemanticsNodes().size)
         shot("14-home-recent")
         assertNotNull(vm.session)
         assertNotEquals(0, vm.library.size)

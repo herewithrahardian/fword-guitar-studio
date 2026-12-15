@@ -19,28 +19,32 @@ echo "== Release smoke test (R8 build)"
 adb uninstall $APP.test || true
 adb uninstall $APP || true
 adb install -r app/build/outputs/apk/release/app-release.apk
+# Each step must succeed; the first failure stops the smoke test (set -e does not apply inside `if`).
+step() { echo "+ $*"; "$@" || { echo "step failed: $*"; return 1; }; }
 smoke() {
-  set -e
-  adb shell am start -W -n $APP/app.fword.android.MainActivity
-  python3 ci/uia.py tap id:tab_Generate
-  python3 ci/uia.py tap id:generateButton
-  python3 ci/uia.py wait id:playButton 60
-  python3 ci/uia.py tap id:playButton; sleep 2; python3 ci/uia.py tap id:playButton
-  python3 ci/uia.py tap id:songMenu
-  python3 ci/uia.py tap id:saveSong
+  step adb shell am start -W -n $APP/app.fword.android.MainActivity || return 1
+  step python3 ci/uia.py tap id:tab_Generate || return 1
+  step python3 ci/uia.py tap id:generateButton || return 1
+  step python3 ci/uia.py wait id:playButton 60 || return 1
+  step python3 ci/uia.py tap id:playButton || return 1
+  sleep 2
+  step python3 ci/uia.py tap id:playButton || return 1
+  step python3 ci/uia.py tap id:songMenu || return 1
+  # Menu items live in a popup window, where test tags are not exposed as resource ids: tap by text.
+  step python3 ci/uia.py tap "text:Save to Library" || return 1
   sleep 1
   adb exec-out screencap -p > "$OUT/screens/r1-release-studio.png"
-  adb shell am force-stop $APP
-  adb shell am start -W -n $APP/app.fword.android.MainActivity
-  python3 ci/uia.py tap id:tab_Library
-  python3 ci/uia.py wait desc:"Song actions" 20
+  step adb shell am force-stop $APP || return 1
+  step adb shell am start -W -n $APP/app.fword.android.MainActivity || return 1
+  step python3 ci/uia.py tap id:tab_Library || return 1
+  step python3 ci/uia.py wait "desc:Song actions" 20 || return 1
   adb exec-out screencap -p > "$OUT/screens/r2-release-library-after-restart.png"
-  python3 ci/uia.py tap desc:"Song actions"
-  python3 ci/uia.py tap text:"Open in Studio"
-  python3 ci/uia.py wait id:playButton 20
+  step python3 ci/uia.py tap "desc:Song actions" || return 1
+  step python3 ci/uia.py tap "text:Open in Studio" || return 1
+  step python3 ci/uia.py wait id:playButton 20 || return 1
   adb exec-out screencap -p > "$OUT/screens/r3-release-reopened.png"
 }
-if (smoke) > "$OUT/release-smoke.txt" 2>&1; then echo "release smoke: OK" | tee -a "$OUT/release-smoke.txt"; else echo "release smoke: FAILED" | tee -a "$OUT/release-smoke.txt"; status=1; fi
+if smoke > "$OUT/release-smoke.txt" 2>&1; then echo "release smoke: OK" | tee -a "$OUT/release-smoke.txt"; else echo "release smoke: FAILED" | tee -a "$OUT/release-smoke.txt"; status=1; fi
 cat "$OUT/release-smoke.txt"
 
 adb logcat -d > "$OUT/logcat.txt" || true

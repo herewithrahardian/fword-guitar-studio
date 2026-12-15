@@ -2,22 +2,24 @@
 
 Tanggal: 15 Desember 2026.
 
-Dua lingkungan dipakai:
+Lingkungan:
 
-- **Container Linux** (Ubuntu 24.04, Swift 6.0.3, Node 22) — untuk menulis kode, tes core dan tes backend.
-- **GitHub Actions `macos-15`** — Xcode 16.4 (Swift 6.1.2, SDK iOS 18.5), simulator **iPhone 17 Pro, iOS 26.2**. Workflow: [`.github/workflows/build.yml`](../.github/workflows/build.yml). Hasil tiap run ada di branch `ci-results`.
+- **Container Linux** (Ubuntu 24.04, Swift 6.0.3, Node 22, JDK 21, Android SDK 35): menulis kode, tes core Swift dan Kotlin, tes backend, build APK.
+- **GitHub Actions `macos-15`**: Xcode 16.4 (Swift 6.1.2, SDK iOS 18.5), simulator **iPhone 17 Pro, iOS 26.2**. Workflow [`build.yml`](../.github/workflows/build.yml); hasil di branch `ci-results`.
+- **GitHub Actions `ubuntu-latest`**: JDK 17, emulator **Android 13 (API 33, google_apis, x86_64)**. Workflow [`android.yml`](../.github/workflows/android.yml); hasil di branch `ci-results-android`, APK di release `android-latest`.
+- **GitHub Actions `ubuntu-latest`**: Python 3.12 + PyTorch CPU + Demucs. Workflow [`transcriber.yml`](../.github/workflows/transcriber.yml).
 
 ## Ringkasan
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` | `swift test` di Linux **dan** di macOS (CI), plus di simulator iOS lewat skema Xcode | **44 tes, 0 gagal** di ketiganya |
-| Backend (Node 22 + TypeScript) | `npm test` (`tsc` + `node --test`) di Linux dan CI | **28 tes, 0 gagal** |
-| Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `effort: high`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON lagu |
-| Aplikasi iOS (`App/`) | `xcodebuild test` di CI, SDK iOS 18.5, target iOS 18.0 | **Build berhasil**, 0 error. Sisa 1 warning dari asset catalog untuk model simulator baru (tidak berpengaruh). |
-| Tes aplikasi `FWordTests` | Simulator | **6 tes, 0 gagal** |
-| Tes UI `FWordUITests` | Simulator, aplikasi sungguhan dijalankan | **1 tes (tur semua halaman), 0 gagal** |
-| **Total di simulator** | | **51 tes, 0 gagal** |
+| Mesin inti `FWordCore` (Swift) | `swift test` di Linux dan macOS (CI), plus di simulator iOS | **55 tes, 0 gagal** |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Build berhasil · **12 tes app + 2 tur UI, 0 gagal** · IPA dibuat |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **51 tes, 0 gagal** |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator; smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** · emulator: lihat [Android](#android) |
+| Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **44 tes, 0 gagal** |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **11 tes, 0 gagal** + end-to-end lolos |
+| Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
 ## Riwayat build CI
 
@@ -50,7 +52,41 @@ Tes ini menjalankan aplikasi sungguhan dan memeriksa alur utama dari awal sampai
 
 Screenshot pilihan disimpan di [`docs/screenshots/`](screenshots/); set lengkap dari run terakhir ada di branch `ci-results`.
 
-## Tes mesin inti (44)
+## Android
+
+### Tes JVM aplikasi (11)
+
+- **Saran dari link (3)**: nilai yang dikenal diterapkan; nilai tak dikenal mempertahankan setting sekarang; scale harus cocok dengan mode key, tempo dibatasi 40–220.
+- **Library (2)**: simpan → daftar → hapus; file rusak dihitung dan tidak dihapus diam-diam.
+- **Klien server (6)**, terhadap server HTTP tiruan dengan bentuk jawaban dari `backend/src/server.ts`: token bearer dikirim (dan tidak dikirim bila kosong); field tambahan diabaikan; pesan error server ditampilkan; `link-info` dan `transcribe` (unggah file) di-parse; jawaban yang tidak sesuai dilaporkan dengan jelas.
+
+### Tur UI di emulator (`android/app/src/androidTest/.../AppTourTest.kt`)
+
+Aplikasi debug sungguhan, dengan izin mikrofon diberikan:
+
+1. Home → Generate → **Generate** (Local Generator) → Studio terbuka, lagu berlabel Local Generator.
+2. **Play** → playhead bergerak, tanpa error audio → pause.
+3. Posisi not pertama dihitung dari layout notasi, lalu TAB **diketuk** di posisi itu → editor terbuka untuk not tersebut.
+4. **+½** menaikkan pitch satu semitone → **Undo** mengembalikannya.
+5. Practice → preset **75 %** → kecepatan playback 0,75.
+6. Menu → **Save to Library** → lagu muncul di My Library.
+7. Generate → Audio → Voice → **Record** 2,5 detik dari mikrofon emulator → **Stop** → **Transcribe** → proses selesai (melodi atau pesan "tidak ada not").
+8. Panel Full song dan Link tanpa server; Settings; Home menampilkan lagu terakhir.
+
+### Smoke test build release (`android/ci/emulator-tests.sh`)
+
+APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan dengan UiAutomator: Generate → Play → Save → aplikasi dimatikan paksa dan dibuka lagi → lagu masih ada di Library → dibuka lagi di Studio. Ini memeriksa bahwa R8 tidak merusak serialisasi library. Logcat diperiksa: tidak boleh ada `FATAL EXCEPTION`.
+
+### Riwayat CI Android
+
+| Commit | Hasil | Catatan |
+|---|---|---|
+| `cc533a9` | Build + 62 tes JVM lolos; emulator tidak jalan | Runner kehabisan disk untuk membuat AVD (tersedia 3,1 GB, perlu 7,4 GB). |
+| `b0b5b1a` | Tur UI gagal di langkah 1; smoke test salah melapor "OK" | Tes memanggil `performScrollTo` pada tombol yang tidak di dalam scroll. Skrip smoke test mengabaikan langkah gagal (`set -e` tidak berlaku di dalam `if`), sehingga tidak terlihat bahwa ketukan **Save** tidak terjadi (item menu ada di jendela popup tanpa resource id). Screenshot emulator 320 dp juga menunjukkan judul dan label "Local Generator" di Studio terpotong, dan label tab "Generate" terbungkus dua baris: bar atas Studio dibuat dua baris. Ditemukan juga bahwa perekam hanya mencoba sumber audio `UNPROCESSED` (tidak didukung banyak HP); sekarang ada cadangan `VOICE_RECOGNITION` → `MIC`. |
+
+## Tes mesin inti Swift (55)
+
+Port Kotlin (`android/core`, 51 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
@@ -62,16 +98,26 @@ Screenshot pilihan disimpan di [`docs/screenshots/`](screenshots/); set lengkap 
 | Audio (3) | render offline semua voice terdengar & tanpa clipping/NaN; pitch not sintetis A3 = 220 Hz ±4; jadwal loop, count-in, hanya gitar (+ klik metronom opsional) |
 | Ekspor (3) | MIDI round-trip (jumlah not, tempo, birama, program gitar); MusicXML well-formed, jumlah not dan total durasi per staff cocok; header & panjang WAV |
 | Kontrak AI (4) | round-trip lagu ↔ kontrak; contoh event dari spesifikasi; output AI buruk diperbaiki atau ditolak; request membawa rentang yang bisa dimainkan |
+| Transkripsi (11) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah; suara dipindah ke rentang gitar; diam & noise → tidak ada not; menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
 
-## Tes aplikasi (6)
+## Tes aplikasi iPhone (12)
 
-Klien backend dengan `URLProtocol` stub: request membawa token bearer dan kontrak yang benar; lagu dari server diberi label Cloud AI; error server → fallback ke Local Generator dengan alasan; offline → fallback; lagu rusak dari server → fallback; `GET /health` memeriksa versi kontrak.
+- **Klien backend (6)** dengan `URLProtocol` stub: request membawa token bearer dan kontrak yang benar; lagu dari server diberi label Cloud AI; error server → fallback ke Local Generator dengan alasan; offline → fallback; lagu rusak dari server → fallback; `GET /health` memeriksa versi kontrak.
+- **Audio & link (6)**: file WAV diimpor dan ditranskripsi di perangkat; file rusak memberi pesan jelas; lagu penuh mengunggah file lalu menyusun not dari server; error transkripsi server ditampilkan; saran dari link mengisi setting; nilai saran tak dikenal mempertahankan setting.
 
-## Tes backend (28)
+Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Full song (unggah dinonaktifkan tanpa server) dan Link.
+
+## Tes backend (44)
 
 - **Validator (13)** — 4 fixture yang dibuat oleh core Swift aplikasi (4/4, 6/8 + capo, Drop D solo blues, 3/4 Eb Standard 32 bar) lolos validasi server; penolakan bar/tempo/birama salah, nada di luar jangkauan, chord & tumpang tindih, timing di luar grid, not melewati akhir, aturan teknik, section; triplet desimal diterima; nada di luar key hanya peringatan.
 - **Composer (7)** — lagu valid dikembalikan dengan model yang menjawab; lagu rusak dikirim kembali ke Claude sekali (giliran assistant dipertahankan); menyerah setelah satu perbaikan gagal; `refusal` dan `max_tokens` ditangani; error SDK dipetakan tanpa membocorkan kredensial; normalisasi; prompt memuat semua parameter dan aturan orisinalitas.
 - **Server HTTP (8)** — `/health`; `/v1/generate` sukses; token salah → 401; request tidak valid, JSON rusak, body terlalu besar ditolak sebelum memanggil Claude; error diteruskan sebagai JSON; rate limit; reset jendela rate limit; 404/405.
+- **Link-info (10)** — platform yang didukung dikenali dan link dinormalisasi; host lain, skema lain dan trik alamat ditolak (tidak ada fetch sembarangan); metadata oEmbed dibaca dari endpoint tetap platform lalu Claude ditanya; Instagram tanpa token Meta tidak mengirim request; Instagram dengan token memakai Graph oEmbed; video privat/dihapus memberi error jelas kecuali pengguna mendeskripsikannya; refusal & output buruk; saran dibatasi; metadata dikutip sebagai data JSON di prompt; endpoint HTTP.
+- **Transcribe (6)** — audio diteruskan dengan token bersama dan not dikembalikan; auth, stem, tipe, ukuran dan body kosong diperiksa sebelum diteruskan; error transcriber diteruskan; sibuk, token tidak cocok, crash dan jawaban buruk dipetakan; transcriber tidak dikonfigurasi / tidak terjangkau; rate limit terpisah.
+
+## Tes transcriber Python (11 + end-to-end)
+
+Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu; dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7); dengan Demucs sungguhan (recall ≥ 0,6); server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal). Tes end-to-end di CI: MP3 → server Node → transcriber dengan Demucs → not.
 
 ## Pemeriksaan manual
 
@@ -82,9 +128,12 @@ Klien backend dengan `URLProtocol` stub: request membawa token bearer dan kontra
 
 ## Belum dites
 
-1. **iPhone fisik** — semua tes berjalan di simulator. Belum ada yang memasang aplikasi di perangkat sungguhan.
-2. **Suara** — playback berjalan di simulator (tombol berubah, playhead bergerak), tetapi suaranya tidak didengar oleh manusia; latensi dan interupsi audio (telepon, headphone dicabut) belum dicoba.
+1. **Perangkat fisik** — iPhone dites di simulator, Android di emulator. Belum ada yang memasang aplikasi di perangkat sungguhan.
+2. **Suara** — playback berjalan di simulator dan emulator (playhead bergerak), tetapi suaranya tidak didengar oleh manusia; latensi dan interupsi audio (telepon, headphone dicabut) belum dicoba.
+7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan.
+8. **Link sungguhan** — endpoint oEmbed YouTube/TikTok/Spotify dll. hanya dites dengan jawaban tiruan.
+9. **Android: impor file dan share sheet** — pemilih file dan menu bagikan sistem tidak dikendalikan oleh tes; dekode MediaCodec belum dijalankan oleh tes.
 3. **Simulator iOS 18** — CI memakai simulator iOS 26.2 dengan SDK iOS 18.5 dan target iOS 18.0; belum dijalankan di simulator iOS 18.x.
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
-6. Edit lanjutan dari UI (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk oleh tes; logikanya dites di core.
+6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.

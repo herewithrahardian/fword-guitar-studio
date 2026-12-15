@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -146,24 +147,15 @@ private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () 
     val scope = rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf<String?>(null) }
+    // Two rows so the title, badge and controls fit on narrow phones (320 dp and up).
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).clickable(onClick = onRename)) {
-            Text(c.title + if (session.hasUnsavedChanges) " •" else "", fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("songTitle"))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SourceBadge(c.source)
-                Spacer(Modifier.width(6.dp))
-                Text("${c.key.displayName} · ${c.tempo} BPM · ${c.timeSignature.displayName}", fontSize = 12.sp, color = FColors.textSecondary, maxLines = 1)
-            }
-        }
-        if (session.warnings.isNotEmpty() || session.localReason != null || c.sourceDetail != null) {
-            IconButton(onInfo) { Icon(Icons.Filled.Info, "Generation notes", tint = FColors.warning) }
-        }
-        IconButton({ session.undo(); vm.compositionDidChange() }, enabled = session.editor.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
-        IconButton({ session.redo(); vm.compositionDidChange() }, enabled = session.editor.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
-        IconButton(onPractice) { Icon(Icons.Filled.SelfImprovement, "Practice mode") }
+        Text(c.title + if (session.hasUnsavedChanges) " •" else "", fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).clickable(onClick = onRename).testTag("songTitle"))
+        IconButton({ session.undo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.editor.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
+        IconButton({ session.redo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.editor.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
+        IconButton(onPractice, Modifier.size(40.dp)) { Icon(Icons.Filled.SelfImprovement, "Practice mode") }
         Box {
-            IconButton({ menu = true }, Modifier.testTag("songMenu")) { Icon(Icons.Filled.MoreVert, "Song menu") }
+            IconButton({ menu = true }, Modifier.size(40.dp).testTag("songMenu")) { Icon(Icons.Filled.MoreVert, "Song menu") }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(if (session.recordID == null) "Save to Library" else "Save") }, { menu = false; vm.save() }, Modifier.testTag("saveSong"))
                 DropdownMenuItem({ Text("Rename") }, { menu = false; onRename() })
@@ -185,6 +177,15 @@ private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () 
                 DropdownMenuItem({ Text("Zoom in") }, { vm.settings.updateScoreZoom(vm.settings.scoreZoom + 0.1) })
                 DropdownMenuItem({ Text("Zoom out") }, { vm.settings.updateScoreZoom(vm.settings.scoreZoom - 0.1) })
             }
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+        SourceBadge(c.source)
+        Spacer(Modifier.width(8.dp))
+        Text("${c.key.displayName} · ${c.tempo} BPM · ${c.timeSignature.displayName}", fontSize = 12.sp, color = FColors.textSecondary,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (session.warnings.isNotEmpty() || session.localReason != null || c.sourceDetail != null) {
+            IconButton(onInfo, Modifier.size(32.dp)) { Icon(Icons.Filled.Info, "Generation notes", tint = FColors.warning) }
         }
     }
     exporting?.let { Footnote("Preparing $it…") }

@@ -137,7 +137,7 @@ fun Notice(text: String, color: Color = FColors.warning, icon: ImageVector? = nu
 @Composable
 fun SourceBadge(source: GenerationSource) {
     val c = sourceColor(source)
-    Text(source.shortLabel, color = c, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+    Text(source.shortLabel, color = c, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
         modifier = Modifier.border(BorderStroke(1.dp, c.copy(alpha = 0.6f)), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
 }
 

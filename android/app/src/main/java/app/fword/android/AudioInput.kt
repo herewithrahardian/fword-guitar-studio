@@ -61,10 +61,17 @@ class AudioRecorder {
         error = null
         buffer.clear()
         val min = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT)
-        val r = try {
-            AudioRecord(MediaRecorder.AudioSource.UNPROCESSED.takeIf { android.os.Build.VERSION.SDK_INT >= 24 } ?: MediaRecorder.AudioSource.MIC,
-                sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, maxOf(min, 8192 * 4))
-        } catch (e: Exception) { null }
+        // Raw input when the device offers it (no gain control or noise suppression, best for pitch);
+        // otherwise the voice-recognition source (usually also unprocessed), then the plain microphone.
+        val sources = listOf(MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)
+        var r: AudioRecord? = null
+        for (source in sources) {
+            val candidate = try {
+                AudioRecord(source, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, maxOf(min, 8192 * 4))
+            } catch (e: Exception) { null }
+            if (candidate?.state == AudioRecord.STATE_INITIALIZED) { r = candidate; break }
+            candidate?.release()
+        }
         if (r == null || r.state != AudioRecord.STATE_INITIALIZED) {
             r?.release()
             error = "The microphone could not be opened."
@@ -80,7 +87,8 @@ class AudioRecorder {
             var sinceUpdate = 0
             while (running) {
                 val n = r.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
-                if (n <= 0) continue
+                if (n < 0) { main.post { error = "The microphone stopped delivering audio (code $n)."; stop() }; break }
+                if (n == 0) continue
                 buffer.append(chunk, n)
                 sinceUpdate += n
                 if (sinceUpdate >= sampleRate / 10) {

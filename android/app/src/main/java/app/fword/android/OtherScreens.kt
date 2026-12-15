@@ -69,13 +69,16 @@ fun HomeScreen(vm: AppViewModel) {
         Spacer(Modifier.height(20.dp))
         PrimaryButton("NEW MELODY", Modifier.testTag("newMelody"), icon = Icons.Filled.AutoAwesome) { vm.tab = AppTab.GENERATE }
         Spacer(Modifier.height(10.dp))
-        Card {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.GraphicEq, null, tint = FColors.mutedBlue)
-                Text("  Record or import audio → melody", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clickable { vm.tab = AppTab.GENERATE })
+        Row(Modifier.fillMaxWidth().background(FColors.surface, RoundedCornerShape(16.dp)).clickable { vm.tab = AppTab.GENERATE }.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.GraphicEq, null, tint = FColors.mutedBlue)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text("Record or import audio", fontWeight = FontWeight.SemiBold)
+                SmallLabel("Play guitar or sing; F WORD writes the notes and TAB.")
             }
-            SmallLabel(vm.generationModeDescription)
         }
+        Spacer(Modifier.height(10.dp))
+        Footnote(vm.generationModeDescription)
         vm.session?.let { s ->
             SectionHeader("Open in Studio")
             SongRow(s.composition.title, s.composition.source, "${s.composition.key.displayName} · ${s.composition.tempo} BPM") { vm.tab = AppTab.STUDIO }

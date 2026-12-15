@@ -2,7 +2,7 @@
 
 Legenda: ✅ dites otomatis (unit test) · 🟢 berjalan di simulator iPhone (tes UI / dilihat di screenshot) · 🟡 dikompilasi untuk iOS, belum dijalankan oleh tes · ❌ belum ada
 
-Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum ada yang diuji di iPhone fisik.
+Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum ada yang diuji di iPhone fisik. Status versi Android ada di bagian [Android](#android) di bawah.
 
 ## Generator
 
@@ -15,6 +15,27 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 | Struktur lagu (intro/verse/pre-chorus/chorus/bridge/solo/outro) | ✅ |
 | Validasi range, durasi, posisi ketukan, tempo, key, tuning, playability (app & server) | ✅ |
 | Orisinalitas | Prompt server melarang mengutip/meniru melodi yang ada; generator lokal menyusun dari aturan, bukan dari database lagu. Tidak ada pemeriksaan kemiripan otomatis terhadap lagu berhak cipta. |
+
+## Audio → melodi
+
+| Fitur | Status |
+|---|---|
+| Rekam dari mikrofon (gitar atau suara, maks. 3 menit) dengan level dan nada yang sedang terdengar | 🟢 tombol & izin mikrofon · 🟡 rekaman sungguhan belum dilakukan di simulator |
+| Impor file audio (MP3, M4A, WAV, AIFF, FLAC, CAF; maks. 10 menit) dan transkripsi di perangkat | ✅ WAV diimpor & ditranskripsi (tes app) |
+| Deteksi pitch (YIN), segmentasi not, perkiraan tempo & key, kuantisasi, suara dipindah ke rentang gitar, pemetaan senar/fret | ✅ (lagu sintetis dengan not yang diketahui; diam & noise → "tidak ada not") |
+| Lagu penuh: unggah ke server → Demucs memisahkan stem → basic-pitch membaca nada → aplikasi menyusun notasi + TAB | ✅ alur app (server tiruan) · ✅ server end-to-end dengan MP3 sintetis dan Demucs sungguhan di CI |
+| Hasil diberi label "Transcription" (di perangkat / server), bukan AI | ✅ |
+| Akurasi pada rekaman nyata | Belum diukur. Lagu sintetis: recall ≥ 0,9 (melodi solo), ≥ 0,6 (melodi di dalam mix band + Demucs). Rekaman nyata dengan reverb, akor atau beberapa instrumen akan lebih buruk. Hasilnya selalu perkiraan dan bisa diedit. |
+
+## Link → inspirasi gaya
+
+| Fitur | Status |
+|---|---|
+| YouTube, TikTok, Spotify, SoundCloud, Vimeo: judul & artis dari oEmbed resmi | ✅ server (oEmbed tiruan) · 🟡 oEmbed sungguhan belum dipanggil di CI |
+| Instagram | Hanya jika server punya token Meta oEmbed; tanpa itu server menjawab dengan jelas |
+| Claude menyarankan genre, mood, style, key, scale, tempo, birama dari metadata | ✅ (Claude tiruan) · 🟡 Claude sungguhan |
+| Mengunduh atau menganalisis audio dari link | ❌ sengaja tidak dilakukan (ketentuan platform & hak cipta) |
+| Host lain / alamat internal ditolak (SSRF) | ✅ |
 
 ## Notasi & TAB
 
@@ -81,8 +102,29 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 | Default voice, count-in, volume metronom, auto-scroll, ukuran notasi | 🟢 tampil |
 | Halaman lisensi (Bravura OFL) dan cara kerja | 🟡 |
 
+## Android
+
+Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port dari `FWordCore` dan memakai tes yang sama. Legenda Android: ✅ unit test JVM · 🟩 dijalankan oleh tur UI di emulator Android (API 33) · 🟨 dikompilasi, belum dijalankan oleh tes.
+
+| Fitur | Status |
+|---|---|
+| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi, kontrak AI | ✅ 51 tes |
+| Generate dari parameter (Local Generator; Cloud AI lewat server) | 🟩 lokal · ✅ klien server (server tiruan) |
+| Studio: notasi + TAB, play/pause, playhead | 🟩 |
+| Ketuk not di TAB → editor; ubah pitch; undo | 🟩 |
+| Practice: buka, preset kecepatan | 🟩 |
+| Simpan ke library; lagu tetap ada setelah aplikasi ditutup dan dibuka lagi (build release R8) | 🟩 |
+| Rekam dari mikrofon emulator → transkripsi di perangkat | 🟩 alur berjalan (mikrofon emulator memberi diam/noise, jadi hasilnya pesan "tidak ada not" atau melodi pendek) |
+| Impor file audio (MediaCodec) | 🟨 pemilih file sistem tidak bisa dikendalikan oleh tes |
+| Lagu penuh & link | ✅ klien (server tiruan) · 🟩 tampilan tanpa server |
+| Ekspor MIDI/MusicXML/WAV | ✅ core |
+| Ekspor PDF dan share sheet | 🟨 |
+| Settings, token terenkripsi (Android Keystore), lisensi | 🟩 tampil · 🟨 simpan token |
+| Landscape / tablet | 🟨 tata letak mengikuti lebar layar, belum dites |
+
 ## Risiko yang diketahui
 
-- Belum diuji di iPhone fisik; suara AVAudioEngine belum didengar oleh manusia.
+- Belum diuji di iPhone atau HP Android fisik; suara (AVAudioEngine / AudioTrack) belum didengar oleh manusia.
+- Transkripsi rekaman nyata belum diukur akurasinya; selalu perkiraan.
 - Kualitas musikal Cloud AI belum dinilai dengan permintaan Claude sungguhan.
 - Synth physical-model terdengar wajar di render offline, tetapi belum dinilai di perangkat; karakter suaranya bukan rekaman gitar asli.

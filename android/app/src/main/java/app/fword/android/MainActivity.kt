@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 
@@ -62,7 +63,7 @@ fun AppRoot(vm: AppViewModel) {
                     Triple(AppTab.STUDIO, "Studio", Icons.Filled.MusicNote), Triple(AppTab.LIBRARY, "Library", Icons.Filled.LibraryMusic),
                     Triple(AppTab.SETTINGS, "Settings", Icons.Filled.Settings),
                 ).forEach { (tab, label, icon) ->
-                    NavigationBarItem(selected = vm.tab == tab, onClick = { vm.tab = tab }, icon = { Icon(icon, null) }, label = { Text(label) },
+                    NavigationBarItem(selected = vm.tab == tab, onClick = { vm.tab = tab }, icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1, softWrap = false, fontSize = 11.sp) },
                         modifier = Modifier.testTag("tab_$label"),
                         colors = NavigationBarItemDefaults.colors(selectedIconColor = FColors.accent, selectedTextColor = FColors.accent, indicatorColor = FColors.accentSoft,
                             unselectedIconColor = FColors.textSecondary, unselectedTextColor = FColors.textSecondary))
