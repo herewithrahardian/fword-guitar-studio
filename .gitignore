@@ -7,3 +7,6 @@ xcuserdata/
 backend/node_modules/
 backend/dist/
 backend/.env
+__pycache__/
+*.pyc
+transcriber/.venv/

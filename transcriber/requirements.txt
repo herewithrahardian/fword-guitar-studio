@@ -1,0 +1,14 @@
+# Full-song melody transcription service for F WORD (Python 3.11 or 3.12).
+# basic-pitch is installed without its TensorFlow dependency (see install.sh); it runs its
+# bundled ONNX model with onnxruntime.
+onnxruntime>=1.17,<2
+librosa>=0.10,<0.12
+resampy>=0.2.2,<0.4.3
+pretty-midi>=0.2.9
+mir-eval>=0.6
+scikit-learn>=1.3
+scipy>=1.10
+numpy>=1.24,<3
+soundfile>=0.12
+typing-extensions
+setuptools<81  # resampy still imports pkg_resources
