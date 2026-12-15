@@ -1,0 +1,129 @@
+# Builds and tests F WORD on a GitHub-hosted Mac (no Mac or Apple account needed).
+# Every run writes a short report to the `ci-results` branch (overwritten each run), so the
+# results can be read with plain git as well as in the Actions tab.
+name: Build & Test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          mkdir -p ci
+          { xcodebuild -version; swift --version; node --version; ls -d /Applications/Xcode*.app; } 2>&1 | tee ci/toolchain.txt
+
+      - name: Core tests (FWordCore, macOS)
+        id: core
+        continue-on-error: true
+        working-directory: Packages/FWordCore
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee ../../ci/core.log
+
+      - name: Backend tests
+        id: backend
+        continue-on-error: true
+        working-directory: backend
+        run: |
+          set -o pipefail
+          { npm ci && npm test; } 2>&1 | tee ../ci/backend.log
+
+      - name: Pick an iPhone simulator (iOS 18 or newer)
+        id: sim
+        run: |
+          xcrun simctl list devices available -j > ci/simulators.json
+          UDID=$(python3 - <<'EOF'
+          import json
+          devices = json.load(open("ci/simulators.json"))["devices"]
+          best = None
+          for runtime, devs in devices.items():
+              if ".iOS-" not in runtime:
+                  continue
+              version = tuple(int(x) for x in runtime.split(".iOS-")[1].split("-"))
+              if version < (18, 0):
+                  continue
+              for d in devs:
+                  if d["name"].startswith("iPhone") and (best is None or version > best[0]):
+                      best = (version, d["udid"], d["name"])
+          print(best[1] if best else "")
+          if best:
+              open("ci/simulator.txt", "w").write(f"{best[2]} iOS {'.'.join(map(str, best[0]))} {best[1]}\n")
+          EOF
+          )
+          test -n "$UDID" || { echo "No iOS 18+ iPhone simulator found" | tee ci/simulator.txt; exit 1; }
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          cat ci/simulator.txt
+
+      - name: Build app & run all tests (simulator)
+        id: app
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project FWord.xcodeproj -scheme FWord \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath ci/FWord.xcresult \
+            -quiet CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/app.log
+
+      - name: Write report
+        if: always()
+        run: |
+          {
+            echo "# F WORD CI report"
+            echo
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "- Core tests: ${{ steps.core.outcome }}"
+            echo "- Backend tests: ${{ steps.backend.outcome }}"
+            echo "- App build + tests: ${{ steps.app.outcome }}"
+            echo "- Simulator: $(cat ci/simulator.txt 2>/dev/null)"
+            echo
+            echo "## Toolchain"; echo '```'; cat ci/toolchain.txt; echo '```'
+            echo "## App: errors"; echo '```'
+            grep -E "error:|\*\* (BUILD|TEST) (FAILED|SUCCEEDED)|Testing failed|failed \(|Executed [0-9]+ test" ci/app.log 2>/dev/null | head -300
+            echo '```'
+            echo "## Core: summary"; echo '```'
+            grep -E "error:|failed|Executed [0-9]+ test" ci/core.log 2>/dev/null | tail -60
+            echo '```'
+            echo "## Backend: summary"; echo '```'
+            grep -E "^# (tests|pass|fail)|not ok|error" ci/backend.log 2>/dev/null | head -60
+            echo '```'
+          } > ci/REPORT.md
+          if [ -d ci/FWord.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path ci/FWord.xcresult > ci/test-summary.json 2>&1 || true
+            rm -rf ci/FWord.xcresult
+          fi
+          for f in ci/*.log; do tail -c 2000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+          cat ci/REPORT.md
+
+      - name: Publish report to the ci-results branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd ci
+          git init -q -b ci-results
+          git add -A
+          git -c user.name="F WORD CI" -c user.email="ci@users.noreply.github.com" commit -q -m "CI report for ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results
+
+      - name: Fail if anything failed
+        if: steps.core.outcome != 'success' || steps.backend.outcome != 'success' || steps.app.outcome != 'success'
+        run: exit 1
