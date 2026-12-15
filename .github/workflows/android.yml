@@ -31,6 +31,36 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # A stable signing key so each new APK installs as an update (Android refuses an update signed with a
+      # different key). Taken from the optional ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD secrets if set;
+      # otherwise generated once and kept in this repository's Actions cache (never committed to git).
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.fword-signing
+          key: fword-signing-key-v1
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          d="$HOME/.fword-signing"; mkdir -p "$d"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$d/secret.keystore"; ks="$d/secret.keystore"; pw="$KEYSTORE_PASSWORD"; src=secret
+          else
+            if [ ! -f "$d/fword.keystore" ]; then
+              openssl rand -hex 24 > "$d/password"
+              keytool -genkeypair -keystore "$d/fword.keystore" -storetype PKCS12 -alias fword -keyalg RSA -keysize 3072 -validity 10000 \
+                -storepass "$(cat "$d/password")" -keypass "$(cat "$d/password")" -dname "CN=F WORD sideload" >/dev/null
+            fi
+            ks="$d/fword.keystore"; pw="$(cat "$d/password")"; src=cache
+          fi
+          echo "::add-mask::$pw"
+          echo "FWORD_KEYSTORE=$ks" >> "$GITHUB_ENV"
+          echo "FWORD_KEYSTORE_PASSWORD=$pw" >> "$GITHUB_ENV"
+          echo "Signing key from: $src; certificate SHA-256:"
+          keytool -list -keystore "$ks" -storepass "$pw" -alias fword | grep -i sha || true
+
       - name: JVM tests and APKs
         id: build
         continue-on-error: true
@@ -39,6 +69,15 @@ jobs:
           mkdir -p ci-out
           ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest 2>&1 | tee ci-out/gradle.log
           test "${PIPESTATUS[0]}" -eq 0
+
+      # The hosted runner has about 3 GB free; the emulator needs room for its data partition.
+      - name: Free disk space for the emulator
+        if: steps.build.outcome == 'success'
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            /usr/local/share/chromium /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go /opt/hostedtoolcache/PyPy /usr/lib/jvm/temurin-8* || true
+          docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
 
       - name: Enable KVM
         if: steps.build.outcome == 'success'
@@ -57,6 +96,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
+          cores: 4
+          ram-size: 3072M
+          disk-size: 4096M
           # Audio stays on so AudioTrack playback and AudioRecord recording are exercised.
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           script: bash android/ci/emulator-tests.sh
@@ -68,6 +110,8 @@ jobs:
           BUILD: ${{ steps.build.outcome }}
         run: |
           mkdir -p ci-out/screens
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          export CERT="$("$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk 2>/dev/null | grep -m1 'SHA-256' | sed 's/.*: //' || true)"
           python3 - <<'EOF'
           import glob, os, re
           def suites(pattern):
@@ -98,6 +142,7 @@ jobs:
               f"| Release (R8) smoke test | {smoke[-1] if smoke else 'not run'} |",
               f"| Crashes in logcat | {'none' if status == '0' else ('see logcat.txt' if status else 'not run')} |",
               "", "APKs:", *apks, "",
+              f"Release signing certificate: {os.environ.get('CERT', 'unknown')}", "",
               "Screenshots are in `screens/`.",
           ]
           if "FAILURES" in tour or "Error" in tour:

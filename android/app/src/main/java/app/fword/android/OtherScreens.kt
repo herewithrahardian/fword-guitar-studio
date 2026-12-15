@@ -163,6 +163,8 @@ fun SettingsScreen(vm: AppViewModel) {
     var token by remember { mutableStateOf("") }
     var test by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var testing by remember { mutableStateOf(false) }
+    var license by remember { mutableStateOf<String?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
         ScreenTitle("Settings")
         SectionHeader("Cloud AI")
@@ -213,7 +215,14 @@ fun SettingsScreen(vm: AppViewModel) {
             SmallLabel("Audio transcription is approximate. Links give style metadata only; audio from YouTube, TikTok, Instagram or Spotify is never downloaded.")
             SmallLabel("Exports: MIDI, MusicXML, PDF, WAV. Guitar Pro export is not available.")
             SmallLabel("Music font: Bravura © Steinberg Media Technologies, SIL Open Font License 1.1.")
+            SmallLabel("Built with Kotlin, Jetpack Compose and AndroidX (Apache License 2.0). Guitar sounds are synthesized by F WORD; no samples are included.")
+            Pill("View Bravura font license") { license = context.assets.open("Bravura-OFL.txt").bufferedReader().use { it.readText() } }
         }
         Spacer(Modifier.height(24.dp))
+    }
+    license?.let { text ->
+        AlertDialog({ license = null }, title = { Text("SIL Open Font License 1.1") },
+            text = { Text(text, fontSize = 12.sp, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton({ license = null }) { Text("Close") } })
     }
 }

@@ -1,45 +1,60 @@
 # F WORD — AI Guitar Melody Studio
 
-Aplikasi iPhone (iOS 18+, Swift + SwiftUI) untuk membuat, mengedit, memainkan, melatih dan mengekspor **melodi gitar tunggal** (satu garis melodi monofonik, tanpa drum/bass/piano/vokal).
+Aplikasi untuk **iPhone** (iOS 18+, Swift + SwiftUI) dan **Android** (8.0+, Kotlin + Jetpack Compose) untuk membuat, membaca, mengedit, memainkan, melatih dan mengekspor **melodi gitar tunggal**: satu garis melodi monofonik, tanpa drum, bass, piano atau vokal.
 
-- **Generate** — semua parameter dari spesifikasi (genre, mood, style, key, scale, tempo, birama, panjang, tingkat kesulitan, jenis gitar, tuning, capo). Komposisi dibuat oleh **Claude** lewat server Anda sendiri, atau oleh **Local Generator** (offline, rule-based — selalu diberi label jelas, tidak pernah diklaim sebagai AI).
-- **Studio** — notasi balok + TAB yang digambar dari satu sumber data, selalu sinkron. Ketuk not untuk mengubah pitch, senar/fret, durasi, teknik; tambah, hapus, geser; undo/redo.
-- **Virtual guitar** — synthesizer gitar physical-model sendiri (Clean, Acoustic, Nylon, Overdrive, Distortion) di AVAudioEngine, highlight not & fret yang sedang berbunyi, auto-scroll, loop, count-in, metronom opsional.
-- **Practice** — layar penuh, kecepatan 50–150 %, loop bagian/bar, count-in, mulai dari bar yang diketuk.
-- **My Library** — SwiftData, offline: simpan, buka, putar, ganti nama, duplikat, hapus, cari.
-- **Export** — MIDI, MusicXML, PDF (notasi + TAB), WAV (hanya gitar).
+## Dari mana melodinya datang
+
+| Sumber | Cara kerja | Butuh server? |
+|---|---|---|
+| **Parameter** | Genre, mood, style, key, scale, tempo, birama, panjang, difficulty, jenis gitar, tuning, capo. Dikomposisi oleh **Claude** lewat server Anda (Cloud AI), atau oleh **Local Generator** (offline, rule-based, selalu diberi label dan tidak pernah disebut AI). | Hanya untuk Cloud AI |
+| **Rekam / impor audio** (gitar atau suara) | Nada dibaca langsung di HP (deteksi pitch YIN + segmentasi not), lalu dikuantisasi ke tempo dan key yang diperkirakan, dan dipetakan ke senar/fret. | Tidak |
+| **Lagu penuh (MP3, dll.)** | Server memisahkan stem vokal/melodi dengan **Demucs**, membaca nadanya dengan **basic-pitch**, lalu HP menyusunnya menjadi notasi + TAB. | Ya |
+| **Link** (YouTube, TikTok, Spotify, SoundCloud, Vimeo, Instagram) | Server membaca **metadata publik** (judul, artis) lewat oEmbed, lalu Claude menyarankan setting gaya. **Audio dari link tidak pernah diunduh**; hasilnya melodi baru. | Ya |
+
+Transkripsi dari rekaman atau lagu ditujukan untuk latihan pribadi, dan hasilnya selalu perkiraan. Generator AI hanya membuat melodi baru dan dilarang meniru melodi yang sudah ada.
+
+## Fitur
+
+- **Studio**: notasi balok + TAB dari satu sumber data, selalu sinkron. Ketuk not untuk mengubah pitch, senar/fret, durasi, teknik (hammer-on, pull-off, slide, bend, vibrato, palm mute); tambah, hapus, geser; undo/redo.
+- **Virtual guitar**: synthesizer gitar physical-model sendiri (Clean, Acoustic, Nylon, Overdrive, Distortion), tanpa sampel rekaman. Highlight not yang berbunyi, auto-scroll, loop, count-in, metronom opsional.
+- **Practice**: layar penuh, kecepatan 50–150 %, loop bagian atau bar.
+- **My Library**: offline (SwiftData di iPhone, file JSON di Android).
+- **Export**: MIDI, MusicXML, PDF (notasi + TAB), WAV (gitar saja). Guitar Pro **tidak** tersedia dan tidak ditampilkan.
+- **Keamanan**: API key Anthropic hanya ada di server. Aplikasi hanya menyimpan token akses opsional untuk server Anda (Keychain di iPhone, Android Keystore di Android).
+
+## Memasang
+
+- **Android**: unduh `fword-studio.apk` dari release **android-latest** langsung di HP → [docs/ANDROID.md](docs/ANDROID.md).
+- **iPhone tanpa Mac**: unduh `FWord.ipa` dari release **latest-build**, pasang dari PC Windows dengan Sideloadly → [docs/SIDELOAD.md](docs/SIDELOAD.md).
+- **iPhone dengan Mac**: buka `FWord.xcodeproj` di Xcode 16+ → [docs/INSTALL.md](docs/INSTALL.md).
+- **Server** (opsional, untuk Cloud AI, lagu penuh dan link) → [docs/BACKEND.md](docs/BACKEND.md).
 
 ## Struktur
 
 | Folder | Isi |
 |---|---|
-| `Packages/FWordCore/` | Mesin inti Swift murni (tanpa UIKit): model, teori musik, fretboard mapping, generator lokal, validator, editor + undo, layout notasi, synthesizer, eksportir MIDI/MusicXML/WAV, kontrak AI. Diuji dengan XCTest (44 tes). |
-| `App/` | Aplikasi SwiftUI: 5 tab, renderer notasi (Canvas + font Bravura), PlaybackController (AVAudioEngine), SwiftData, ekspor PDF, layanan backend. |
-| `AppTests/` | Tes aplikasi (klien backend & fallback lokal, dengan URLProtocol stub). |
-| `UITests/` | Tes UI: menjalankan aplikasi di simulator melewati semua halaman dan menyimpan screenshot. |
-| `.github/workflows/build.yml` | Build & tes otomatis di Mac milik GitHub Actions (tanpa Mac sendiri). |
-| `FWord.xcodeproj` | Project Xcode, digenerate dari `project.yml` dengan XcodeGen. |
-| `backend/` | Server AI Node.js + TypeScript (`POST /v1/generate`, `GET /health`) yang memanggil Claude. 28 tes. |
-| `tools/contract-fixtures/` | Menulis fixture JSON dari core Swift untuk tes kontrak backend. |
-| `docs/` | Panduan instalasi, backend, kontrak AI, laporan tes, daftar fitur. |
+| `Packages/FWordCore/` | Mesin inti Swift: model, teori musik, fretboard mapping, generator lokal, validator, editor + undo, layout notasi, synthesizer, eksportir MIDI/MusicXML/WAV, transkripsi audio, kontrak AI. |
+| `App/`, `AppTests/`, `UITests/` | Aplikasi iPhone SwiftUI dan tesnya. |
+| `android/core/` | Port Kotlin dari `FWordCore` (JVM murni) dengan tes JUnit. |
+| `android/app/` | Aplikasi Android Compose dan tesnya (JVM + emulator). |
+| `backend/` | Server Node.js + TypeScript: `/v1/generate` (Claude), `/v1/link-info`, `/v1/transcribe`, `/health`. |
+| `transcriber/` | Layanan Python untuk lagu penuh: Demucs + basic-pitch. |
+| `.github/workflows/` | `build.yml` (iPhone: tes + simulator + IPA), `android.yml` (Android: tes + emulator + APK), `transcriber.yml` (transcriber + tes end-to-end). |
+| `docs/` | Panduan instalasi, backend, kontrak AI, laporan tes, status fitur. |
 
-## Mulai cepat
+## Status tes
 
-1. **Tanpa Mac:** unduh `FWord.ipa` dari Releases (*latest-build*) dan pasang di iPhone dari PC Windows dengan Sideloadly — [docs/SIDELOAD.md](docs/SIDELOAD.md).
-   **Dengan Mac:** buka `FWord.xcodeproj` di Xcode 16 atau lebih baru → pilih tim signing → Run di iPhone/simulator iOS 18. Detail: [docs/INSTALL.md](docs/INSTALL.md).
-2. Tanpa server, aplikasi langsung bisa dipakai dengan Local Generator.
-3. Untuk Cloud AI, jalankan `backend/` (lihat [docs/BACKEND.md](docs/BACKEND.md)), lalu isi alamat server di **Settings**.
+Semua tes berjalan otomatis di GitHub Actions pada setiap push. Rinciannya ada di [docs/TEST_REPORT.md](docs/TEST_REPORT.md), dan status jujur setiap fitur (dites, dijalankan, atau belum) di [docs/FEATURES.md](docs/FEATURES.md).
 
-Dokumen lain: [kontrak AI](docs/AI_CONTRACT.md) · [laporan tes](docs/TEST_REPORT.md) · [fitur yang sudah & belum terverifikasi](docs/FEATURES.md) · [lisensi](LICENSES.md).
+| Bagian | Tes |
+|---|---|
+| Core Swift (macOS + simulator iOS) | 55 |
+| Aplikasi iPhone (simulator) | 12 tes app + 2 tur UI |
+| Core Kotlin (JVM) | 51 |
+| Aplikasi Android | 11 tes JVM + 1 tur UI di emulator + smoke test build release |
+| Backend Node | 44 |
+| Transcriber Python | 11 + 1 tes end-to-end (MP3 → server → Demucs → nada) |
 
-## Build tanpa Mac
+> Catatan jujur: aplikasi iPhone baru dijalankan di **simulator**, dan aplikasi Android di **emulator**; belum ada yang diuji di perangkat fisik. Panggilan Claude sungguhan belum pernah dijalankan karena butuh kredensial Anthropic di server Anda. Detailnya ada di [docs/FEATURES.md](docs/FEATURES.md).
 
-Setiap push ke `main` menjalankan [workflow GitHub Actions](.github/workflows/build.yml) di Mac milik GitHub (Xcode 16.4, SDK iOS 18.5): tes core, tes backend, build aplikasi, tes aplikasi dan tes UI di simulator iPhone. Hasilnya (laporan + screenshot) ditulis ke branch `ci-results`. Status terakhir: **51 tes di simulator lolos** (44 core + 6 app + 1 UI tour), 28 tes backend lolos — lihat [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
-
-| Home | Generate | Studio | Editor not | Practice | Library |
-|---|---|---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Generate](docs/screenshots/generate.png) | ![Studio](docs/screenshots/studio.png) | ![Editor](docs/screenshots/note-editor.png) | ![Practice](docs/screenshots/practice.png) | ![Library](docs/screenshots/library.png) |
-
-Screenshot diambil otomatis dari simulator iPhone 17 Pro (iOS 26.2) oleh tes UI.
-
-> Catatan jujur: aplikasi sudah dikompilasi dan dijalankan di **simulator**, belum di iPhone fisik. Suara (AVAudioEngine) di simulator tidak didengar oleh siapa pun, dan Cloud AI belum pernah dicoba dengan Claude sungguhan — lihat [docs/FEATURES.md](docs/FEATURES.md).
+Dokumen lain: [kontrak AI](docs/AI_CONTRACT.md) · [lisensi](LICENSES.md).

@@ -18,13 +18,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // CI signs release APKs with one stable key (FWORD_KEYSTORE, see .github/workflows/android.yml) so a new
+    // build installs over the previous one. Local builds without it fall back to the debug key.
+    val keystore = System.getenv("FWORD_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (keystore != null) create("sideload") {
+            storeFile = keystore
+            storePassword = System.getenv("FWORD_KEYSTORE_PASSWORD")
+            keyAlias = "fword"
+            keyPassword = System.getenv("FWORD_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the CI build installs directly; see docs/ANDROID.md.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("sideload") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

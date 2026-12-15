@@ -45,3 +45,29 @@ Lisensi diambil dari `package.json` masing-masing paket di `node_modules`.
 ## Alat pengembangan (tidak dibundel)
 
 - XcodeGen 2.42.0 (MIT) — membuat `FWord.xcodeproj` dari `project.yml`.
+
+## Transcriber lagu penuh (`transcriber/`, opsional, berjalan di server)
+
+| Paket | Lisensi | Catatan |
+|---|---|---|
+| basic-pitch (Spotify) | Apache-2.0 | Model deteksi nada; dipasang tanpa TensorFlow, model ONNX bawaannya dijalankan dengan onnxruntime. |
+| onnxruntime | MIT | |
+| Demucs 4.0.1 (Meta) | MIT | Pemisahan stem. Bobot model `htdemucs` diunduh dari server Meta saat pertama dipakai. |
+| PyTorch, torchaudio | BSD-style / Apache-2.0 | Hanya bila Demucs dipasang. |
+| librosa, resampy | ISC | |
+| pretty-midi, mir-eval | MIT | |
+| scikit-learn, scipy, numpy | BSD-3-Clause | |
+| soundfile | BSD-3-Clause | Wheel-nya membawa libsndfile (LGPL-2.1, dynamic library). |
+
+Lisensi diperiksa dari metadata PyPI. Paket ini berjalan di server Anda, tidak dibundel di aplikasi.
+
+## Aplikasi Android (`android/`)
+
+| Komponen | Lisensi | Catatan |
+|---|---|---|
+| Kotlin stdlib, kotlinx.coroutines, kotlinx.serialization | Apache-2.0 | |
+| AndroidX (Core, Activity, Lifecycle), Jetpack Compose (UI, Material 3, Material Icons) | Apache-2.0 | Lewat Compose BOM 2024.12.01. |
+| Bravura | SIL OFL 1.1 | File yang sama dengan versi iOS (`res/font/bravura.otf`); teks lisensi dibundel di `assets/Bravura-OFL.txt` dan bisa dibuka di Settings. |
+| Alat tes: JUnit 4, AndroidX Test, Compose UI Test | EPL-1.0 / Apache-2.0 | Hanya untuk tes, tidak masuk APK release. |
+
+Suara gitar di Android juga dibuat oleh synthesizer F WORD sendiri (port Kotlin), tanpa sampel.
