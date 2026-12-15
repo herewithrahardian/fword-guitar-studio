@@ -1,0 +1,219 @@
+package app.fword.android
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.fword.core.GenerationSource
+import app.fword.core.GuitarVoice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
+
+@Composable
+fun HomeScreen(vm: AppViewModel) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
+        Spacer(Modifier.height(24.dp))
+        Text("F WORD", fontSize = 44.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        Text("AI Guitar Melody Studio", fontSize = 18.sp, color = FColors.accent, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text("Original guitar melodies as editable notation and TAB. Generate one, or turn a recording into notes.", color = FColors.textSecondary)
+        Spacer(Modifier.height(20.dp))
+        PrimaryButton("NEW MELODY", Modifier.testTag("newMelody"), icon = Icons.Filled.AutoAwesome) { vm.tab = AppTab.GENERATE }
+        Spacer(Modifier.height(10.dp))
+        Card {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.GraphicEq, null, tint = FColors.mutedBlue)
+                Text("  Record or import audio → melody", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clickable { vm.tab = AppTab.GENERATE })
+            }
+            SmallLabel(vm.generationModeDescription)
+        }
+        vm.session?.let { s ->
+            SectionHeader("Open in Studio")
+            SongRow(s.composition.title, s.composition.source, "${s.composition.key.displayName} · ${s.composition.tempo} BPM") { vm.tab = AppTab.STUDIO }
+        }
+        SectionHeader("Recent")
+        if (vm.library.isEmpty()) Footnote("No saved melodies yet. Songs you save in the Studio appear here and in My Library.")
+        vm.library.take(5).forEach { r ->
+            SongRow(r.title, r.composition.source, subtitle(r)) { vm.open(r.composition, r.id) }
+            Spacer(Modifier.height(8.dp))
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+private fun subtitle(r: SongRecord): String {
+    val c = r.composition
+    val genre = if (c.source.isTranscription) "" else "${c.genre.displayName} · "
+    return "$genre${c.key.displayName} · ${c.tempo} BPM · ${c.barCount} bars · ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(r.updatedAt))}"
+}
+
+@Composable
+fun SongRow(title: String, source: GenerationSource, subtitle: String, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(FColors.surface, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(42.dp).background(sourceColor(source).copy(alpha = 0.16f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Icon(if (source.isTranscription) Icons.Filled.GraphicEq else Icons.Filled.MusicNote, source.label, tint = sourceColor(source))
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, fontSize = 12.sp, color = FColors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(4.dp))
+            SourceBadge(source)
+        }
+        trailing?.invoke()
+    }
+}
+
+@Composable
+fun LibraryScreen(vm: AppViewModel) {
+    var renaming by remember { mutableStateOf<SongRecord?>(null) }
+    var deleting by remember { mutableStateOf<SongRecord?>(null) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        ScreenTitle("My Library")
+        if (vm.store.unreadable > 0) Notice("${vm.store.unreadable} saved file(s) could not be read and are not shown.")
+        if (vm.library.isEmpty()) {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("No saved melodies", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(16.dp))
+                PrimaryButton("Generate a melody") { vm.tab = AppTab.GENERATE }
+            }
+        } else LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(vm.library, key = { it.id }) { r ->
+                SongRow(r.title, r.composition.source, subtitle(r), trailing = {
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, "Song actions") }
+                        DropdownMenu(menu, { menu = false }) {
+                            DropdownMenuItem({ Text("Open in Studio") }, { menu = false; vm.open(r.composition, r.id) })
+                            DropdownMenuItem({ Text("Play") }, { menu = false; vm.open(r.composition, r.id); vm.playback.play() })
+                            DropdownMenuItem({ Text("Rename") }, { menu = false; renaming = r })
+                            DropdownMenuItem({ Text("Duplicate") }, { menu = false; vm.duplicate(r) })
+                            DropdownMenuItem({ Text("Delete", color = FColors.danger) }, { menu = false; deleting = r })
+                        }
+                    }
+                }) { vm.open(r.composition, r.id) }
+            }
+        }
+    }
+    renaming?.let { r ->
+        var t by remember(r.id) { mutableStateOf(r.title) }
+        AlertDialog({ renaming = null }, title = { Text("Rename") }, text = { OutlinedTextField(t, { t = it }, singleLine = true) },
+            confirmButton = { TextButton({ vm.rename(r, t); renaming = null }) { Text("Rename") } }, dismissButton = { TextButton({ renaming = null }) { Text("Cancel") } })
+    }
+    deleting?.let { r ->
+        AlertDialog({ deleting = null }, title = { Text("Delete “${r.title}”?") }, text = { Text("This cannot be undone.") },
+            confirmButton = { TextButton({ vm.delete(r); deleting = null }) { Text("Delete", color = FColors.danger) } }, dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } })
+    }
+}
+
+@Composable
+fun SettingsScreen(vm: AppViewModel) {
+    val s = vm.settings
+    val scope = rememberCoroutineScope()
+    var url by remember { mutableStateOf(s.backendURL) }
+    var token by remember { mutableStateOf("") }
+    var test by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
+        ScreenTitle("Settings")
+        SectionHeader("Cloud AI")
+        Card {
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Use Cloud AI", Modifier.weight(1f)); Switch(s.useCloudAI, { s.updateUseCloudAI(it) }, Modifier.testTag("useCloudAI")) }
+            OutlinedTextField(url, { url = it }, Modifier.fillMaxWidth().testTag("serverURL"), label = { Text("F WORD server address") }, placeholder = { Text("https://your-server.example") },
+                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+            Pill("Save server address") { s.updateBackendURL(url); test = null }
+            if (url.isNotBlank() && url.trim() == s.backendURL && s.backendBaseURL == null) SmallLabel("This is not a valid http(s) address.")
+            OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(), label = { Text(if (s.hasToken) "Access token (saved)" else "Access token (optional)") },
+                singleLine = true, visualTransformation = PasswordVisualTransformation())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("Save token", enabled = token.isNotBlank()) { s.saveToken(token); token = "" }
+                if (s.hasToken) Pill("Remove saved token") { s.deleteToken() }
+            }
+            Pill(if (testing) "Testing…" else "Test connection", enabled = !testing && s.backendBaseURL != null) {
+                val client = BackendClient(s.backendBaseURL!!, s.accessToken)
+                testing = true
+                scope.launch {
+                    test = try {
+                        val h = withContext(Dispatchers.IO) { client.health() }
+                        true to "Connected · ${h.model ?: "model not reported"}"
+                    } catch (e: Exception) { false to describeError(e) }
+                    testing = false
+                }
+            }
+            test?.let { (ok, text) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error, null, tint = if (ok) androidx.compose.ui.graphics.Color(0xFF4CD964) else FColors.danger)
+                    Text("  $text", fontSize = 13.sp)
+                }
+            }
+            SmallLabel("The token is encrypted with the Android Keystore. The app never stores an AI provider API key; that key lives only on your server.")
+        }
+        Footnote(vm.generationModeDescription)
+        SectionHeader("Playback")
+        Card {
+            Choice("Guitar voice", GuitarVoice.entries, s.defaultVoice, { it.displayName }) { s.updateDefaultVoice(it); vm.playback.setVoice(it) }
+            Choice("Count-in", listOf(0, 1, 2), s.countInBars, { if (it == 0) "Off" else "$it bar${if (it > 1) "s" else ""}" }) { s.updateCountInBars(it); vm.playback.setCountInBars(it) }
+            LabeledSlider("Metronome volume", s.metronomeVolume.toFloat(), 0f..1f, "${(s.metronomeVolume * 100).toInt()}%") { s.updateMetronomeVolume(it.toDouble()); vm.playback.setMetronomeVolume(it.toDouble()) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Auto-scroll with playhead", Modifier.weight(1f)); Switch(s.autoScroll, { s.updateAutoScroll(it) }) }
+            LabeledSlider("Score size", s.scoreZoom.toFloat(), 0.75f..1.5f, "${(s.scoreZoom * 100).toInt()}%") { s.updateScoreZoom(it.toDouble()) }
+        }
+        SectionHeader("About")
+        Card {
+            Text("F WORD 1.0 (Android)", fontWeight = FontWeight.Bold)
+            SmallLabel("Melodies come from your F WORD server's AI (Claude) or, offline, from a rule-based local generator; every song shows which. Generated melodies are new; F WORD does not reproduce existing songs.")
+            SmallLabel("Audio transcription is approximate. Links give style metadata only; audio from YouTube, TikTok, Instagram or Spotify is never downloaded.")
+            SmallLabel("Exports: MIDI, MusicXML, PDF, WAV. Guitar Pro export is not available.")
+            SmallLabel("Music font: Bravura © Steinberg Media Technologies, SIL Open Font License 1.1.")
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}

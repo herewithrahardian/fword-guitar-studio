@@ -1,0 +1,139 @@
+# Builds and tests the Android app on a GitHub-hosted Linux runner:
+#   JVM tests (core + app), debug and release (R8) APKs, then an emulator run of the UI tour and a
+#   release smoke test. Results go to the `ci-results-android` branch (REPORT.md + screenshots,
+#   overwritten each run) and the APKs to the `android-latest` release for installing on a phone.
+name: Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: JVM tests and APKs
+        id: build
+        continue-on-error: true
+        working-directory: android
+        run: |
+          mkdir -p ci-out
+          ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest 2>&1 | tee ci-out/gradle.log
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Enable KVM
+        if: steps.build.outcome == 'success'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator UI tour and release smoke test
+        id: emulator
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          # Audio stays on so AudioTrack playback and AudioRecord recording are exercised.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          script: bash android/ci/emulator-tests.sh
+
+      - name: Write report
+        if: always()
+        working-directory: android
+        env:
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          mkdir -p ci-out/screens
+          python3 - <<'EOF'
+          import glob, os, re
+          def suites(pattern):
+              t = f = e = s = 0
+              for p in glob.glob(pattern):
+                  m = re.search(r'tests="(\d+)" skipped="(\d+)" failures="(\d+)" errors="(\d+)"', open(p).read())
+                  if m:
+                      a, b, c, d = map(int, m.groups()); t += a; s += b; f += c; e += d
+              return f"{t} tests, {f} failures, {e} errors, {s} skipped" if t else "not run"
+          def read(p, default="not run"):
+              return open(p).read().strip() if os.path.exists(p) else default
+          status = read("ci-out/emulator-status", "")
+          tour = read("ci-out/ui-tour.txt")
+          tour_line = next((l for l in tour.splitlines() if l.startswith(("OK (", "FAILURES", "Tests run"))), "not run")
+          smoke = read("ci-out/release-smoke.txt").splitlines()
+          apks = []
+          for p in ["app/build/outputs/apk/release/app-release.apk", "app/build/outputs/apk/debug/app-debug.apk"]:
+              if os.path.exists(p):
+                  apks.append(f"- `{os.path.basename(p)}`: {os.path.getsize(p) / 1e6:.1f} MB")
+          lines = [
+              f"# Android CI report", "",
+              f"Commit `{os.environ.get('GITHUB_SHA', '')[:7]}`", "",
+              f"| Step | Result |", "|---|---|",
+              f"| Gradle build (core + app, debug + release) | {os.environ['BUILD']} |",
+              f"| Core JVM tests | {suites('core/build/test-results/test/*.xml')} |",
+              f"| App JVM tests | {suites('app/build/test-results/testDebugUnitTest/*.xml')} |",
+              f"| Emulator UI tour (API 33) | {tour_line} |",
+              f"| Release (R8) smoke test | {smoke[-1] if smoke else 'not run'} |",
+              f"| Crashes in logcat | {'none' if status == '0' else ('see logcat.txt' if status else 'not run')} |",
+              "", "APKs:", *apks, "",
+              "Screenshots are in `screens/`.",
+          ]
+          if "FAILURES" in tour or "Error" in tour:
+              lines += ["", "## UI tour output (tail)", "```", *tour.splitlines()[-60:], "```"]
+          open("ci-out/REPORT.md", "w").write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          EOF
+          if [ -f ci-out/gradle.log ]; then tail -c 1000000 ci-out/gradle.log > ci-out/gradle.tmp && mv ci-out/gradle.tmp ci-out/gradle.log; fi
+          if [ -f ci-out/logcat.txt ]; then tail -c 2000000 ci-out/logcat.txt > ci-out/logcat.tmp && mv ci-out/logcat.tmp ci-out/logcat.txt; fi
+
+      - name: Publish report to the ci-results-android branch
+        if: always()
+        working-directory: android/ci-out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b ci-results-android
+          git add -A
+          git -c user.name="F WORD CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Android CI report for ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-android
+
+      - name: Publish APKs to the android-latest release
+        if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk fword-studio.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk fword-studio-debug.apk
+          notes="Latest Android build from ${GITHUB_SHA::7}. Install fword-studio.apk on your phone (see docs/ANDROID.md). Emulator checks: ${{ steps.emulator.outcome }}."
+          # Recreate so the tag points at this commit; the download links stay the same.
+          gh release delete android-latest --cleanup-tag --yes >/dev/null 2>&1 || true
+          gh release create android-latest --title "F WORD for Android (latest build)" --notes "$notes" --prerelease --target "$GITHUB_SHA"
+          gh release upload android-latest fword-studio.apk fword-studio-debug.apk --clobber
+
+      - name: Fail if anything failed
+        if: always()
+        run: |
+          test "${{ steps.build.outcome }}" = success
+          test "$(cat android/ci-out/emulator-status 2>/dev/null)" = 0

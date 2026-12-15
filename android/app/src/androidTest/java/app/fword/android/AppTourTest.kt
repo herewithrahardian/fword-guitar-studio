@@ -1,0 +1,157 @@
+package app.fword.android
+
+import android.Manifest
+import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import app.fword.core.NotationLayout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Walks through the real app on a device: generate (local generator, no server needed), play, edit with
+ * undo, practice mode, save to the library, record from the microphone and transcribe, link panel, settings.
+ * Screenshots are written to the app's external files dir (screens/) and collected by CI.
+ */
+@RunWith(AndroidJUnit4::class)
+class AppTourTest {
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(Manifest.permission.RECORD_AUDIO)).around(compose)
+
+    private val vm get() = compose.activity.vm
+    private val shotDir by lazy {
+        File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
+    }
+
+    private fun shot(name: String) {
+        compose.waitForIdle()
+        Thread.sleep(400)
+        val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+        File(shotDir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun waitForTag(tag: String, timeoutMs: Long = 20_000) =
+        compose.waitUntil(timeoutMs) { compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test fun tour() {
+        shot("01-home")
+
+        // Generate with the built-in local generator (no server configured).
+        compose.onNodeWithTag("tab_Generate").performClick()
+        shot("02-generate-parameters")
+        compose.onNodeWithTag("generateButton").performScrollTo().performClick()
+        compose.waitUntil(30_000) { vm.tab == AppTab.STUDIO && vm.session != null }
+        waitForTag("score")
+        shot("03-studio")
+        val session = vm.session!!
+        assertTrue(session.composition.notes.isNotEmpty())
+        assertTrue(session.composition.source is app.fword.core.GenerationSource.LocalAlgorithmic)
+
+        // Playback moves the playhead.
+        compose.onNodeWithTag("playButton").performClick()
+        compose.waitUntil(10_000) { (vm.playback.tick ?: 0.0) > 48.0 }
+        shot("04-studio-playing")
+        assertEquals(null, vm.playback.lastError)
+        compose.onNodeWithTag("playButton").performClick()
+
+        // Tap the first note on the TAB staff: the editor opens on that note.
+        val c = session.composition
+        val bounds = compose.onNodeWithTag("score").fetchSemanticsNode().boundsInRoot
+        val density = compose.activity.resources.displayMetrics.density
+        val width = bounds.width / density - 24
+        val zoom = vm.settings.scoreZoom.toFloat()
+        val system = NotationLayout(c, maxOf(200.0, width.toDouble()), zoom.toDouble()).systems.first()
+        val item = system.measures.flatMap { it.items }.first { !it.isRest && it.noteID != null }
+        val m = ScoreMetrics.forSystem(system, zoom)
+        val string = c.notes.first { it.id == item.noteID }.position?.string ?: 1
+        compose.onNodeWithTag("score").performTouchInput {
+            click(Offset(((12 + item.x) * density).toFloat(), ((8 + m.tabY(string)) * density).toFloat()))
+        }
+        waitForTag("noteEditor")
+        assertEquals(item.noteID, (session.selection as ScoreSelection.Note).id)
+        shot("05-note-editor")
+
+        // Edit, then undo restores the original pitch.
+        val before = c.notes.first { it.id == item.noteID }.pitch
+        compose.onNodeWithText("+½").performClick()
+        compose.waitForIdle()
+        assertEquals(before + 1, vm.session!!.composition.notes.first { it.id == item.noteID }.pitch)
+        compose.onNodeWithContentDescription("Undo").performClick()
+        compose.waitForIdle()
+        assertEquals(before, vm.session!!.composition.notes.first { it.id == item.noteID }.pitch)
+        compose.onNodeWithContentDescription("Close editor").performClick()
+
+        // Practice mode.
+        compose.onNodeWithContentDescription("Practice mode").performClick()
+        waitForTag("practice")
+        compose.onNodeWithText("75%").performClick()
+        compose.waitForIdle()
+        assertEquals(0.75, vm.playback.speed, 1e-9)
+        shot("06-practice")
+        compose.onNodeWithContentDescription("Close practice mode").performClick()
+        compose.waitForIdle()
+
+        // Save to the library; it is listed there.
+        compose.onNodeWithTag("songMenu").performClick()
+        compose.onNodeWithTag("saveSong").performClick()
+        compose.waitUntil(5_000) { vm.library.any { it.id == c.id } }
+        compose.onNodeWithTag("tab_Library").performClick()
+        compose.onNodeWithText(c.title).assertExists()
+        shot("07-library")
+
+        // Record from the microphone and transcribe on the device.
+        compose.onNodeWithTag("tab_Generate").performClick()
+        compose.onNodeWithTag("seg_Audio").performClick()
+        compose.onNodeWithTag("seg_Voice").performClick()
+        shot("08-generate-audio")
+        compose.onNodeWithTag("recordButton").performClick()
+        compose.waitUntil(5_000) { vm.recorder.isRecording }
+        Thread.sleep(2_500)
+        shot("09-recording")
+        compose.onNodeWithTag("recordButton").performClick()
+        compose.waitUntil(5_000) { !vm.recorder.isRecording && vm.recorder.hasRecording }
+        assertTrue(vm.recorder.seconds > 1.5)
+        compose.onNodeWithTag("transcribeRecording").performClick()
+        // The emulator microphone gives silence or noise: either a melody or an honest "no notes" message is fine.
+        compose.waitUntil(30_000) { compose.onAllNodes(hasText("Transcribing…")).fetchSemanticsNodes().isEmpty() }
+        shot("10-transcribed")
+
+        // Full song needs the server; without one the screen says so.
+        compose.onNodeWithTag("seg_Full song").performClick()
+        shot("11-full-song")
+
+        // Link panel: without a server, suggestion is unavailable and says why.
+        compose.onNodeWithTag("seg_Link").performClick()
+        compose.onNodeWithTag("linkField").performTextInput("https://www.youtube.com/watch?v=example")
+        shot("12-link")
+
+        // Settings.
+        compose.onNodeWithTag("tab_Settings").performClick()
+        shot("13-settings")
+        compose.onNodeWithTag("tab_Home").performClick()
+        compose.onNodeWithText(c.title).assertExists()
+        shot("14-home-recent")
+        assertNotNull(vm.session)
+        assertNotEquals(0, vm.library.size)
+    }
+}

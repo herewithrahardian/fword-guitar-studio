@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FWord" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fword_background</item>
+        <item name="android:statusBarColor">@color/fword_background</item>
+        <item name="android:navigationBarColor">@color/fword_background</item>
+    </style>
+    <color name="fword_background">#FF0E0E11</color>
+    <color name="fword_accent">#FF9E61FF</color>
+</resources>

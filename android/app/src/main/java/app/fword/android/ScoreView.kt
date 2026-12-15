@@ -1,0 +1,84 @@
+package app.fword.android
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.core.content.res.ResourcesCompat
+import app.fword.core.Composition
+import app.fword.core.LayoutItem
+import app.fword.core.LayoutSystem
+import app.fword.core.NotationLayout
+import kotlin.math.abs
+
+@Composable
+fun rememberScoreRenderer(): ScoreRenderer {
+    val context = LocalContext.current
+    return remember { ScoreRenderer(MusicGlyphs(ResourcesCompat.getFont(context, R.font.bravura) ?: android.graphics.Typeface.DEFAULT)) }
+}
+
+/**
+ * Standard notation + TAB drawn from the composition. Both staves come from the same layout items,
+ * so they always agree. Tap a note in either staff to select it.
+ */
+@Composable
+fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighlight, autoScroll: Boolean,
+              modifier: Modifier = Modifier, onSelect: (LayoutItem?) -> Unit) {
+    val renderer = rememberScoreRenderer()
+    BoxWithConstraints(modifier.fillMaxSize().testTag("score").semantics { contentDescription = "Score and guitar tab" }) {
+        val width = maxWidth.value - 24
+        val layout = remember(c.id, revision, width, zoom) { NotationLayout(c, maxOf(200.0, width.toDouble()), zoom.toDouble()) }
+        val info = remember(c.id, revision) { ScoreHeaderInfo(c) }
+        val list = rememberLazyListState()
+        val playingSystem = highlight.playheadTick?.let { layout.systemIndex(it.toInt()) }
+        LaunchedEffect(playingSystem) { if (autoScroll && playingSystem != null) list.animateScrollToItem(playingSystem) }
+        LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            itemsIndexed(layout.systems, key = { i, _ -> "$revision-$i" }) { _, system ->
+                val m = ScoreMetrics.forSystem(system, zoom)
+                SystemCanvas(system, m, info, highlight, renderer, system.index == 0, c.totalTicks, width, onSelect)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SystemCanvas(system: LayoutSystem, m: ScoreMetrics, info: ScoreHeaderInfo, highlight: ScoreHighlight, renderer: ScoreRenderer,
+                         isFirst: Boolean, songEnd: Int, width: Float, onSelect: (LayoutItem?) -> Unit) {
+    Canvas(Modifier.width(width.dp).height(m.height.dp).padding(bottom = 0.dp).pointerInput(system, m) {
+        detectTapGestures { o ->
+            val x = o.x / density; val y = o.y / density
+            if (y < 0 || y > m.rhythmBottom + 6) { onSelect(null); return@detectTapGestures }
+            val threshold = 16 * m.zoom
+            // Prefer notes over rests, then the closest; a tied piece selects its note.
+            val best = system.measures.flatMap { it.items }.filter { abs(it.x - x) <= threshold }
+                .minWithOrNull(compareBy<LayoutItem>({ if (it.isRest) 1 else 0 }, { abs(it.x - x) }))
+            onSelect(best)
+        }
+    }) {
+        drawIntoCanvas { canvas ->
+            val nc = canvas.nativeCanvas
+            nc.save(); nc.scale(density, density)
+            renderer.draw(nc, system, m, info, ScorePalette.screen, highlight, isFirst, songEnd)
+            nc.restore()
+        }
+    }
+}

@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "FWord"
-include(":core")
+include(":core", ":app")
