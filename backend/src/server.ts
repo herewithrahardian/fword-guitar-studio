@@ -1,12 +1,16 @@
 // F WORD AI server. Endpoints:
-//   GET  /health        -> { status, model, contractVersion }
-//   POST /v1/generate   -> { song, model, contractVersion }  (body: contract Request)
+//   GET  /health         -> { status, model, contractVersion, features }
+//   POST /v1/generate    -> { song, model, contractVersion }  (body: contract Request)
+//   POST /v1/link-info   -> style suggestion from a link's public metadata (body: { url, description? })
+//   POST /v1/transcribe  -> raw notes from a full song (body: the audio file; ?stem=auto|vocals|other|mix)
 // Errors are always { error: { code, message } }.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { CONTRACT_VERSION, GenerateRequestSchema, type ErrorBody } from "./contract.js";
 import { ComposeError, anthropicCall, compose, defaultComposerOptions, type ClaudeCall } from "./composer.js";
+import { LinkInfoRequestSchema, anthropicLinkCall, linkInfo, type Fetcher, type LinkCall, type LinkEnv } from "./linkinfo.js";
+import { AUDIO_CONTENT_TYPES, STEMS, forwardToTranscriber, type Fetch, type TranscriberConfig } from "./transcribe.js";
 
 export interface ServerConfig {
   /** Shared secret the app sends as "Authorization: Bearer <token>". Empty = no auth (local dev only). */
@@ -17,6 +21,16 @@ export interface ServerConfig {
   model: string;
   call: ClaudeCall;
   log: (line: string) => void;
+  /** Link lookups per client per window (each costs one small Claude call). */
+  linkRateLimit: number;
+  linkCall: LinkCall;
+  linkEnv: LinkEnv;
+  /** Used for oEmbed lookups (fixed platform endpoints only). */
+  fetcher: Fetcher;
+  /** Full-song transcriptions per client per window (CPU heavy). */
+  transcribeRateLimit: number;
+  transcriber: TranscriberConfig;
+  transcriberFetch: Fetch;
 }
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -30,6 +44,18 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     model: opts.model,
     call: anthropicCall(opts),
     log: (line) => console.log(line),
+    linkRateLimit: Number(env.FWORD_LINK_RATE_LIMIT) || 60,
+    linkCall: anthropicLinkCall(opts),
+    linkEnv: { metaOEmbedToken: env.FWORD_META_OEMBED_TOKEN || undefined },
+    fetcher: (url, init) => fetch(url, init),
+    transcribeRateLimit: Number(env.FWORD_TRANSCRIBE_RATE_LIMIT) || 10,
+    transcriber: {
+      url: env.FWORD_TRANSCRIBER_URL ?? "",
+      token: env.FWORD_TRANSCRIBER_TOKEN ?? "",
+      maxBytes: (Number(env.FWORD_TRANSCRIBE_MAX_MB) || 25) * 1024 * 1024,
+      timeoutMs: Number(env.FWORD_TRANSCRIBE_TIMEOUT_MS) || 600_000,
+    },
+    transcriberFetch: fetch,
   };
 }
 
@@ -52,16 +78,26 @@ function authorized(req: IncomingMessage, token: string): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-async function readJSON(req: IncomingMessage): Promise<unknown> {
+async function readBody(req: IncomingMessage, maxBytes: number, tooLarge = "Request body too large."): Promise<Buffer> {
+  const declared = Number(req.headers["content-length"]);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    req.resume();
+    throw new ComposeError("too_large", 413, tooLarge);
+  }
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) throw new ComposeError("too_large", 413, "Request body too large.");
+    if (size > maxBytes) throw new ComposeError("too_large", 413, tooLarge);
     chunks.push(chunk as Buffer);
   }
+  return Buffer.concat(chunks);
+}
+
+async function readJSON(req: IncomingMessage): Promise<unknown> {
+  const body = await readBody(req, MAX_BODY_BYTES);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse(body.toString("utf8"));
   } catch {
     throw new ComposeError("bad_json", 400, "Request body is not valid JSON.");
   }
@@ -91,18 +127,57 @@ export class RateLimiter {
 
 export function buildServer(config: ServerConfig): Server {
   const limiter = new RateLimiter(config.rateLimit, config.rateWindowMs);
+  const linkLimiter = new RateLimiter(config.linkRateLimit, config.rateWindowMs);
+  const transcribeLimiter = new RateLimiter(config.transcribeRateLimit, config.rateWindowMs);
+  const routes = new Set(["/v1/generate", "/v1/link-info", "/v1/transcribe"]);
   return createServer(async (req, res) => {
     const started = Date.now();
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
       if (req.method === "GET" && url.pathname === "/health") {
         if (!authorized(req, config.accessToken)) return fail(res, 401, "unauthorized", "Missing or wrong access token.");
-        return send(res, 200, { status: "ok", model: config.model, contractVersion: CONTRACT_VERSION });
+        return send(res, 200, {
+          status: "ok",
+          model: config.model,
+          contractVersion: CONTRACT_VERSION,
+          features: { generate: true, linkInfo: true, transcription: Boolean(config.transcriber.url), maxUploadMB: Math.floor(config.transcriber.maxBytes / (1024 * 1024)) },
+        });
       }
-      if (url.pathname !== "/v1/generate") return fail(res, 404, "not_found", "Unknown endpoint.");
+      if (!routes.has(url.pathname)) return fail(res, 404, "not_found", "Unknown endpoint.");
       if (req.method !== "POST") return fail(res, 405, "method_not_allowed", "Use POST.");
       if (!authorized(req, config.accessToken)) return fail(res, 401, "unauthorized", "Missing or wrong access token.");
       const client = req.socket.remoteAddress ?? "unknown";
+
+      if (url.pathname === "/v1/link-info") {
+        if (!linkLimiter.allow(client)) return fail(res, 429, "rate_limited", "Too many link lookups. Try again later.");
+        const parsed = LinkInfoRequestSchema.safeParse(await readJSON(req));
+        if (!parsed.success) return fail(res, 400, "invalid_request", "Send { \"url\": \"https://…\" } with an optional short description.");
+        const result = await linkInfo(parsed.data, config.linkEnv, config.fetcher, config.linkCall);
+        config.log(`link-info ok platform=${result.metadata.platform} metadata=${result.metadataFound} ms=${Date.now() - started}`);
+        return send(res, 200, result);
+      }
+
+      if (url.pathname === "/v1/transcribe") {
+        const stem = url.searchParams.get("stem") ?? "auto";
+        if (!(STEMS as readonly string[]).includes(stem)) return fail(res, 400, "invalid_request", "stem must be auto, vocals, other or mix.");
+        const type = (req.headers["content-type"] ?? "application/octet-stream").split(";")[0]!.trim().toLowerCase();
+        if (!AUDIO_CONTENT_TYPES.includes(type)) return fail(res, 415, "unsupported_format", "Send the audio file itself (MP3, M4A, WAV, FLAC or OGG) as the request body.");
+        if (!config.transcriber.url) {
+          req.resume();
+          return fail(res, 503, "transcriber_not_configured", "Full-song transcription is not set up on this server. Use on-device transcription for solo guitar or voice.");
+        }
+        if (!transcribeLimiter.allow(client)) {
+          req.resume();
+          return fail(res, 429, "rate_limited", "Too many transcriptions. Try again later.");
+        }
+        const mb = Math.floor(config.transcriber.maxBytes / (1024 * 1024));
+        const audio = await readBody(req, config.transcriber.maxBytes, `Audio files can be at most ${mb} MB.`);
+        if (audio.length === 0) return fail(res, 400, "empty_audio", "Send the audio file as the request body.");
+        const result = await forwardToTranscriber(audio, stem, config.transcriber, config.transcriberFetch);
+        config.log(`transcribe ok bytes=${audio.length} notes=${result.notes.length} separation=${result.separation} ms=${Date.now() - started}`);
+        return send(res, 200, result);
+      }
+
       if (!limiter.allow(client)) return fail(res, 429, "rate_limited", "Too many generations. Try again later.");
 
       const parsed = GenerateRequestSchema.safeParse(await readJSON(req));

@@ -1,0 +1,83 @@
+name: Transcriber
+
+# Tests the full-song transcription service (Python) and the Node server's /v1/transcribe route
+# against it, end to end, with and without Demucs.
+
+on:
+  push:
+    branches: [main]
+    paths: ["transcriber/**", "backend/**", ".github/workflows/transcriber.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: transcriber-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  transcriber:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install transcriber (with Demucs, CPU)
+        working-directory: transcriber
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          PYTHON=python3.12 ./install.sh --with-demucs
+          .venv/bin/pip install pytest
+          .venv/bin/pip freeze > ../pip-freeze.txt
+
+      - name: Unit tests (HPSS fallback)
+        working-directory: transcriber
+        env:
+          FWORD_DISABLE_DEMUCS: "1"
+        run: .venv/bin/python -m pytest -q -s -p no:cacheprovider
+
+      - name: Demucs separation test
+        working-directory: transcriber
+        env:
+          FWORD_TEST_DEMUCS: "1"
+        run: .venv/bin/python -m pytest -q -s -p no:cacheprovider -k demucs
+
+      - name: End to end through the Node server
+        run: |
+          set -euo pipefail
+          (cd backend && npm ci --silent && npm run build --silent)
+          (cd transcriber && .venv/bin/python -c "
+          import sys; sys.path.insert(0, 'tests')
+          from test_pipeline import song, encode
+          open('/tmp/song.mp3', 'wb').write(encode(song(with_band=True), 'MP3'))
+          ")
+          (cd transcriber && FWORD_TRANSCRIBER_TOKEN=tx-secret .venv/bin/python -m fword_transcriber.server > /tmp/transcriber.log 2>&1 &)
+          (cd backend && ANTHROPIC_API_KEY=unused FWORD_ACCESS_TOKEN=app-secret FWORD_TRANSCRIBER_URL=http://127.0.0.1:8790 \
+            FWORD_TRANSCRIBER_TOKEN=tx-secret node dist/src/server.js > /tmp/backend.log 2>&1 &)
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8790/health && break; sleep 1; done
+          curl -sf -H "Authorization: Bearer app-secret" http://127.0.0.1:8787/health | tee /tmp/health.json
+          grep -q '"transcription":true' /tmp/health.json
+          curl -s -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer app-secret" -H "Content-Type: audio/mpeg" \
+            --data-binary @/tmp/song.mp3 "http://127.0.0.1:8787/v1/transcribe?stem=auto" | tee /tmp/result.txt
+          grep -q 'HTTP 200' /tmp/result.txt
+          grep -q '"separation": *"demucs"' /tmp/result.txt
+          python3 - <<'EOF'
+          import json
+          body = open('/tmp/result.txt').read().rsplit('\nHTTP', 1)[0]
+          notes = json.loads(body)['notes']
+          print(len(notes), 'notes:', [n['pitch'] for n in notes])
+          assert len(notes) >= 6
+          EOF
+
+      - name: Logs
+        if: always()
+        run: |
+          cat /tmp/transcriber.log /tmp/backend.log 2>/dev/null || true
+          grep -iE "^(torch|demucs|basic-pitch|onnxruntime|librosa)==" pip-freeze.txt || true

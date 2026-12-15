@@ -2,14 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { buildServer, RateLimiter, type ServerConfig } from "../src/server.js";
+
 import { ComposeError, type ClaudeCall } from "../src/composer.js";
-import { loadFixtures } from "./helpers.js";
+import { baseConfig, loadFixtures } from "./helpers.js";
 
 const [f] = loadFixtures();
 
 async function withServer(overrides: Partial<ServerConfig>, run: (base: string) => Promise<void>) {
   const call: ClaudeCall = async () => ({ model: "claude-opus-5-5", stop_reason: "end_turn", parsed_output: f.song, content: [] });
-  const server = buildServer({ accessToken: "t0ken", rateLimit: 100, rateWindowMs: 60_000, model: "claude-opus-5-5", call, log: () => {}, ...overrides });
+  const server = buildServer({ ...baseConfig(call), ...overrides });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const { port } = server.address() as AddressInfo;
   try {
@@ -26,7 +27,12 @@ test("health reports model and contract version", () =>
   withServer({}, async (base) => {
     const res = await fetch(`${base}/health`, { headers: { Authorization: "Bearer t0ken" } });
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { status: "ok", model: "claude-opus-5-5", contractVersion: 1 });
+    assert.deepEqual(await res.json(), {
+      status: "ok",
+      model: "claude-opus-5-5",
+      contractVersion: 1,
+      features: { generate: true, linkInfo: true, transcription: false, maxUploadMB: 25 },
+    });
   }));
 
 test("generate returns the contract response", () =>
