@@ -39,6 +39,6 @@ Workflow `.github/workflows/build.yml` berjalan otomatis di setiap push ke `main
 
 Hasil setiap run ditulis ke branch `ci-results`: `REPORT.md` (ringkasan), `app.log`, `test-summary.json` dan folder `screenshots/` (satu screenshot per halaman dari tes UI).
 
-Build ini **tidak** menghasilkan aplikasi yang bisa dipasang di iPhone fisik; untuk itu tetap dibutuhkan signing: Xcode di Mac (langkah di atas), TestFlight (Apple Developer Program berbayar), atau sideload file IPA yang ditandatangani dengan Apple ID.
+Build ini **tidak** menghasilkan aplikasi yang bisa dipasang di iPhone fisik; untuk itu tetap dibutuhkan signing: Xcode di Mac (langkah di atas), TestFlight (Apple Developer Program berbayar), atau sideload. Workflow juga membuat `FWord.ipa` (build iPhone tanpa tanda tangan) dan menerbitkannya di Releases sebagai *latest-build*; pasang dengan Sideloadly dari Windows — lihat [SIDELOAD.md](SIDELOAD.md).
 
 Target aplikasi memakai mode bahasa Swift 5 untuk menghindari error strict-concurrency Swift 6.

@@ -81,6 +81,41 @@ jobs:
             -resultBundlePath ci/FWord.xcresult \
             -quiet CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/app.log
 
+      - name: Build IPA for a real iPhone (unsigned; Sideloadly signs it)
+        id: ipa
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project FWord.xcodeproj -scheme FWord -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/device \
+            -quiet CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee ci/ipa.log
+          APP=build/device/Build/Products/Release-iphoneos/FWord.app
+          test -d "$APP"
+          rm -rf build/Payload && mkdir -p build/Payload && cp -R "$APP" build/Payload/
+          (cd build && zip -qry ../ci/FWord.ipa Payload)
+          {
+            echo "IPA: $(du -h ci/FWord.ipa | cut -f1)"
+            echo "Binary: $(lipo -info "$APP/FWord")"
+            echo "Bundle ID: $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")"
+            echo "Version: $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$APP/Info.plist"))"
+            echo "MinimumOSVersion: $(/usr/libexec/PlistBuddy -c 'Print MinimumOSVersion' "$APP/Info.plist")"
+            echo "Platform: $(/usr/libexec/PlistBuddy -c 'Print DTPlatformName' "$APP/Info.plist") SDK $(/usr/libexec/PlistBuddy -c 'Print DTSDKName' "$APP/Info.plist")"
+            echo "Files:"; (cd build && unzip -l ../ci/FWord.ipa | tail -n +1 | head -40)
+          } | tee ci/ipa-info.txt
+
+      - name: Publish IPA as the "latest-build" pre-release
+        if: steps.ipa.outcome == 'success' && steps.app.outcome == 'success' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-build --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest-build ci/FWord.ipa \
+            --prerelease --target "${GITHUB_SHA}" \
+            --title "F WORD – latest build (unsigned IPA)" \
+            --notes "Unsigned IPA built from ${GITHUB_SHA} by GitHub Actions after all tests passed. Install it on an iPhone with iOS 18+ using Sideloadly and your Apple ID: see docs/SIDELOAD.md."
+
       - name: Write report
         if: always()
         run: |
@@ -93,12 +128,14 @@ jobs:
             echo "- Core tests: ${{ steps.core.outcome }}"
             echo "- Backend tests: ${{ steps.backend.outcome }}"
             echo "- App build + tests: ${{ steps.app.outcome }}"
+            echo "- iPhone IPA build: ${{ steps.ipa.outcome }}"
             echo "- Simulator: $(cat ci/simulator.txt 2>/dev/null)"
             echo
             echo "## Toolchain"; echo '```'; cat ci/toolchain.txt; echo '```'
             echo "## App: errors"; echo '```'
             grep -E "error:|\*\* (BUILD|TEST) (FAILED|SUCCEEDED)|Testing failed|failed \(|Executed [0-9]+ test" ci/app.log 2>/dev/null | head -300
             echo '```'
+            echo "## IPA"; echo '```'; cat ci/ipa-info.txt 2>/dev/null; grep -E "error:" ci/ipa.log 2>/dev/null | head -50; echo '```'
             echo "## Core: summary"; echo '```'
             grep -E "error:|failed|Executed [0-9]+ test" ci/core.log 2>/dev/null | tail -60
             echo '```'
@@ -146,5 +183,5 @@ jobs:
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results
 
       - name: Fail if anything failed
-        if: steps.core.outcome != 'success' || steps.backend.outcome != 'success' || steps.app.outcome != 'success'
+        if: steps.core.outcome != 'success' || steps.backend.outcome != 'success' || steps.app.outcome != 'success' || steps.ipa.outcome != 'success'
         run: exit 1

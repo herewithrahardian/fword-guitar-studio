@@ -25,7 +25,8 @@ Aplikasi iPhone (iOS 18+, Swift + SwiftUI) untuk membuat, mengedit, memainkan, m
 
 ## Mulai cepat
 
-1. Buka `FWord.xcodeproj` di Xcode 16 atau lebih baru → pilih tim signing → Run di iPhone/simulator iOS 18. Detail: [docs/INSTALL.md](docs/INSTALL.md).
+1. **Tanpa Mac:** unduh `FWord.ipa` dari Releases (*latest-build*) dan pasang di iPhone dari PC Windows dengan Sideloadly — [docs/SIDELOAD.md](docs/SIDELOAD.md).
+   **Dengan Mac:** buka `FWord.xcodeproj` di Xcode 16 atau lebih baru → pilih tim signing → Run di iPhone/simulator iOS 18. Detail: [docs/INSTALL.md](docs/INSTALL.md).
 2. Tanpa server, aplikasi langsung bisa dipakai dengan Local Generator.
 3. Untuk Cloud AI, jalankan `backend/` (lihat [docs/BACKEND.md](docs/BACKEND.md)), lalu isi alamat server di **Settings**.
 
