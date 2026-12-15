@@ -64,12 +64,25 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FWord.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FWord"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  FWordUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: FWord
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fword.studio.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: FWord
 schemes:
   FWord:
     build:
       targets:
         FWord: all
         FWordTests: [test]
+        FWordUITests: [test]
     run:
       config: Debug
     test:
@@ -77,4 +90,5 @@ schemes:
       gather_coverage_data: false
       targets:
         - FWordTests
+        - FWordUITests
         - package: FWordCore/FWordCoreTests

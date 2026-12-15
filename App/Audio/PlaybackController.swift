@@ -51,7 +51,7 @@ final class PlaybackController {
     private var notesByStart: [(start: Int, end: Int, id: UUID)] = []
     /// Where the next Play starts when the user picked a bar while stopped.
     private(set) var pendingStartTick: Int?
-    nonisolated(unsafe) private var configObserver: NSObjectProtocol?
+    @ObservationIgnored nonisolated(unsafe) private var configObserver: NSObjectProtocol?
 
     init() {
         synth = GuitarSynth(sampleRate: 44_100, voice: .clean)

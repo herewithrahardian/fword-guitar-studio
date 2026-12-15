@@ -1,0 +1,104 @@
+import XCTest
+
+/// Drives the real app through every page on the simulator and keeps a screenshot of each,
+/// so the UI can be checked without a Mac. It also checks the main flow end to end:
+/// generate (on-device generator) → Studio score → play → practice → save → library.
+final class ScreenshotTourTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = true
+        app = XCUIApplication()
+        // A fresh simulator has no AI server address set, so the app uses its on-device generator.
+        app.launch()
+    }
+
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func tab(_ name: String) {
+        let button = app.tabBars.buttons[name]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(name) missing")
+        button.tap()
+    }
+
+    func testTourOfAllPages() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        shot("01-home")
+
+        tab("Studio")
+        shot("02-studio-empty")
+
+        tab("Generate")
+        shot("03-generate-top")
+        app.swipeUp()
+        shot("04-generate-bottom")
+
+        let generate = app.buttons["GENERATE MELODY"]
+        XCTAssertTrue(generate.waitForExistence(timeout: 10))
+        generate.tap()
+
+        // Generation switches to the Studio tab and shows the score plus the transport bar.
+        let play = app.buttons["Play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 60), "Studio did not open after generating")
+        XCTAssertTrue(app.otherElements["Score and guitar tab"].exists || app.descendants(matching: .any)["Score and guitar tab"].exists)
+        shot("05-studio-score")
+
+        play.tap()
+        sleep(3)
+        shot("06-studio-playing")
+        let pause = app.buttons["Pause"]
+        XCTAssertTrue(pause.exists, "Play did not start playback")
+        if pause.exists { pause.tap() }
+
+        // Tap a note in the score to open the editor.
+        let score = app.descendants(matching: .any)["Score and guitar tab"].firstMatch
+        if score.exists {
+            score.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.18)).tap()
+            sleep(1)
+            shot("07-studio-tap-score")
+        }
+
+        let practice = app.buttons["Practice mode"]
+        if practice.waitForExistence(timeout: 5) {
+            practice.tap()
+            sleep(1)
+            shot("08-practice")
+            let close = app.buttons["Close practice mode"]
+            if close.waitForExistence(timeout: 5) { close.tap() }
+        } else {
+            XCTFail("Practice mode button missing")
+        }
+
+        let menu = app.buttons["Song menu"]
+        if menu.waitForExistence(timeout: 5) {
+            menu.tap()
+            sleep(1)
+            shot("09-studio-menu")
+            let save = app.buttons["Save to Library"]
+            if save.waitForExistence(timeout: 5) { save.tap() } else { XCTFail("Save to Library missing") }
+        } else {
+            XCTFail("Song menu missing")
+        }
+
+        tab("Library")
+        sleep(1)
+        shot("10-library")
+        XCTAssertFalse(app.staticTexts["No saved melodies"].exists, "saved song did not appear in the library")
+
+        tab("Settings")
+        shot("11-settings")
+        app.swipeUp()
+        shot("12-settings-bottom")
+
+        tab("Studio")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("13-studio-landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+}

@@ -147,6 +147,7 @@ struct StudioView: View {
             } label: {
                 if exporting != nil { ProgressView() } else { Image(systemName: "ellipsis.circle") }
             }
+            .accessibilityLabel("Song menu")
         }
     }
 

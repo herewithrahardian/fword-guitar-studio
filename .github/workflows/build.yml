@@ -108,6 +108,25 @@ jobs:
           } > ci/REPORT.md
           if [ -d ci/FWord.xcresult ]; then
             xcrun xcresulttool get test-results summary --path ci/FWord.xcresult > ci/test-summary.json 2>&1 || true
+            xcrun xcresulttool get test-results tests --path ci/FWord.xcresult > ci/tests.json 2>&1 || true
+            # Screenshots from the UI tour, renamed to the names the test gave them.
+            mkdir -p ci/attachments
+            xcrun xcresulttool export attachments --path ci/FWord.xcresult --output-path ci/attachments > /dev/null 2>&1 || true
+            python3 - <<'EOF' || true
+          import json, os, shutil
+          src = "ci/attachments"
+          manifest = os.path.join(src, "manifest.json")
+          if os.path.exists(manifest):
+              os.makedirs("ci/screenshots", exist_ok=True)
+              for test in json.load(open(manifest)):
+                  for a in test.get("attachments", []):
+                      name = a.get("suggestedHumanReadableName") or a["exportedFileName"]
+                      name = name.replace("/", "-")
+                      if not os.path.splitext(name)[1]:
+                          name += os.path.splitext(a["exportedFileName"])[1]
+                      shutil.copy(os.path.join(src, a["exportedFileName"]), os.path.join("ci/screenshots", name))
+          shutil.rmtree(src, ignore_errors=True)
+          EOF
             rm -rf ci/FWord.xcresult
           fi
           for f in ci/*.log; do tail -c 2000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done

@@ -35,6 +35,20 @@
                ReferencedContainer = "container:FWord.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EA041CBF05B820309B6A543B"
+               BuildableName = "FWordUITests.xctest"
+               BlueprintName = "FWordUITests"
+               ReferencedContainer = "container:FWord.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -60,6 +74,16 @@
                BlueprintIdentifier = "E998BC666E10ED4BED9068BE"
                BuildableName = "FWordTests.xctest"
                BlueprintName = "FWordTests"
+               ReferencedContainer = "container:FWord.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EA041CBF05B820309B6A543B"
+               BuildableName = "FWordUITests.xctest"
+               BlueprintName = "FWordUITests"
                ReferencedContainer = "container:FWord.xcodeproj">
             </BuildableReference>
          </TestableReference>

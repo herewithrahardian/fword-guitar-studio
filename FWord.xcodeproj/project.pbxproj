@@ -27,6 +27,7 @@
 		80C7C3AD6ED69BD3821F318D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D1D3765AC064E3EA2F2302 /* HomeView.swift */; };
 		8E439E4705727AD2C9517B2E /* ScoreRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1276D584FCC1569C77FD8F9 /* ScoreRenderer.swift */; };
 		8E5271A0FEAEEED1628993D1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6835E009AE7F8E5DAE8AE009 /* Assets.xcassets */; };
+		9784B77AB562D233A10755BE /* ScreenshotTourTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14B2EA4351307DB9C1F1E94 /* ScreenshotTourTests.swift */; };
 		A404385C4E58EAE4C730BB39 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791A24540B834EEF495DC14E /* AppSettings.swift */; };
 		A73E26331A03E6721B01ABF6 /* FWordApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9A91CFD597034BCD6066B7 /* FWordApp.swift */; };
 		DD68353ABA0A8005940A4951 /* FWordCore in Frameworks */ = {isa = PBXBuildFile; productRef = 113527C8E02510C366EBD566 /* FWordCore */; };
@@ -36,6 +37,13 @@
 
 /* Begin PBXContainerItemProxy section */
 		606827731F1E0611C3280DFB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E8E64B7B5BB7D4151F5CA3D2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F3BF83163726EBB324E4BF03;
+			remoteInfo = FWord;
+		};
+		A5030447F84BC450AA19D2BC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E8E64B7B5BB7D4151F5CA3D2 /* Project object */;
 			proxyType = 1;
@@ -63,12 +71,14 @@
 		791A24540B834EEF495DC14E /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		84D1D3765AC064E3EA2F2302 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		88545E2CF494B5CFC0F46596 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		8978D5D923CEB0BC183FD06D /* FWordUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FWordUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8DD1A5388F074D2DB22494E2 /* PlaybackController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackController.swift; sourceTree = "<group>"; };
 		8F9A91CFD597034BCD6066B7 /* FWordApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FWordApp.swift; sourceTree = "<group>"; };
 		9A7275CA4DF89EA1B478645B /* StudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioView.swift; sourceTree = "<group>"; };
 		9C17FC383234FB2D6B2773C3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A1276D584FCC1569C77FD8F9 /* ScoreRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreRenderer.swift; sourceTree = "<group>"; };
 		A34D40015A132A77127E542F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		B14B2EA4351307DB9C1F1E94 /* ScreenshotTourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTourTests.swift; sourceTree = "<group>"; };
 		B28381AAA721B61B5E26B58E /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		B7B9553F1F91D6021F018BF1 /* FWordCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FWordCore; path = Packages/FWordCore; sourceTree = SOURCE_ROOT; };
 		EC123E6D0F0101F309A7BE99 /* BackendClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendClientTests.swift; sourceTree = "<group>"; };
@@ -100,6 +110,7 @@
 				484F9AE2F5EC2476DC52449A /* App */,
 				FA40B2B3D97DFF24D58164B6 /* AppTests */,
 				08032A341AD0A793294059B0 /* Packages */,
+				C281F44446E2EFBA95A08156 /* UITests */,
 				89A97988E277F99AE6190522 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -143,6 +154,7 @@
 			children = (
 				71A98505033E645333A0F433 /* FWord.app */,
 				6CFD1316E08DBD03DD5743E2 /* FWordTests.xctest */,
+				8978D5D923CEB0BC183FD06D /* FWordUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -189,6 +201,14 @@
 				8DD1A5388F074D2DB22494E2 /* PlaybackController.swift */,
 			);
 			path = Audio;
+			sourceTree = "<group>";
+		};
+		C281F44446E2EFBA95A08156 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				B14B2EA4351307DB9C1F1E94 /* ScreenshotTourTests.swift */,
+			);
+			path = UITests;
 			sourceTree = "<group>";
 		};
 		C7912B10E69C4C325E96542A /* Views */ = {
@@ -238,6 +258,22 @@
 			productReference = 6CFD1316E08DBD03DD5743E2 /* FWordTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		EA041CBF05B820309B6A543B /* FWordUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 06FECF47D46C7E199E3A2A71 /* Build configuration list for PBXNativeTarget "FWordUITests" */;
+			buildPhases = (
+				8A82E500471FAB190E6896BD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				337DE62BCFD141FD23A5B740 /* PBXTargetDependency */,
+			);
+			name = FWordUITests;
+			productName = FWordUITests;
+			productReference = 8978D5D923CEB0BC183FD06D /* FWordUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		F3BF83163726EBB324E4BF03 /* FWord */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 606F75EF3D55E468E9CB065D /* Build configuration list for PBXNativeTarget "FWord" */;
@@ -267,6 +303,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					EA041CBF05B820309B6A543B = {
+						TestTargetID = F3BF83163726EBB324E4BF03;
+					};
 					F3BF83163726EBB324E4BF03 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -289,6 +328,7 @@
 			targets = (
 				F3BF83163726EBB324E4BF03 /* FWord */,
 				E998BC666E10ED4BED9068BE /* FWordTests */,
+				EA041CBF05B820309B6A543B /* FWordUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -341,6 +381,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8A82E500471FAB190E6896BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9784B77AB562D233A10755BE /* ScreenshotTourTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -348,6 +396,11 @@
 			isa = PBXTargetDependency;
 			target = F3BF83163726EBB324E4BF03 /* FWord */;
 			targetProxy = 606827731F1E0611C3280DFB /* PBXContainerItemProxy */;
+		};
+		337DE62BCFD141FD23A5B740 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F3BF83163726EBB324E4BF03 /* FWord */;
+			targetProxy = A5030447F84BC450AA19D2BC /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -386,6 +439,23 @@
 				PRODUCT_NAME = FWord;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		40E4BAF2481071456A8C93EE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.fword.studio.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FWord;
 			};
 			name = Debug;
 		};
@@ -512,6 +582,23 @@
 			};
 			name = Debug;
 		};
+		C54BB1F4A7D13EAE7A3DEB75 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.fword.studio.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FWord;
+			};
+			name = Release;
+		};
 		DF997930449CEE805D777607 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -552,6 +639,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		06FECF47D46C7E199E3A2A71 /* Build configuration list for PBXNativeTarget "FWordUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				40E4BAF2481071456A8C93EE /* Debug */,
+				C54BB1F4A7D13EAE7A3DEB75 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		2F0C4775359A4FA3B2D1299B /* Build configuration list for PBXProject "FWord" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
