@@ -139,6 +139,7 @@ struct NoteEditorPanel: View {
             Button { session.selection = nil } label: {
                 Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Theme.textSecondary)
             }
+            .accessibilityLabel("Close editor")
         }
         Button {
             let pitch = suggestedPitch(at: start, in: c)

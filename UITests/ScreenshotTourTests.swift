@@ -64,11 +64,15 @@ final class ScreenshotTourTests: XCTestCase {
         // Tap a note in the score to open the editor.
         let score = app.descendants(matching: .any)["Score and guitar tab"].firstMatch
         if score.exists {
-            score.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.18)).tap()
-            sleep(1)
-            shot("07-studio-note-editor")
+            // Every generated melody is different, so a fixed point can land between notes.
+            // Walk across the first system until a tap hits a note or rest.
             let closeEditor = app.buttons["Close editor"]
-            XCTAssertTrue(closeEditor.exists, "tapping a note did not open the editor")
+            for dx in stride(from: 0.15, through: 0.9, by: 0.05) where !closeEditor.exists {
+                score.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.18)).tap()
+                _ = closeEditor.waitForExistence(timeout: 1)
+            }
+            shot("07-studio-note-editor")
+            XCTAssertTrue(closeEditor.exists, "tapping the score did not open the editor")
             if closeEditor.exists { closeEditor.tap() }
         }
 
