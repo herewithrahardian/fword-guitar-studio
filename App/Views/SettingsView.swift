@@ -21,7 +21,8 @@ struct SettingsView: View {
             Form {
                 Section {
                     Toggle("Use Cloud AI", isOn: Binding(get: { settings.useCloudAI }, set: { settings.setUseCloudAI($0) }))
-                    TextField("https://your-fword-server.example.com", text: $urlText)
+                    // verbatim: a LocalizedStringKey would turn the example URL into a blue link.
+                    TextField("Server address", text: $urlText, prompt: Text(verbatim: "https://your-fword-server.example.com"))
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()

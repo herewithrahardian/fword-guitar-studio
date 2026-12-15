@@ -16,6 +16,8 @@ Aplikasi iPhone (iOS 18+, Swift + SwiftUI) untuk membuat, mengedit, memainkan, m
 | `Packages/FWordCore/` | Mesin inti Swift murni (tanpa UIKit): model, teori musik, fretboard mapping, generator lokal, validator, editor + undo, layout notasi, synthesizer, eksportir MIDI/MusicXML/WAV, kontrak AI. Diuji dengan XCTest (44 tes). |
 | `App/` | Aplikasi SwiftUI: 5 tab, renderer notasi (Canvas + font Bravura), PlaybackController (AVAudioEngine), SwiftData, ekspor PDF, layanan backend. |
 | `AppTests/` | Tes aplikasi (klien backend & fallback lokal, dengan URLProtocol stub). |
+| `UITests/` | Tes UI: menjalankan aplikasi di simulator melewati semua halaman dan menyimpan screenshot. |
+| `.github/workflows/build.yml` | Build & tes otomatis di Mac milik GitHub Actions (tanpa Mac sendiri). |
 | `FWord.xcodeproj` | Project Xcode, digenerate dari `project.yml` dengan XcodeGen. |
 | `backend/` | Server AI Node.js + TypeScript (`POST /v1/generate`, `GET /health`) yang memanggil Claude. 28 tes. |
 | `tools/contract-fixtures/` | Menulis fixture JSON dari core Swift untuk tes kontrak backend. |
@@ -29,4 +31,14 @@ Aplikasi iPhone (iOS 18+, Swift + SwiftUI) untuk membuat, mengedit, memainkan, m
 
 Dokumen lain: [kontrak AI](docs/AI_CONTRACT.md) · [laporan tes](docs/TEST_REPORT.md) · [fitur yang sudah & belum terverifikasi](docs/FEATURES.md) · [lisensi](LICENSES.md).
 
-> Catatan jujur: aplikasi iOS ini ditulis di lingkungan Linux tanpa Xcode. Mesin inti dan backend sudah dikompilasi dan dites; lapisan SwiftUI/AVFoundation **belum pernah dikompilasi atau dijalankan** — lihat [docs/FEATURES.md](docs/FEATURES.md).
+## Build tanpa Mac
+
+Setiap push ke `main` menjalankan [workflow GitHub Actions](.github/workflows/build.yml) di Mac milik GitHub (Xcode 16.4, SDK iOS 18.5): tes core, tes backend, build aplikasi, tes aplikasi dan tes UI di simulator iPhone. Hasilnya (laporan + screenshot) ditulis ke branch `ci-results`. Status terakhir: **51 tes di simulator lolos** (44 core + 6 app + 1 UI tour), 28 tes backend lolos — lihat [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+
+| Home | Generate | Studio | Editor not | Practice | Library |
+|---|---|---|---|---|---|
+| ![Home](docs/screenshots/home.png) | ![Generate](docs/screenshots/generate.png) | ![Studio](docs/screenshots/studio.png) | ![Editor](docs/screenshots/note-editor.png) | ![Practice](docs/screenshots/practice.png) | ![Library](docs/screenshots/library.png) |
+
+Screenshot diambil otomatis dari simulator iPhone 17 Pro (iOS 26.2) oleh tes UI.
+
+> Catatan jujur: aplikasi sudah dikompilasi dan dijalankan di **simulator**, belum di iPhone fisik. Suara (AVAudioEngine) di simulator tidak didengar oleh siapa pun, dan Cloud AI belum pernah dicoba dengan Claude sungguhan — lihat [docs/FEATURES.md](docs/FEATURES.md).
