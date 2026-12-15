@@ -1,0 +1,80 @@
+name: FWord
+options:
+  bundleIdPrefix: app.fword
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+packages:
+  FWordCore:
+    path: Packages/FWordCore
+targets:
+  FWord:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: FWordCore
+    settings:
+      base:
+        PRODUCT_NAME: FWord
+        PRODUCT_BUNDLE_IDENTIFIER: app.fword.studio
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: F WORD
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        LSApplicationCategoryType: public.app-category.music
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: F WORD connects to your own AI server when you enter a local network address in Settings.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+  FWordTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: FWord
+      - package: FWordCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fword.studio.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FWord.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FWord"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  FWord:
+    build:
+      targets:
+        FWord: all
+        FWordTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gather_coverage_data: false
+      targets:
+        - FWordTests
+        - package: FWordCore/FWordCoreTests

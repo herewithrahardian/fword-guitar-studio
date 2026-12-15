@@ -1,0 +1,603 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0104045CA587AEE388F7ABC6 /* StudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7275CA4DF89EA1B478645B /* StudioView.swift */; };
+		11C9465FA64569AD65387D79 /* NoteEditorPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24288EC26A923FD032058103 /* NoteEditorPanel.swift */; };
+		12764B5387805E7D26E9DD11 /* Bravura.otf in Resources */ = {isa = PBXBuildFile; fileRef = 555F4631C7213382C7CA9300 /* Bravura.otf */; };
+		1624CA01FB2A1DF47A62391D /* ScoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04929D0A079BEE1B9EA3EA85 /* ScoreView.swift */; };
+		2A4A728AA472EDB71C12C4FF /* MusicGlyphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5852BB5CEDDFC25816D4AFDC /* MusicGlyphs.swift */; };
+		2DADE46637A1D69DC5978C3B /* GeneratorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718B66293549B491DEAC58E0 /* GeneratorService.swift */; };
+		2ECEFF273B73C7FC7ED0DA6B /* PlaybackController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD1A5388F074D2DB22494E2 /* PlaybackController.swift */; };
+		2F63175B5F1C806BB502B7AB /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD831433ED7EE8BCD483C36 /* ExportService.swift */; };
+		41992749EF84C44697BD4982 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88545E2CF494B5CFC0F46596 /* LibraryView.swift */; };
+		506DEC2207D6BB6A8AA10AAA /* GenerateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214968588ED226A03EDCFFCC /* GenerateView.swift */; };
+		5406D39FCF4B9280601AC204 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28381AAA721B61B5E26B58E /* PracticeView.swift */; };
+		5ED7A02A14DE32B5515200FC /* BackendClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC123E6D0F0101F309A7BE99 /* BackendClientTests.swift */; };
+		5F08BFAAD4A0B1D283360F83 /* Bravura-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 68DD709BB509EB4F6BE71290 /* Bravura-OFL.txt */; };
+		63A4357A270CD989146CA549 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7387BE8CA724841C9CCB1295 /* SettingsView.swift */; };
+		71D024F9AC3D77C575A9E873 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C17FC383234FB2D6B2773C3 /* Theme.swift */; };
+		74BC751DA69D1A8E1F8A794F /* FWordCore in Frameworks */ = {isa = PBXBuildFile; productRef = DA309DB834D3F1F1ADE1CA79 /* FWordCore */; };
+		7600A094FA290F2FDD9C3A8F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A34D40015A132A77127E542F /* AppModel.swift */; };
+		80C7C3AD6ED69BD3821F318D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D1D3765AC064E3EA2F2302 /* HomeView.swift */; };
+		8E439E4705727AD2C9517B2E /* ScoreRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1276D584FCC1569C77FD8F9 /* ScoreRenderer.swift */; };
+		8E5271A0FEAEEED1628993D1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6835E009AE7F8E5DAE8AE009 /* Assets.xcassets */; };
+		A404385C4E58EAE4C730BB39 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791A24540B834EEF495DC14E /* AppSettings.swift */; };
+		A73E26331A03E6721B01ABF6 /* FWordApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9A91CFD597034BCD6066B7 /* FWordApp.swift */; };
+		DD68353ABA0A8005940A4951 /* FWordCore in Frameworks */ = {isa = PBXBuildFile; productRef = 113527C8E02510C366EBD566 /* FWordCore */; };
+		EF0B3058DB25F8855EC6D9D3 /* TransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D9B51BB792483D123B3E4C /* TransportBar.swift */; };
+		F841490A2E861A2D9FE11AA4 /* SongRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EBFAEF03CFCFD3C24C1F0B0 /* SongRecord.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		606827731F1E0611C3280DFB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E8E64B7B5BB7D4151F5CA3D2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F3BF83163726EBB324E4BF03;
+			remoteInfo = FWord;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04929D0A079BEE1B9EA3EA85 /* ScoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreView.swift; sourceTree = "<group>"; };
+		214968588ED226A03EDCFFCC /* GenerateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerateView.swift; sourceTree = "<group>"; };
+		24288EC26A923FD032058103 /* NoteEditorPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteEditorPanel.swift; sourceTree = "<group>"; };
+		3EBFAEF03CFCFD3C24C1F0B0 /* SongRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongRecord.swift; sourceTree = "<group>"; };
+		4E0E832FDE051E42F58978FB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		555F4631C7213382C7CA9300 /* Bravura.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Bravura.otf; sourceTree = "<group>"; };
+		5852BB5CEDDFC25816D4AFDC /* MusicGlyphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicGlyphs.swift; sourceTree = "<group>"; };
+		5FD831433ED7EE8BCD483C36 /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
+		6835E009AE7F8E5DAE8AE009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		68DD709BB509EB4F6BE71290 /* Bravura-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Bravura-OFL.txt"; sourceTree = "<group>"; };
+		6CFD1316E08DBD03DD5743E2 /* FWordTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FWordTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		718B66293549B491DEAC58E0 /* GeneratorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneratorService.swift; sourceTree = "<group>"; };
+		71A98505033E645333A0F433 /* FWord.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FWord.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7387BE8CA724841C9CCB1295 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		77D9B51BB792483D123B3E4C /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
+		791A24540B834EEF495DC14E /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		84D1D3765AC064E3EA2F2302 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		88545E2CF494B5CFC0F46596 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		8DD1A5388F074D2DB22494E2 /* PlaybackController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackController.swift; sourceTree = "<group>"; };
+		8F9A91CFD597034BCD6066B7 /* FWordApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FWordApp.swift; sourceTree = "<group>"; };
+		9A7275CA4DF89EA1B478645B /* StudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioView.swift; sourceTree = "<group>"; };
+		9C17FC383234FB2D6B2773C3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A1276D584FCC1569C77FD8F9 /* ScoreRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreRenderer.swift; sourceTree = "<group>"; };
+		A34D40015A132A77127E542F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		B28381AAA721B61B5E26B58E /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
+		B7B9553F1F91D6021F018BF1 /* FWordCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FWordCore; path = Packages/FWordCore; sourceTree = SOURCE_ROOT; };
+		EC123E6D0F0101F309A7BE99 /* BackendClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendClientTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		237E477CA90351FB157EF7D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74BC751DA69D1A8E1F8A794F /* FWordCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E98C7B7CD64BFF0DCD00727 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD68353ABA0A8005940A4951 /* FWordCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00D913C1C03E52899E75393D = {
+			isa = PBXGroup;
+			children = (
+				484F9AE2F5EC2476DC52449A /* App */,
+				FA40B2B3D97DFF24D58164B6 /* AppTests */,
+				08032A341AD0A793294059B0 /* Packages */,
+				89A97988E277F99AE6190522 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		08032A341AD0A793294059B0 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				B7B9553F1F91D6021F018BF1 /* FWordCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		2960ABD00310C377891D4DC5 /* Notation */ = {
+			isa = PBXGroup;
+			children = (
+				5852BB5CEDDFC25816D4AFDC /* MusicGlyphs.swift */,
+				A1276D584FCC1569C77FD8F9 /* ScoreRenderer.swift */,
+				04929D0A079BEE1B9EA3EA85 /* ScoreView.swift */,
+			);
+			path = Notation;
+			sourceTree = "<group>";
+		};
+		484F9AE2F5EC2476DC52449A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				8F9A91CFD597034BCD6066B7 /* FWordApp.swift */,
+				4E0E832FDE051E42F58978FB /* Info.plist */,
+				AC9776098F5BA4F5D0D5F393 /* Audio */,
+				9811E6C185C2676BE3B7ECF9 /* Export */,
+				2960ABD00310C377891D4DC5 /* Notation */,
+				A5DBBBA47B4E1A335CF283EE /* Persistence */,
+				8EC5CA092CEAF192CA805D8F /* Resources */,
+				9ADB0D3E94188421959E8574 /* Services */,
+				C7912B10E69C4C325E96542A /* Views */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		89A97988E277F99AE6190522 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				71A98505033E645333A0F433 /* FWord.app */,
+				6CFD1316E08DBD03DD5743E2 /* FWordTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8EC5CA092CEAF192CA805D8F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				6835E009AE7F8E5DAE8AE009 /* Assets.xcassets */,
+				68DD709BB509EB4F6BE71290 /* Bravura-OFL.txt */,
+				555F4631C7213382C7CA9300 /* Bravura.otf */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		9811E6C185C2676BE3B7ECF9 /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				5FD831433ED7EE8BCD483C36 /* ExportService.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		9ADB0D3E94188421959E8574 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A34D40015A132A77127E542F /* AppModel.swift */,
+				791A24540B834EEF495DC14E /* AppSettings.swift */,
+				718B66293549B491DEAC58E0 /* GeneratorService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A5DBBBA47B4E1A335CF283EE /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				3EBFAEF03CFCFD3C24C1F0B0 /* SongRecord.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		AC9776098F5BA4F5D0D5F393 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				8DD1A5388F074D2DB22494E2 /* PlaybackController.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		C7912B10E69C4C325E96542A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				214968588ED226A03EDCFFCC /* GenerateView.swift */,
+				84D1D3765AC064E3EA2F2302 /* HomeView.swift */,
+				88545E2CF494B5CFC0F46596 /* LibraryView.swift */,
+				24288EC26A923FD032058103 /* NoteEditorPanel.swift */,
+				B28381AAA721B61B5E26B58E /* PracticeView.swift */,
+				7387BE8CA724841C9CCB1295 /* SettingsView.swift */,
+				9A7275CA4DF89EA1B478645B /* StudioView.swift */,
+				9C17FC383234FB2D6B2773C3 /* Theme.swift */,
+				77D9B51BB792483D123B3E4C /* TransportBar.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		FA40B2B3D97DFF24D58164B6 /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				EC123E6D0F0101F309A7BE99 /* BackendClientTests.swift */,
+			);
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E998BC666E10ED4BED9068BE /* FWordTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F723C3C059051E00AC716902 /* Build configuration list for PBXNativeTarget "FWordTests" */;
+			buildPhases = (
+				8354A3A7B85FE1524FC5B69A /* Sources */,
+				7E98C7B7CD64BFF0DCD00727 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				19A218942BC1EED80D340489 /* PBXTargetDependency */,
+			);
+			name = FWordTests;
+			packageProductDependencies = (
+				113527C8E02510C366EBD566 /* FWordCore */,
+			);
+			productName = FWordTests;
+			productReference = 6CFD1316E08DBD03DD5743E2 /* FWordTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F3BF83163726EBB324E4BF03 /* FWord */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 606F75EF3D55E468E9CB065D /* Build configuration list for PBXNativeTarget "FWord" */;
+			buildPhases = (
+				4C6AB60C9FF6DA4FB3D88667 /* Sources */,
+				F8B3DC859182D17F5D7B194C /* Resources */,
+				237E477CA90351FB157EF7D3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FWord;
+			packageProductDependencies = (
+				DA309DB834D3F1F1ADE1CA79 /* FWordCore */,
+			);
+			productName = FWord;
+			productReference = 71A98505033E645333A0F433 /* FWord.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E8E64B7B5BB7D4151F5CA3D2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					F3BF83163726EBB324E4BF03 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2F0C4775359A4FA3B2D1299B /* Build configuration list for PBXProject "FWord" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 00D913C1C03E52899E75393D;
+			packageReferences = (
+				4EFBBC5BE2ABF93D9FBF8A11 /* XCLocalSwiftPackageReference "Packages/FWordCore" */,
+			);
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F3BF83163726EBB324E4BF03 /* FWord */,
+				E998BC666E10ED4BED9068BE /* FWordTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F8B3DC859182D17F5D7B194C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E5271A0FEAEEED1628993D1 /* Assets.xcassets in Resources */,
+				5F08BFAAD4A0B1D283360F83 /* Bravura-OFL.txt in Resources */,
+				12764B5387805E7D26E9DD11 /* Bravura.otf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4C6AB60C9FF6DA4FB3D88667 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7600A094FA290F2FDD9C3A8F /* AppModel.swift in Sources */,
+				A404385C4E58EAE4C730BB39 /* AppSettings.swift in Sources */,
+				2F63175B5F1C806BB502B7AB /* ExportService.swift in Sources */,
+				A73E26331A03E6721B01ABF6 /* FWordApp.swift in Sources */,
+				506DEC2207D6BB6A8AA10AAA /* GenerateView.swift in Sources */,
+				2DADE46637A1D69DC5978C3B /* GeneratorService.swift in Sources */,
+				80C7C3AD6ED69BD3821F318D /* HomeView.swift in Sources */,
+				41992749EF84C44697BD4982 /* LibraryView.swift in Sources */,
+				2A4A728AA472EDB71C12C4FF /* MusicGlyphs.swift in Sources */,
+				11C9465FA64569AD65387D79 /* NoteEditorPanel.swift in Sources */,
+				2ECEFF273B73C7FC7ED0DA6B /* PlaybackController.swift in Sources */,
+				5406D39FCF4B9280601AC204 /* PracticeView.swift in Sources */,
+				8E439E4705727AD2C9517B2E /* ScoreRenderer.swift in Sources */,
+				1624CA01FB2A1DF47A62391D /* ScoreView.swift in Sources */,
+				63A4357A270CD989146CA549 /* SettingsView.swift in Sources */,
+				F841490A2E861A2D9FE11AA4 /* SongRecord.swift in Sources */,
+				0104045CA587AEE388F7ABC6 /* StudioView.swift in Sources */,
+				71D024F9AC3D77C575A9E873 /* Theme.swift in Sources */,
+				EF0B3058DB25F8855EC6D9D3 /* TransportBar.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8354A3A7B85FE1524FC5B69A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5ED7A02A14DE32B5515200FC /* BackendClientTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		19A218942BC1EED80D340489 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F3BF83163726EBB324E4BF03 /* FWord */;
+			targetProxy = 606827731F1E0611C3280DFB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0DD028D81A98F3DA3A888198 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.fword.studio.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FWord.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FWord";
+			};
+			name = Debug;
+		};
+		30C593DF848E841F0EF3DAFA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.fword.studio;
+				PRODUCT_NAME = FWord;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		54EF97767A79D28EB4FCC661 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		6E30BAA9A9E12F767782BD87 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		DF997930449CEE805D777607 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.fword.studio.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FWord.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FWord";
+			};
+			name = Release;
+		};
+		FC061EA790BE2D11A5F2D380 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.fword.studio;
+				PRODUCT_NAME = FWord;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2F0C4775359A4FA3B2D1299B /* Build configuration list for PBXProject "FWord" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E30BAA9A9E12F767782BD87 /* Debug */,
+				54EF97767A79D28EB4FCC661 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		606F75EF3D55E468E9CB065D /* Build configuration list for PBXNativeTarget "FWord" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				30C593DF848E841F0EF3DAFA /* Debug */,
+				FC061EA790BE2D11A5F2D380 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F723C3C059051E00AC716902 /* Build configuration list for PBXNativeTarget "FWordTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0DD028D81A98F3DA3A888198 /* Debug */,
+				DF997930449CEE805D777607 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4EFBBC5BE2ABF93D9FBF8A11 /* XCLocalSwiftPackageReference "Packages/FWordCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FWordCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		113527C8E02510C366EBD566 /* FWordCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FWordCore;
+		};
+		DA309DB834D3F1F1ADE1CA79 /* FWordCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FWordCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = E8E64B7B5BB7D4151F5CA3D2 /* Project object */;
+}

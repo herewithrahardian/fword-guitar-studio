@@ -1,0 +1,66 @@
+import { beatsPerBar, maxBendFor, type GenerateRequest } from "./contract.js";
+
+const SCALE_NAMES: Record<string, string> = {
+  major: "major (Ionian)", minor: "natural minor (Aeolian)", majorPentatonic: "major pentatonic", minorPentatonic: "minor pentatonic",
+  blues: "blues (minor pentatonic + b5)", dorian: "Dorian", mixolydian: "Mixolydian", harmonicMinor: "harmonic minor",
+};
+
+const DIFFICULTY_NOTES: Record<string, string> = {
+  beginner: "Beginner: mostly quarter and eighth notes, small steps, stay in frets 0-5 territory, very few techniques (an occasional slide or vibrato), no fast runs.",
+  intermediate: "Intermediate: eighths with some sixteenths, a few slides, hammer-ons, pull-offs, vibrato and the odd bend; one or two position changes.",
+  advanced: "Advanced: sixteenth-note phrases and triplets, expressive bends and vibrato, legato runs, wider range; still singable phrasing.",
+  professional: "Professional: virtuosic but musical — fast legato and sixteenth/triplet runs where they fit the style, wide intervals, full bends, rhythmic variety.",
+};
+
+export const SYSTEM_PROMPT = `You are the composer inside F WORD, an iPhone app that writes single-line guitar melodies.
+
+You write ONE monophonic guitar melody as structured note data. The app turns your notes into standard notation, guitar TAB (it chooses strings and frets itself) and a virtual guitar performance, so every note you write will be read and played by a guitarist.
+
+Originality: compose a new melody for this request. Do not quote, reproduce or closely paraphrase any existing song, riff, solo or melody (including famous hooks and licks), and do not name or reference real songs or artists. Generic idioms of a genre (a blues turnaround shape, a pentatonic run) are fine; recognisable tunes are not.
+
+What makes a good result:
+- Melody first: memorable motifs that repeat and develop (statement, repetition, variation, contrast), clear phrases of 2 or 4 bars with breathing room (rests) between them, a sense of arrival at section ends (land on chord tones / the tonic at cadences).
+- It must sound like the requested genre, mood and melody style, and stay in the requested key and scale (chromatic passing notes are fine in moderation, e.g. blue notes in blues/rock).
+- It must be idiomatic and playable on guitar at the given tempo and difficulty: sensible ranges, no awkward huge leaps in fast passages, techniques used where a guitarist would use them.
+- Only the guitar melody: no chords, no harmony notes, no bass line, no drums. Never two notes at the same time.
+
+Data rules (they are checked by software; a song that breaks them is sent back to you):
+- Time is in quarter-note beats from the start of the song (beat 0). Every startBeat and durationBeats must be a multiple of 1/24 beat (use 0.25 for a 16th, 0.5 for an 8th, 1/3 for an 8th-note triplet, 0.75 for a dotted 8th, etc.). Write decimal values with enough precision (e.g. 0.3333333333 for 1/3).
+- Notes are sorted by startBeat, never overlap (startBeat + durationBeats <= next startBeat) and never extend past the last bar. Gaps between notes are rests.
+- pitchMidi is the SOUNDING MIDI pitch (middle C = 60) and must lie inside the playable range given in the request.
+- velocity 1-127 (accent important notes, around 70-110 is typical).
+- technique is one of normal, hammerOn, pullOff, slide, bend, vibrato, palmMute. hammerOn means the note is higher than the previous note and played legato on the same string; pullOff means lower; keep hammerOn/pullOff within 5 semitones. slide means sliding into this note from the previous one. The first note cannot be hammerOn, pullOff or slide.
+- For bend, pitchMidi is the FRETTED pitch before the bend and bendSemitones is how far the string is bent up (1 = half step, 2 = whole step), so the note arrives at pitchMidi + bendSemitones. Choose it so that the bent-to pitch is in the key (e.g. fret D and bend 2 to reach E).
+- sections cover the song in order without overlap, using the names intro, verse, preChorus, chorus, bridge, guitarSolo, outro; startBar is 0-based.
+- Copy bpm, bars, timeSignature, key and scale exactly from the request.`;
+
+export function userPrompt(req: GenerateRequest): string {
+  const barBeats = beatsPerBar(req.timeSignature);
+  const total = req.bars * barBeats;
+  const capo = req.capo > 0 ? `capo at fret ${req.capo}` : "no capo";
+  const structure =
+    req.bars >= 8
+      ? `Give it a song structure that suits ${req.bars} bars (for example intro / verse / chorus / outro; include a guitarSolo section only if it suits the style).`
+      : `With only ${req.bars} bars, one section (usually verse or chorus) is enough.`;
+  return [
+    "Compose a new guitar melody for this request:",
+    "```json",
+    JSON.stringify(req, null, 2),
+    "```",
+    `- Genre: ${req.genre}; mood: ${req.mood}; melody style: ${req.style}.`,
+    `- Key: ${req.key.root} ${req.key.mode}, scale: ${SCALE_NAMES[req.scale] ?? req.scale}.`,
+    `- Tempo ${req.bpm} BPM in ${req.timeSignature.beats}/${req.timeSignature.beatUnit}: one bar = ${barBeats} quarter-note beats, the song is ${req.bars} bars = ${total} beats (the last note must end by beat ${total}).`,
+    `- Guitar: ${req.guitarType}, tuning ${req.tuning.name} (open strings low to high, MIDI ${req.tuning.openStringsMidi.join(", ")}), ${capo}. Playable sounding range: MIDI ${req.playableRange.lowestMidi}-${req.playableRange.highestMidi}. Maximum bend on this guitar: ${maxBendFor(req.guitarType)} semitones.`,
+    `- ${DIFFICULTY_NOTES[req.difficulty]}`,
+    `- ${structure}`,
+    "Give the melody a short, original title (no real song titles).",
+  ].join("\n");
+}
+
+export function repairPrompt(errors: string[]): string {
+  return [
+    "The song you returned breaks these rules (note numbers count from 0 after sorting by startBeat):",
+    ...errors.map((e) => `- ${e}`),
+    "Return the complete corrected song. Keep the melody and its character as close as possible; change only what is needed to fix the problems.",
+  ].join("\n");
+}

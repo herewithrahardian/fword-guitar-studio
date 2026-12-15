@@ -1,0 +1,93 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import Anthropic from "@anthropic-ai/sdk";
+import type { BetaContentBlock, BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import { ComposeError, compose, mapClaudeError, normalise, type ClaudeReply } from "../src/composer.js";
+import { userPrompt } from "../src/prompt.js";
+import { clone, loadFixtures } from "./helpers.js";
+import type { Song } from "../src/contract.js";
+
+const [f] = loadFixtures();
+
+const reply = (song: Song | null, extra: Partial<ClaudeReply> = {}): ClaudeReply => ({
+  model: "claude-opus-5-5",
+  stop_reason: "end_turn",
+  parsed_output: song,
+  content: [{ type: "text", text: JSON.stringify(song), citations: null } as unknown as BetaContentBlock],
+  ...extra,
+});
+
+test("returns a valid song in contract form with the model that served it", async () => {
+  const seen: BetaMessageParam[][] = [];
+  const result = await compose(f.request, async (m) => {
+    seen.push(clone(m));
+    return reply(f.song, { model: "claude-opus-5" });
+  });
+  assert.equal(result.attempts, 1);
+  assert.equal(result.response.contractVersion, 1);
+  assert.equal(result.response.model, "claude-opus-5");
+  assert.equal(result.response.song.notes.length, f.song.notes.length);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0][0].role, "user");
+});
+
+test("asks Claude to repair a song that breaks the rules, keeping the assistant turn", async () => {
+  const broken = clone(f.song);
+  broken.notes[0].pitchMidi = 20;
+  const calls: BetaMessageParam[][] = [];
+  const result = await compose(f.request, async (m) => {
+    calls.push(clone(m));
+    return reply(calls.length === 1 ? broken : f.song);
+  });
+  assert.equal(result.attempts, 2);
+  assert.equal(calls[1].length, 3);
+  assert.equal(calls[1][1].role, "assistant");
+  assert.match(String(calls[1][2].content), /pitch outside the playable range/);
+});
+
+test("gives up after one failed repair", async () => {
+  const broken = clone(f.song);
+  broken.bpm = 999;
+  await assert.rejects(compose(f.request, async () => reply(broken)), (e: unknown) => e instanceof ComposeError && e.code === "invalid_output");
+});
+
+test("handles refusals and truncated answers explicitly", async () => {
+  await assert.rejects(
+    compose(f.request, async () => reply(null, { stop_reason: "refusal", stop_details: { category: "general_harms" } })),
+    (e: unknown) => e instanceof ComposeError && e.code === "refused" && e.httpStatus === 422,
+  );
+  await assert.rejects(
+    compose(f.request, async () => reply(null, { stop_reason: "max_tokens" })),
+    (e: unknown) => e instanceof ComposeError && e.code === "invalid_output",
+  );
+  await assert.rejects(compose(f.request, async () => reply(null)), (e: unknown) => e instanceof ComposeError && e.code === "invalid_output");
+});
+
+test("maps SDK errors to app-facing codes without leaking secrets", () => {
+  const headers = new Headers();
+  assert.equal(mapClaudeError(new Anthropic.AuthenticationError(401, { message: "invalid x-api-key" }, "invalid x-api-key", headers)).code, "server_misconfigured");
+  assert.doesNotMatch(mapClaudeError(new Anthropic.AuthenticationError(401, {}, "invalid x-api-key", headers)).message, /x-api-key/);
+  assert.equal(mapClaudeError(new Anthropic.RateLimitError(429, {}, "slow down", headers)).code, "rate_limited");
+  assert.equal(mapClaudeError(new Anthropic.APIConnectionTimeoutError()).code, "timeout");
+  assert.equal(mapClaudeError(new Error("boom")).code, "internal");
+});
+
+test("normalise sorts notes and snaps times to the 1/24-beat grid", () => {
+  const song = clone(f.song);
+  song.notes.reverse();
+  song.notes[0].startBeat += 1e-9;
+  song.title = "  ";
+  const n = normalise(song);
+  assert.equal(n.title, "Untitled Melody");
+  for (let i = 1; i < n.notes.length; i++) assert.ok(n.notes[i].startBeat >= n.notes[i - 1].startBeat);
+  for (const note of n.notes) assert.equal(Math.round(note.startBeat * 24), note.startBeat * 24);
+});
+
+test("prompt carries every request parameter and the originality rule lives in the system prompt", async () => {
+  const p = userPrompt(f.request);
+  for (const value of [f.request.genre, f.request.mood, f.request.style, f.request.scale, String(f.request.bpm), f.request.tuning.name]) {
+    assert.ok(p.includes(value), value);
+  }
+  const { SYSTEM_PROMPT } = await import("../src/prompt.js");
+  assert.match(SYSTEM_PROMPT, /Do not quote, reproduce or closely paraphrase any existing song/);
+});

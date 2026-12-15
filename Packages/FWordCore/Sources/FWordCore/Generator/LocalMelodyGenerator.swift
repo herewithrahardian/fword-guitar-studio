@@ -1,0 +1,537 @@
+import Foundation
+
+public struct GenerationResult: Sendable {
+    public var composition: Composition
+    /// Human-readable notes about adjustments (octave folding, removed techniques, ...).
+    public var warnings: [String]
+}
+
+/// On-device, rule-based melody generator. It is NOT an AI model: it uses music theory
+/// rules (chord progressions per mood, motif repetition and variation, contour shaping,
+/// rhythm vocabularies per style and difficulty) plus a seeded random generator.
+/// The app labels its output as "Local Generator".
+public struct LocalMelodyGenerator: Sendable {
+    public init() {}
+
+    public func generate(_ request: GenerationRequest) throws -> GenerationResult {
+        try request.validate()
+        let seed = request.seed ?? UInt64.random(in: 1...UInt64.max)
+        var rng = SeededRandom(seed: seed)
+        let ctx = Context(request: request)
+
+        let sections = SectionPlanner.plan(bars: request.bars, style: request.style)
+        let chords = Harmony.chordsPerBar(request: request, sections: sections, rng: &rng)
+
+        var notes: [NoteEvent] = []
+        var motifs: [SectionKind: Phrase] = [:]
+        var lastIndex = ctx.centerIndex
+        for (sIdx, section) in sections.enumerated() {
+            let phraseLen = ctx.phraseBars(for: section)
+            var bar = section.startBar
+            var phraseNo = 0
+            var sectionA: Phrase?
+            while bar < section.endBar {
+                let len = min(phraseLen, section.endBar - bar)
+                let isSectionEnd = bar + len >= section.endBar
+                let isSongEnd = isSectionEnd && sIdx == sections.count - 1
+                let barChords = Array(chords[bar..<(bar + len)])
+                let phrase: Phrase
+                // Phrase plan inside a section: A A' B A'' ... ; repeated section kinds reuse their motif.
+                let role = phraseNo % 4
+                if let a = sectionA ?? motifs[section.kind], len == a.bars, role != 2 {
+                    phrase = ctx.vary(a, chords: barChords, endsSection: isSectionEnd, endsSong: isSongEnd,
+                                      amount: role == 0 ? 0.15 : 0.5, rng: &rng)
+                } else {
+                    phrase = ctx.makePhrase(bars: len, chords: barChords, section: section.kind, startIndex: lastIndex,
+                                            endsSection: isSectionEnd, endsSong: isSongEnd, rng: &rng)
+                }
+                if sectionA == nil { sectionA = phrase }
+                if motifs[section.kind] == nil { motifs[section.kind] = phrase }
+                let offset = bar * request.timeSignature.measureTicks
+                for e in phrase.events where !e.isRest {
+                    notes.append(NoteEvent(pitch: e.pitch, start: offset + e.start, duration: e.duration, velocity: 90))
+                }
+                if let last = phrase.events.last(where: { !$0.isRest }) { lastIndex = ctx.index(ofPitch: last.pitch) }
+                bar += len
+                phraseNo += 1
+            }
+        }
+
+        notes.sort { $0.start < $1.start }
+        ctx.applyTechniques(&notes, rng: &rng)
+        ctx.applyVelocities(&notes, rng: &rng)
+
+        var composition = Composition(
+            title: TitleMaker.title(mood: request.mood, genre: request.genre, rng: &rng),
+            genre: request.genre, mood: request.mood, style: request.style, key: request.key, scale: request.scale,
+            tempo: request.tempo, timeSignature: request.timeSignature, barCount: request.bars,
+            difficulty: request.difficulty, guitarType: request.guitarType, tuning: request.tuning, capo: request.capo,
+            sections: sections, notes: notes, source: .localAlgorithmic(seed: seed))
+
+        let mapper = FretboardMapper(composition: composition)
+        let mapped = mapper.map(composition.notes, secondsPerTick: composition.secondsPerTick)
+        composition.notes = mapped.notes
+        var warnings = mapped.warnings.filter { $0.kind != .techniqueRemoved }.map(\.message)
+        let report = CompositionValidator().validate(composition)
+        warnings += report.warnings.map(\.message)
+        if !report.errors.isEmpty {
+            throw ValidationFailure(issues: report.errors)
+        }
+        return GenerationResult(composition: composition, warnings: warnings)
+    }
+}
+
+// MARK: - Internals
+
+struct PhraseEvent: Sendable {
+    var start: Int      // ticks from phrase start
+    var duration: Int
+    var isRest: Bool
+    var pitch: Int
+    var strong: Bool
+}
+
+struct Phrase: Sendable {
+    var bars: Int
+    var events: [PhraseEvent]
+}
+
+enum SectionPlanner {
+    static func plan(bars: Int, style: MelodyStyle) -> [SongSection] {
+        let soloLike = style == .guitarSolo || style == .bluesLicks
+        let middle: SectionKind = soloLike ? .guitarSolo : .bridge
+        var spec: [(SectionKind, Int)]
+        switch bars {
+        case ..<8: spec = [(soloLike ? .guitarSolo : .verse, bars)]
+        case 8: spec = [(.verse, 4), (soloLike ? .guitarSolo : .chorus, 4)]
+        case 16: spec = [(.intro, 2), (.verse, 4), (.preChorus, 2), (.chorus, 4), (middle, 2), (.outro, 2)]
+        case 32: spec = [(.intro, 4), (.verse, 8), (.preChorus, 4), (.chorus, 8), (middle, 4), (.outro, 4)]
+        default:
+            let edge = bars >= 12 ? 2 : 0
+            var remaining = bars - edge * 2
+            spec = edge > 0 ? [(.intro, edge)] : []
+            let cycle: [SectionKind] = [.verse, .chorus, .verse, .chorus, middle, .chorus]
+            var i = 0
+            while remaining > 0 {
+                let len = remaining < 8 ? remaining : 4
+                spec.append((cycle[i % cycle.count], len))
+                remaining -= len
+                i += 1
+            }
+            if edge > 0 { spec.append((.outro, edge)) }
+        }
+        var start = 0
+        return spec.map { kind, len in
+            defer { start += len }
+            return SongSection(kind: kind, startBar: start, barCount: len)
+        }
+    }
+}
+
+enum Harmony {
+    /// Pitch classes (absolute, 0-11) of the chord for each bar.
+    static func chordsPerBar(request: GenerationRequest, sections: [SongSection], rng: inout SeededRandom) -> [Set<Int>] {
+        let tonic = request.key.tonic
+        let blues = request.genre == .blues || request.style == .bluesLicks
+        var result: [Set<Int>] = []
+        if blues {
+            let twelveBar = [0, 5, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7]
+            for bar in 0..<request.bars {
+                let root = (tonic + twelveBar[bar % 12]) % 12
+                result.append([root, (root + 7) % 12, (root + 10) % 12])
+            }
+            if request.bars > 0 { result[request.bars - 1] = [tonic, (tonic + 7) % 12, (tonic + 10) % 12] }
+            return result
+        }
+        let diatonic: [Int] = request.scale.intervals.count == 7 ? request.scale.intervals
+            : (request.key.mode == .major ? ScaleType.major.intervals : ScaleType.minor.intervals)
+        func triad(_ degree: Int) -> Set<Int> {
+            [diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]].reduce(into: Set<Int>()) {
+                $0.insert((tonic + $1) % 12)
+            }
+        }
+        let verse: [Int]
+        let mode = request.key.mode
+        switch (mode, request.mood) {
+        case (.major, .happy): verse = [0, 4, 5, 3]
+        case (.major, .romantic): verse = [0, 5, 3, 4]
+        case (.major, .peaceful): verse = [0, 3, 0, 4]
+        case (.major, .energetic): verse = [0, 3, 4, 3]
+        case (.major, _): verse = [0, 5, 3, 4]
+        case (.minor, .sad): verse = [0, 5, 2, 6]
+        case (.minor, .dark): verse = [0, 5, 6, 0]
+        case (.minor, .melancholic): verse = [0, 6, 5, 6]
+        case (.minor, .mysterious): verse = [0, 6, 5, 4]
+        case (.minor, _): verse = [0, 5, 3, 4]
+        }
+        let chorus = Array(verse[1...] + verse[..<1])
+        let bridge = mode == .major ? [3, 4, 5, 4] : [3, 4, 5, 6]
+        // Slow, atmospheric styles change chord every two bars.
+        let barsPerChord = (request.style == .ambientLead || request.genre == .ambient || request.genre == .cinematic) ? 2 : 1
+        for section in sections {
+            let prog: [Int]
+            switch section.kind {
+            case .chorus, .guitarSolo: prog = chorus
+            case .bridge, .preChorus: prog = bridge
+            default: prog = verse
+            }
+            for i in 0..<section.barCount {
+                result.append(triad(prog[(i / barsPerChord) % prog.count]))
+            }
+        }
+        if let last = sections.last, last.barCount > 0 { result[result.count - 1] = triad(0) }
+        return result
+    }
+}
+
+enum TitleMaker {
+    static func title(mood: Mood, genre: Genre, rng: inout SeededRandom) -> String {
+        let first: [Mood: [String]] = [
+            .sad: ["Fading", "Empty", "Grey", "Lonely"], .dark: ["Shadow", "Iron", "Black", "Hollow"],
+            .romantic: ["Velvet", "Golden", "Tender", "Rose"], .happy: ["Bright", "Sunny", "Lucky", "Open"],
+            .melancholic: ["Autumn", "Distant", "Faded", "Quiet"], .emotional: ["Burning", "Silent", "Broken", "Endless"],
+            .mysterious: ["Hidden", "Secret", "Midnight", "Veiled"], .energetic: ["Electric", "Wild", "Rapid", "Neon"],
+            .peaceful: ["Still", "Gentle", "Morning", "Calm"]
+        ]
+        let second = ["Echo", "River", "Sky", "Road", "Light", "Waves", "Line", "Heart", "Signal", "Horizon", "Ashes", "Bloom", "Tide", "Fire"]
+        return "\(rng.pick(first[mood] ?? ["New"])) \(rng.pick(second))"
+    }
+}
+
+struct Context {
+    let request: GenerationRequest
+    let scale: Scale
+    let pool: [Int]
+    let centerIndex: Int
+    let ts: TimeSignature
+    let pulse: Int
+    let density: Double
+
+    init(request: GenerationRequest) {
+        self.request = request
+        scale = Scale(tonic: request.key.tonic, type: request.scale)
+        ts = request.timeSignature
+        pulse = (ts.pulseTicks == 48 || ts.pulseTicks == 72) ? ts.pulseTicks : Ticks.eighth
+
+        var lo: Int, hi: Int
+        switch request.difficulty {
+        case .beginner: (lo, hi) = (52, 72)
+        case .intermediate: (lo, hi) = (50, 79)
+        case .advanced: (lo, hi) = (47, 84)
+        case .professional: (lo, hi) = (45, 88)
+        }
+        switch request.style {
+        case .melodicRiff: lo -= 6; hi -= 9
+        case .ambientLead, .emotionalLead: lo += 3
+        case .guitarSolo: hi += 2
+        default: break
+        }
+        if request.genre == .metal { lo -= 3; hi -= 3 }
+        let mapper = FretboardMapper(tuning: request.tuning, capo: request.capo,
+                                     maxFret: min(request.guitarType.fretCount, request.difficulty.maxFret), difficulty: request.difficulty)
+        lo = max(lo, mapper.lowestPitch)
+        hi = min(hi, mapper.highestPitch)
+        if hi - lo < 12 { hi = min(mapper.highestPitch, lo + 12); lo = max(mapper.lowestPitch, hi - 12) }
+        var notes = scale.notes(in: lo...hi)
+        if notes.count < 5 { notes = scale.notes(in: mapper.lowestPitch...mapper.highestPitch) }
+        pool = notes
+
+        // Start near the tonic in the lower-middle part of the range.
+        let target = lo + (hi - lo) * 2 / 5
+        let tonic = request.key.tonic
+        let tonics = notes.indices.filter { ((notes[$0] - tonic) % 12 + 12) % 12 == 0 }
+        centerIndex = tonics.min { abs(notes[$0] - target) < abs(notes[$1] - target) } ?? notes.count / 2
+
+        var d = 0.6 + 1.6 * request.mood.energy
+        switch request.style {
+        case .guitarSolo: d += 1.0
+        case .bluesLicks: d += 0.5
+        case .melodicRiff: d += 0.7
+        case .guitarHook: d += 0.2
+        case .ambientLead: d -= 0.9
+        case .emotionalLead: d -= 0.3
+        case .mainMelody: break
+        }
+        switch request.difficulty {
+        case .beginner: d -= 0.6
+        case .intermediate: break
+        case .advanced: d += 0.3
+        case .professional: d += 0.6
+        }
+        d += Double(110 - request.tempo) / 120.0
+        density = min(4.0, max(0.5, d))
+    }
+
+    func phraseBars(for section: SongSection) -> Int {
+        switch request.style {
+        case .guitarHook, .melodicRiff: 1
+        case .ambientLead: min(4, section.barCount)
+        default: 2
+        }
+    }
+
+    func index(ofPitch p: Int) -> Int {
+        pool.indices.min { abs(pool[$0] - p) < abs(pool[$1] - p) } ?? centerIndex
+    }
+
+    // MARK: Rhythm
+
+    struct Cell {
+        var durations: [Int] // negative = rest
+        var minDifficulty: Difficulty = .beginner
+        var styles: Set<MelodyStyle>? = nil
+        var genres: Set<Genre>? = nil
+        var span: Int { durations.reduce(0) { $0 + abs($1) } }
+        var density: Double { Double(durations.filter { $0 > 0 }.count) }
+    }
+
+    func cells() -> [Cell] {
+        switch pulse {
+        case 72:
+            return [Cell(durations: [72]), Cell(durations: [48, 24]), Cell(durations: [24, 48]), Cell(durations: [24, 24, 24]),
+                    Cell(durations: [-24, 24, 24]), Cell(durations: [36, 12, 24], minDifficulty: .intermediate),
+                    Cell(durations: [12, 12, 24, 24], minDifficulty: .intermediate), Cell(durations: [24, 12, 12, 24], minDifficulty: .intermediate),
+                    Cell(durations: [12, 12, 12, 12, 24], minDifficulty: .advanced)]
+        case 48:
+            return [Cell(durations: [48]), Cell(durations: [24, 24]), Cell(durations: [-24, 24]),
+                    Cell(durations: [36, 12], minDifficulty: .intermediate), Cell(durations: [12, 12, 24], minDifficulty: .intermediate),
+                    Cell(durations: [24, 12, 12], minDifficulty: .intermediate), Cell(durations: [12, 12, 12, 12], minDifficulty: .intermediate),
+                    Cell(durations: [16, 16, 16], minDifficulty: .advanced, genres: [.jazz, .blues]),
+                    Cell(durations: [6, 6, 12, 24], minDifficulty: .professional, styles: [.guitarSolo])]
+        default:
+            return [Cell(durations: [24]), Cell(durations: [12, 12]), Cell(durations: [-12, 12]),
+                    Cell(durations: [6, 6, 12], minDifficulty: .advanced)]
+        }
+    }
+
+    /// Rhythm for a phrase of `bars` bars: returns (start, duration, isRest, strong).
+    func makeRhythm(bars: Int, rng: inout SeededRandom) -> [(Int, Int, Bool, Bool)] {
+        let pulsesPerBar = max(1, ts.measureTicks / pulse)
+        let available = cells().filter { c in
+            c.minDifficulty <= request.difficulty
+                && (c.styles == nil || c.styles!.contains(request.style))
+                && (c.genres == nil || c.genres!.contains(request.genre))
+                && !(request.difficulty == .beginner && request.tempo > 120 && c.durations.contains { abs($0) < 24 })
+        }
+        var out: [(Int, Int, Bool, Bool)] = []
+        var t = 0
+        let total = bars * ts.measureTicks
+        for b in 0..<bars {
+            let isLast = b == bars - 1
+            let endPulses = isLast ? (pulsesPerBar >= 4 ? 2 : 1) : 0
+            var p = 0
+            while p < pulsesPerBar - endPulses {
+                let strong = p == 0 || (pulsesPerBar >= 4 && p == pulsesPerBar / 2)
+                // Long notes spanning two pulses.
+                if p + 1 < pulsesPerBar - endPulses && p % 2 == 0 && rng.chance(max(0.04, 0.35 - density * 0.1)) {
+                    if rng.chance(0.5) { out.append((t, pulse * 2, false, strong)) } else {
+                        out.append((t, pulse + pulse / 2, false, strong)); out.append((t + pulse + pulse / 2, pulse / 2, false, false))
+                    }
+                    t += pulse * 2; p += 2; continue
+                }
+                let cell = rng.weighted(available.map { c -> (Cell, Double) in
+                    var w = exp(-abs(c.density - density) * 1.6)
+                    if c.durations.first ?? 0 < 0 { w *= (request.style == .guitarHook ? 1.6 : 0.6) * (strong ? 0.4 : 1) }
+                    if request.style == .melodicRiff && c.durations == [12, 12, 24] { w *= 2 }
+                    return (c, w)
+                })
+                var ct = t
+                for (i, d) in cell.durations.enumerated() {
+                    out.append((ct, abs(d), d < 0, strong && i == 0))
+                    ct += abs(d)
+                }
+                t += pulse; p += 1
+            }
+            if endPulses > 0 {
+                let len = endPulses * pulse
+                let breathe = rng.chance(request.style == .ambientLead ? 0.2 : 0.35) && endPulses >= 2
+                if breathe {
+                    out.append((t, len - pulse, false, true)); out.append((t + len - pulse, pulse, true, false))
+                } else {
+                    out.append((t, len, false, true))
+                }
+                t += len
+            }
+        }
+        precondition(t == total, "rhythm must fill the phrase")
+        return out
+    }
+
+    // MARK: Pitch
+
+    func chordIndices(_ chord: Set<Int>) -> [Int] {
+        let inScale = pool.indices.filter { chord.contains(((pool[$0] % 12) + 12) % 12) }
+        return inScale.isEmpty ? Array(pool.indices) : inScale
+    }
+
+    func nearest(_ candidates: [Int], to idx: Int) -> Int {
+        candidates.min { abs($0 - idx) < abs($1 - idx) } ?? idx
+    }
+
+    func makePhrase(bars: Int, chords: [Set<Int>], section: SectionKind, startIndex: Int,
+                    endsSection: Bool, endsSong: Bool, rng: inout SeededRandom) -> Phrase {
+        let rhythm = makeRhythm(bars: bars, rng: &rng)
+        let noteCount = rhythm.filter { !$0.2 }.count
+        var idx = startIndex
+        // Section-dependent register: choruses and solos climb higher.
+        let lift: Int
+        switch section {
+        case .chorus: lift = 3
+        case .guitarSolo: lift = 4
+        case .bridge, .preChorus: lift = 2
+        case .intro, .outro: lift = 0
+        case .verse: lift = 1
+        }
+        let amplitude = Double(request.style == .melodicRiff ? 2 : (request.style == .guitarSolo ? 6 : 4))
+        let leapiness: Double = {
+            switch request.difficulty {
+            case .beginner: 0.05
+            case .intermediate: 0.12
+            case .advanced: 0.2
+            case .professional: 0.28
+            }
+        }() + (request.style == .guitarSolo ? 0.1 : 0)
+        let repeatProb = request.style == .melodicRiff || request.style == .guitarHook ? 0.3 : 0.12
+        let pedal = nearest(chordIndices([request.key.tonic]), to: max(0, centerIndex - 4))
+
+        var events: [PhraseEvent] = []
+        var k = 0
+        for (start, dur, isRest, strong) in rhythm {
+            if isRest {
+                events.append(PhraseEvent(start: start, duration: dur, isRest: true, pitch: 0, strong: strong))
+                continue
+            }
+            let bar = min(chords.count - 1, start / ts.measureTicks)
+            let chord = chordIndices(chords[bar])
+            let progress = noteCount > 1 ? Double(k) / Double(noteCount - 1) : 0
+            let desired = Double(centerIndex + lift) + amplitude * sin(Double.pi * progress)
+            let dir = Double(idx) < desired ? 1 : -1
+            let isLastNote = k == noteCount - 1
+
+            if isLastNote {
+                // Resolve to the tonic at section/song ends, otherwise to a chord tone; prefer moving.
+                let targets = (endsSong || (endsSection && rng.chance(0.6))) ? chordIndices([request.key.tonic]) : chord
+                let moving = targets.filter { $0 != idx && abs($0 - idx) <= 4 }
+                idx = moving.isEmpty ? nearest(targets, to: idx) : nearest(moving, to: idx + Int(dir))
+            } else if request.style == .melodicRiff && !strong && rng.chance(0.4) {
+                idx = pedal
+            } else if strong && rng.chance(0.75) {
+                // Chord tone on strong beats, moving with the contour; repeats only for hooks/riffs.
+                let near = chord.filter { abs($0 - idx) <= 3 && ($0 != idx || rng.chance(repeatProb)) }
+                if near.isEmpty {
+                    idx = nearest(chord, to: idx + Int(dir))
+                } else {
+                    idx = rng.weighted(near.map { c in
+                        let towards = (c - idx) * Int(dir) > 0
+                        return (c, (towards ? 2.2 : 1.0) / (1 + Double(abs(c - idx)) * 0.4))
+                    })
+                }
+            } else {
+                let move: Int = rng.weighted([
+                    (0, repeatProb),
+                    (1, 0.55),
+                    (2, 0.15 + leapiness * 0.5),
+                    (3, leapiness),
+                    (4, leapiness * 0.5)
+                ])
+                let sign = rng.chance(0.68) ? Int(dir) : -Int(dir)
+                idx += move * sign
+            }
+            idx = min(pool.count - 1, max(0, idx))
+            events.append(PhraseEvent(start: start, duration: dur, isRest: false, pitch: pool[idx], strong: strong))
+            k += 1
+        }
+        return Phrase(bars: bars, events: events)
+    }
+
+    /// Repeats a phrase with variation: keeps the rhythm, re-targets strong beats to the new chords
+    /// and regenerates a portion of the ending.
+    func vary(_ base: Phrase, chords: [Set<Int>], endsSection: Bool, endsSong: Bool, amount: Double, rng: inout SeededRandom) -> Phrase {
+        var p = base
+        let noteIdx = p.events.indices.filter { !p.events[$0].isRest }
+        let tailStart = Int(Double(noteIdx.count) * (1 - amount))
+        for (n, i) in noteIdx.enumerated() {
+            let bar = min(chords.count - 1, p.events[i].start / ts.measureTicks)
+            let chord = chordIndices(chords[bar])
+            var idx = index(ofPitch: p.events[i].pitch)
+            if n >= tailStart && n < noteIdx.count - 1 && !p.events[i].strong {
+                idx += rng.pick([-2, -1, 1, 1, 2])
+            }
+            if p.events[i].strong && !chord.contains(idx) {
+                let c = nearest(chord, to: idx)
+                if abs(c - idx) <= 2 { idx = c }
+            }
+            if n == noteIdx.count - 1 {
+                idx = endsSong || endsSection ? nearest(chordIndices([request.key.tonic]), to: idx) : nearest(chord, to: idx)
+            }
+            idx = min(pool.count - 1, max(0, idx))
+            p.events[i].pitch = pool[idx]
+        }
+        return p
+    }
+
+    // MARK: Techniques & dynamics
+
+    func applyTechniques(_ notes: inout [NoteEvent], rng: inout SeededRandom) {
+        let electric = [.cleanElectric, .overdriveElectric, .distortionElectric].contains(request.guitarType)
+        let leadStyle = [.guitarSolo, .bluesLicks, .emotionalLead].contains(request.style)
+        let diffScale: Double = {
+            switch request.difficulty {
+            case .beginner: 0.25
+            case .intermediate: 0.7
+            case .advanced: 1.0
+            case .professional: 1.2
+            }
+        }()
+        let legatoP = (leadStyle ? 0.35 : 0.15) * diffScale
+        let slideP = (leadStyle ? 0.22 : 0.1) * diffScale
+        let bendP: Double = request.guitarType == .classicalNylon || request.difficulty == .beginner ? 0
+            : (electric ? (leadStyle || [.rock, .blues, .metal, .alternativeRock].contains(request.genre) ? 0.3 : 0.12) : 0.08) * diffScale
+        let vibratoP = (electric ? 0.6 : 0.35) * (request.difficulty == .beginner ? 0.4 : 1)
+        let pmP = (request.style == .melodicRiff || request.genre == .metal) ? 0.75 : (request.genre == .rock ? 0.2 : 0)
+        let bendAmounts: [Double] = electric ? [2, 2, 1] : [1]
+
+        for i in notes.indices {
+            let n = notes[i]
+            let prev = i > 0 ? notes[i - 1] : nil
+            let contiguous = prev.map { n.start - $0.end <= 0 } ?? false
+            let interval = prev.map { n.pitch - $0.pitch } ?? 0
+
+            if contiguous, n.duration <= Ticks.eighth, (1...3).contains(interval), rng.chance(legatoP) {
+                notes[i].technique = .hammerOn
+            } else if contiguous, n.duration <= Ticks.eighth, (-3 ... -1).contains(interval), rng.chance(legatoP) {
+                notes[i].technique = .pullOff
+            } else if contiguous, (2...5).contains(abs(interval)), rng.chance(slideP) {
+                notes[i].technique = .slide
+            } else if n.duration >= Ticks.eighth, rng.chance(bendP) {
+                // Keep the sounding pitch; fret lower and bend up to it.
+                for amount in bendAmounts {
+                    let fretted = n.pitch - Int(amount)
+                    if scale.contains(fretted) || request.scale == .blues {
+                        notes[i].pitch = fretted
+                        notes[i].technique = .bend
+                        notes[i].bendSemitones = amount
+                        break
+                    }
+                }
+            } else if n.duration >= Ticks.quarter, rng.chance(vibratoP) {
+                notes[i].technique = .vibrato
+            } else if n.pitch < 55, n.duration <= Ticks.eighth, rng.chance(pmP) {
+                notes[i].technique = .palmMute
+            }
+        }
+    }
+
+    func applyVelocities(_ notes: inout [NoteEvent], rng: inout SeededRandom) {
+        let base = 62.0 + 36.0 * request.mood.energy
+        for i in notes.indices {
+            let posInBar = notes[i].start % ts.measureTicks
+            var v = base
+            if posInBar == 0 { v += 10 } else if posInBar % ts.pulseTicks == 0 { v += 4 } else { v -= 6 }
+            if notes[i].technique == .hammerOn || notes[i].technique == .pullOff { v -= 10 }
+            if notes[i].technique == .palmMute { v -= 4 }
+            v += Double(Int.random(in: -5...5, using: &rng))
+            notes[i].velocity = Int(min(127, max(30, v)))
+        }
+    }
+}
