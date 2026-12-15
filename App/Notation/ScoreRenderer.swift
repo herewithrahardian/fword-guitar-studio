@@ -4,9 +4,13 @@ import SwiftUI
 /// Vertical geometry of one score system (standard staff on top, TAB below, rhythm under TAB).
 struct ScoreMetrics {
     var zoom: CGFloat = 1
+    /// Extra room above the staff, in unzoomed points, for notes on ledger lines far above it.
+    var extraTop: CGFloat = 0
     var space: CGFloat { 8 * zoom }
     var tabSpace: CGFloat { 12 * zoom }
-    var staffTop: CGFloat { 38 * zoom }
+    var staffTop: CGFloat { (38 + extraTop) * zoom }
+    /// Baseline for the tempo mark and section labels, always above every notehead.
+    var labelY: CGFloat { 12 * zoom }
     var staffBottom: CGFloat { staffTop + 4 * space }
     var tabTop: CGFloat { staffBottom + 70 * zoom }
     var tabBottom: CGFloat { tabTop + 5 * tabSpace }
@@ -15,6 +19,14 @@ struct ScoreMetrics {
     var height: CGFloat { rhythmBottom + 14 * zoom }
 
     func y(step: Int) -> CGFloat { staffBottom - CGFloat(step) * space / 2 }
+
+    /// Metrics for one system: the staff moves down when the system has notes high above it,
+    /// so they clear the tempo mark and section label and stay inside the system.
+    static func forSystem(_ system: LayoutSystem, zoom: CGFloat) -> ScoreMetrics {
+        let highest = system.measures.flatMap(\.items).filter { !$0.isRest }.map(\.staffStep).max() ?? 0
+        // Step 8 is the top line; noteheads up to step 11 fit under the label without extra room.
+        return ScoreMetrics(zoom: zoom, extraTop: CGFloat(max(0, highest - 11)) * 4)
+    }
     func tabY(string: Int) -> CGFloat { tabTop + CGFloat(string - 1) * tabSpace }
 }
 
@@ -78,7 +90,7 @@ enum ScoreRenderer {
             if let label = measure.sectionLabel {
                 let x = measure.x + measure.headerWidth + 6
                 ctx.draw(Text(label.uppercased()).font(.system(size: 10 * m.zoom, weight: .bold)).tracking(1).foregroundColor(palette.label),
-                         at: CGPoint(x: x, y: m.staffTop - 26 * m.zoom), anchor: .leading)
+                         at: CGPoint(x: x, y: m.labelY), anchor: .leading)
             }
             // Barline at the end of the measure (both staves).
             let bx = measure.x + measure.width
@@ -94,7 +106,9 @@ enum ScoreRenderer {
         }
 
         // Selection background.
-        if let sel = highlight.selectedItemID, let it = allItems.first(where: { $0.id == sel }) ?? allItems.first(where: { $0.noteID != nil && $0.noteID == highlight.selectedNoteID && !$0.isTieContinuation }) {
+        let selectedItem = highlight.selectedItemID.flatMap { sel in allItems.first(where: { $0.id == sel }) }
+            ?? highlight.selectedNoteID.flatMap { sel in allItems.first(where: { $0.noteID == sel && !$0.isTieContinuation }) }
+        if let it = selectedItem {
             let r = CGRect(x: it.x - 10 * m.zoom, y: m.staffTop - 18 * m.zoom, width: 20 * m.zoom, height: m.rhythmBottom - m.staffTop + 22 * m.zoom)
             ctx.fill(Path(roundedRect: r, cornerRadius: 6 * m.zoom), with: .color(palette.selection.opacity(0.16)))
             ctx.stroke(Path(roundedRect: r, cornerRadius: 6 * m.zoom), with: .color(palette.selection.opacity(0.7)), lineWidth: 1.2)
@@ -115,7 +129,7 @@ enum ScoreRenderer {
     // MARK: Header
 
     private static func drawTempo(_ ctx: GraphicsContext, m: ScoreMetrics, info: ScoreHeaderInfo, palette: ScorePalette, glyphs: MusicGlyphs) {
-        let y = m.staffTop - 26 * m.zoom
+        let y = m.labelY
         let x: CGFloat = 4
         if let note = glyphs.path(SMuFL.metNoteQuarterUp.rawValue, at: CGPoint(x: x, y: y + 3 * m.zoom), space: m.space * 0.8) {
             ctx.fill(note, with: .color(palette.ink))

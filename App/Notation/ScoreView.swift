@@ -33,13 +33,13 @@ struct ScoreView: View {
         GeometryReader { geo in
             let width = geo.size.width - 24
             let layout = cache.layout(for: composition, revision: revision, width: width, zoom: zoom)
-            let metrics = ScoreMetrics(zoom: zoom)
             let info = ScoreHeaderInfo(composition)
             let playingSystem = highlight.playheadTick.map { layout.systemIndex(forTick: Int($0)) }
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(layout.systems) { system in
+                            let metrics = ScoreMetrics.forSystem(system, zoom: zoom)
                             SystemCanvas(system: system, metrics: metrics, info: info, highlight: highlight,
                                          isFirst: system.index == 0, songEndTick: composition.totalTicks, onSelect: onSelect)
                                 .frame(width: width, height: metrics.height)
@@ -82,7 +82,7 @@ private struct SystemCanvas: View {
     }
 
     private func hitTest(_ p: CGPoint) -> LayoutItem? {
-        guard p.y >= metrics.staffTop - 20 * metrics.zoom, p.y <= metrics.rhythmBottom + 6 else { return nil }
+        guard p.y >= 0, p.y <= metrics.rhythmBottom + 6 else { return nil }
         let items = system.measures.flatMap(\.items)
         let threshold = 16 * metrics.zoom
         let candidates = items.filter { abs($0.x - p.x) <= threshold }
@@ -108,7 +108,6 @@ struct PrintableScorePage: View {
     let margin: CGFloat
 
     var body: some View {
-        let metrics = ScoreMetrics(zoom: 1)
         VStack(alignment: .leading, spacing: 4) {
             if showTitle {
                 Text(title).font(.system(size: 22, weight: .heavy)).foregroundStyle(.black)
@@ -116,6 +115,7 @@ struct PrintableScorePage: View {
                 Spacer().frame(height: 6)
             }
             ForEach(systems) { system in
+                let metrics = ScoreMetrics.forSystem(system, zoom: 1)
                 Canvas { ctx, _ in
                     ScoreRenderer.draw(system, context: ctx, metrics: metrics, info: info, palette: .print,
                                        highlight: ScoreHighlight(), isFirstSystem: system.index == 0, songEndTick: songEndTick)

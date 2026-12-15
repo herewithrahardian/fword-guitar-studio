@@ -64,7 +64,6 @@ enum ExportService {
         let page = CGSize(width: 612, height: 792)
         let margin: CGFloat = 40
         let layout = NotationLayout(composition: c, availableWidth: Double(page.width - margin * 2), scale: 1)
-        let metrics = ScoreMetrics(zoom: 1)
         let info = ScoreHeaderInfo(c)
         let firstPageHeader: CGFloat = 56
         let footer: CGFloat = 20
@@ -72,6 +71,7 @@ enum ExportService {
         var current: [LayoutSystem] = []
         var used: CGFloat = firstPageHeader
         for s in layout.systems {
+            let metrics = ScoreMetrics.forSystem(s, zoom: 1)
             if used + metrics.height + 4 > page.height - margin * 2 - footer, !current.isEmpty {
                 pages.append(current); current = []; used = 0
             }

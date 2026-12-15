@@ -120,6 +120,8 @@ jobs:
               os.makedirs("ci/screenshots", exist_ok=True)
               for test in json.load(open(manifest)):
                   for a in test.get("attachments", []):
+                      if not a["exportedFileName"].lower().endswith(".png"):
+                          continue  # keep screenshots only (skip screen recordings and UI snapshots)
                       name = a.get("suggestedHumanReadableName") or a["exportedFileName"]
                       name = name.replace("/", "-")
                       if not os.path.splitext(name)[1]:

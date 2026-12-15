@@ -20,6 +20,12 @@ final class ScreenshotTourTests: XCTestCase {
         add(attachment)
     }
 
+    /// Taps the element's centre. Toolbar menus on iOS 26 can fail XCUITest's "scroll to visible"
+    /// step even when they are on screen, so tap by coordinate.
+    private func press(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     private func tab(_ name: String) {
         let button = app.tabBars.buttons[name]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(name) missing")
@@ -60,7 +66,10 @@ final class ScreenshotTourTests: XCTestCase {
         if score.exists {
             score.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.18)).tap()
             sleep(1)
-            shot("07-studio-tap-score")
+            shot("07-studio-note-editor")
+            let closeEditor = app.buttons["Close editor"]
+            XCTAssertTrue(closeEditor.exists, "tapping a note did not open the editor")
+            if closeEditor.exists { closeEditor.tap() }
         }
 
         let practice = app.buttons["Practice mode"]
@@ -76,11 +85,11 @@ final class ScreenshotTourTests: XCTestCase {
 
         let menu = app.buttons["Song menu"]
         if menu.waitForExistence(timeout: 5) {
-            menu.tap()
+            press(menu)
             sleep(1)
             shot("09-studio-menu")
             let save = app.buttons["Save to Library"]
-            if save.waitForExistence(timeout: 5) { save.tap() } else { XCTFail("Save to Library missing") }
+            if save.waitForExistence(timeout: 5) { press(save) } else { XCTFail("Save to Library missing") }
         } else {
             XCTFail("Song menu missing")
         }

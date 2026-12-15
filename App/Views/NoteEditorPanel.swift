@@ -7,7 +7,8 @@ struct NoteEditorPanel: View {
     let session: StudioSession
     @Environment(AppModel.self) private var model
 
-    private let durations: [(String, Int)] = [("𝅘𝅥𝅰", 6), ("𝅘𝅥𝅯", 12), ("♪", 24), ("♩", 48), ("𝅗𝅥", 96), ("𝅝", 192)]
+    // Plain text: the system font has no glyphs for the Unicode 32nd/16th/half/whole note symbols.
+    private let durations: [(String, Int)] = [("1/32", 6), ("1/16", 12), ("1/8", 24), ("1/4", 48), ("1/2", 96), ("1", 192)]
     private let durationNames: [Int: String] = [6: "1/32", 12: "1/16", 24: "1/8", 48: "1/4", 96: "1/2", 192: "1"]
 
     var body: some View {
