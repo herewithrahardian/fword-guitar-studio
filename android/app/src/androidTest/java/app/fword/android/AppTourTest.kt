@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -72,6 +73,9 @@ class AppTourTest {
         shot("04-studio-playing")
         assertEquals(null, vm.playback.lastError)
         compose.onNodeWithTag("playButton").performClick()
+        // Playback auto-scrolls the score; go back to the first system before tapping it.
+        compose.onNodeWithTag("scoreList").performScrollToIndex(0)
+        compose.waitForIdle()
 
         // Tap the first note on the TAB staff: the editor opens on that note.
         val c = session.composition

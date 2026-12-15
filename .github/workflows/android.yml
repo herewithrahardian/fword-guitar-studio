@@ -35,18 +35,20 @@ jobs:
       # different key). Taken from the optional ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD secrets if set;
       # otherwise generated once and kept in this repository's Actions cache (never committed to git).
       - name: Restore signing key
-        uses: actions/cache@v4
+        id: key-cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/.fword-signing
           key: fword-signing-key-v1
       - name: Prepare signing key
+        id: key
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           d="$HOME/.fword-signing"; mkdir -p "$d"
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$d/secret.keystore"; ks="$d/secret.keystore"; pw="$KEYSTORE_PASSWORD"; src=secret
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/secret.keystore"; ks="$RUNNER_TEMP/secret.keystore"; pw="$KEYSTORE_PASSWORD"; src=secret
           else
             if [ ! -f "$d/fword.keystore" ]; then
               openssl rand -hex 24 > "$d/password"
@@ -56,10 +58,18 @@ jobs:
             ks="$d/fword.keystore"; pw="$(cat "$d/password")"; src=cache
           fi
           echo "::add-mask::$pw"
+          echo "source=$src" >> "$GITHUB_OUTPUT"
           echo "FWORD_KEYSTORE=$ks" >> "$GITHUB_ENV"
           echo "FWORD_KEYSTORE_PASSWORD=$pw" >> "$GITHUB_ENV"
           echo "Signing key from: $src; certificate SHA-256:"
           keytool -list -keystore "$ks" -storepass "$pw" -alias fword | grep -i sha || true
+      # Saved straight away (not at the end of the job), so a failing run does not lose a new key.
+      - name: Save signing key
+        if: steps.key-cache.outputs.cache-hit != 'true' && steps.key.outputs.source == 'cache'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.fword-signing
+          key: fword-signing-key-v1
 
       - name: JVM tests and APKs
         id: build

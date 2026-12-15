@@ -51,7 +51,7 @@ fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighli
         val list = rememberLazyListState()
         val playingSystem = highlight.playheadTick?.let { layout.systemIndex(it.toInt()) }
         LaunchedEffect(playingSystem) { if (autoScroll && playingSystem != null) list.animateScrollToItem(playingSystem) }
-        LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+        LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), modifier = Modifier.testTag("scoreList")) {
             itemsIndexed(layout.systems, key = { i, _ -> "$revision-$i" }) { _, system ->
                 val m = ScoreMetrics.forSystem(system, zoom)
                 SystemCanvas(system, m, info, highlight, renderer, system.index == 0, c.totalTicks, width, onSelect)
