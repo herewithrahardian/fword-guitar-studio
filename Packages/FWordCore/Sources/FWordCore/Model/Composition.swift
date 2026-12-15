@@ -106,14 +106,27 @@ public enum GenerationSource: Codable, Hashable, Sendable {
     case localAlgorithmic(seed: UInt64)
     /// Created or heavily edited by hand.
     case manual
+    /// Read from a recording or audio file (pitch detection), on the device or by the server.
+    case transcription(onDevice: Bool, input: AudioSourceKind)
 
     public var label: String {
         switch self {
         case .cloudAI(let model): "Cloud AI · \(model)"
         case .localAlgorithmic: "Local Generator (offline, rule-based)"
         case .manual: "Manual"
+        case .transcription(let onDevice, _): onDevice ? "Transcribed from audio (on-device)" : "Transcribed from audio (server)"
         }
     }
+    /// Short badge text.
+    public var shortLabel: String {
+        switch self {
+        case .cloudAI: "Cloud AI"
+        case .localAlgorithmic: "Local Generator"
+        case .manual: "Manual"
+        case .transcription: "Transcribed"
+        }
+    }
+    public var isTranscription: Bool { if case .transcription = self { return true } else { return false } }
     public var isCloudAI: Bool { if case .cloudAI = self { return true } else { return false } }
 }
 
@@ -138,12 +151,15 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
     /// Sorted by start, non-overlapping (monophonic).
     public var notes: [NoteEvent]
     public var source: GenerationSource
+    /// Extra provenance shown to the user, e.g. "Inspired by: <title> (YouTube)" or the file name
+    /// a transcription came from. Optional; absent in songs saved by older versions.
+    public var sourceDetail: String?
     public var createdAt: Date
 
     public init(id: UUID = UUID(), title: String, genre: Genre, mood: Mood, style: MelodyStyle, key: MusicKey,
                 scale: ScaleType, tempo: Int, timeSignature: TimeSignature, barCount: Int, difficulty: Difficulty,
                 guitarType: GuitarType, tuning: Tuning, capo: Int, sections: [SongSection], notes: [NoteEvent],
-                source: GenerationSource, createdAt: Date = Date()) {
+                source: GenerationSource, sourceDetail: String? = nil, createdAt: Date = Date()) {
         self.id = id
         self.title = title
         self.genre = genre
@@ -161,6 +177,7 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
         self.sections = sections
         self.notes = notes
         self.source = source
+        self.sourceDetail = sourceDetail
         self.createdAt = createdAt
     }
 
