@@ -125,12 +125,12 @@ struct SongRow: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(LinearGradient(colors: [Theme.accent.opacity(0.8), Theme.mutedBlue.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(width: 44, height: 44)
-                .overlay(Image(systemName: song.isCloudAI ? "sparkles" : "music.note").foregroundStyle(.white))
+                .overlay(Image(systemName: song.isCloudAI ? "sparkles" : song.sourceLabel.hasPrefix("Transcribed") ? "waveform" : "music.note").foregroundStyle(.white))
             VStack(alignment: .leading, spacing: 3) {
                 Text(song.title).font(.headline).foregroundStyle(.white).lineLimit(1)
-                Text("\(song.genre) · \(song.keyName) · \(song.tempo) BPM · \(song.bars) bars")
+                Text(song.sourceLabel.hasPrefix("Transcribed") ? "\(song.keyName) · \(song.tempo) BPM · \(song.bars) bars" : "\(song.genre) · \(song.keyName) · \(song.tempo) BPM · \(song.bars) bars")
                     .font(.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
-                Text(song.isCloudAI ? "Cloud AI" : (song.sourceLabel.contains("Local") ? "Local Generator" : song.sourceLabel))
+                Text(song.isCloudAI ? "Cloud AI" : (song.sourceLabel.contains("Local") ? "Local Generator" : song.sourceLabel.hasPrefix("Transcribed") ? "Transcribed" : song.sourceLabel))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(song.isCloudAI ? Theme.accent : Theme.warning)
             }

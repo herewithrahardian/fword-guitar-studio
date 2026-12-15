@@ -111,7 +111,19 @@ final class AppModel {
         return "Cloud AI via \(settings.backendBaseURL?.host() ?? "server"), local fallback if offline"
     }
 
-    func generate(_ request: GenerationRequest) async {
+    /// The configured server, or nil with the reason it cannot be used.
+    var backendClient: BackendClient? {
+        guard settings.useCloudAI, let url = settings.backendBaseURL else { return nil }
+        return BackendClient(baseURL: url, accessToken: settings.accessToken)
+    }
+
+    var serverUnavailableReason: String {
+        if !settings.useCloudAI { return "Cloud AI is turned off in Settings." }
+        return "No F WORD server is set up in Settings."
+    }
+
+    /// - Parameter inspiration: shown with the song ("Inspired by …") when settings came from a link.
+    func generate(_ request: GenerationRequest, inspiration: String? = nil) async {
         guard !isGenerating else { return }
         isGenerating = true
         generationError = nil
@@ -127,7 +139,9 @@ final class AppModel {
         }
         do {
             let outcome = try await generator.generate(request, mode: mode)
-            open(outcome.result.composition, recordID: nil, warnings: outcome.result.warnings, localReason: outcome.localReason, unsaved: true)
+            var composition = outcome.result.composition
+            if let inspiration { composition.sourceDetail = "Settings suggested from \(inspiration). The melody is new." }
+            open(composition, recordID: nil, warnings: outcome.result.warnings, localReason: outcome.localReason, unsaved: true)
         } catch {
             generationError = describeError(error)
         }
@@ -140,6 +154,13 @@ final class AppModel {
         session = StudioSession(composition: composition, recordID: recordID, warnings: warnings, localReason: localReason, unsaved: unsaved)
         playback.load(composition)
         selectedTab = .studio
+    }
+
+    /// Opens a transcription in the Studio as a new, unsaved song.
+    func openTranscription(_ result: TranscriptionResult, detail: String) {
+        var composition = result.composition
+        composition.sourceDetail = detail
+        open(composition, recordID: nil, warnings: result.warnings, unsaved: true)
     }
 
     func open(record: SongRecord) {

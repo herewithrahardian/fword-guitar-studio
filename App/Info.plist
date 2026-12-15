@@ -31,6 +31,8 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>F WORD connects to your own AI server when you enter a local network address in Settings.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>F WORD listens to your guitar or voice only while you record, to turn the melody into notation and TAB. Recordings stay on your iPhone.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

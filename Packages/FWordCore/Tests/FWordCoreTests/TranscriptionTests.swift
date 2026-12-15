@@ -212,4 +212,16 @@ final class TranscriptionTests: XCTestCase {
         XCTAssertNil(decoded.sourceDetail)
         XCTAssertEqual(decoded.notes, c.notes)
     }
+
+    func testServerNotesDecodeWithoutTechnique() throws {
+        let json = #"{"notes":[{"pitch":64,"onset":0.01,"offset":0.58,"confidence":0.9,"velocity":0.8},{"pitch":67,"onset":0.6,"offset":1.2}]}"#
+        struct Body: Decodable { var notes: [RawNote] }
+        let notes = try JSONDecoder().decode(Body.self, from: Data(json.utf8)).notes
+        XCTAssertEqual(notes.map(\.pitch), [64, 67])
+        XCTAssertEqual(notes[0].technique, .normal)
+        XCTAssertEqual(notes[1].confidence, 1)
+        let result = try MelodyTranscriber.compose(notes, options: TranscriptionOptions(source: .fullSong, tempo: 100), onDevice: false)
+        XCTAssertEqual(result.composition.notes.count, 2)
+        XCTAssertEqual(result.composition.source, .transcription(onDevice: false, input: .fullSong))
+    }
 }

@@ -43,6 +43,19 @@ public struct RawNote: Codable, Hashable, Sendable {
     }
 
     public var duration: Double { offset - onset }
+
+    private enum CodingKeys: String, CodingKey { case pitch, onset, offset, confidence, velocity, technique }
+
+    /// Tolerant decoding: the server's transcriber sends no technique (and may omit confidence/velocity).
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        pitch = try c.decode(Int.self, forKey: .pitch)
+        onset = try c.decode(Double.self, forKey: .onset)
+        offset = try c.decode(Double.self, forKey: .offset)
+        confidence = try c.decodeIfPresent(Double.self, forKey: .confidence) ?? 1
+        velocity = try c.decodeIfPresent(Double.self, forKey: .velocity) ?? 0.7
+        technique = try c.decodeIfPresent(Technique.self, forKey: .technique) ?? .normal
+    }
 }
 
 /// Turns pitch frames into discrete notes: voicing and noise gate, octave-error repair,

@@ -10,13 +10,63 @@ struct GenerateView: View {
     @State private var useCustomTuning = false
     @State private var customTuning: [Int] = Tuning.standard.openStrings
     @State private var loaded = false
+    @State private var mode: Mode = .parameters
+    /// "“Title” by Author on YouTube" when the settings came from a link.
+    @State private var inspiration: String?
+
+    enum Mode: String, CaseIterable, Identifiable { case parameters = "Parameters", audio = "Audio", link = "Link"; var id: String { rawValue } }
 
     enum KeyKind: String, CaseIterable, Identifiable { case major = "Major", minor = "Minor Keys", custom = "Custom"; var id: String { rawValue } }
     enum LengthChoice: Int, CaseIterable, Identifiable { case four = 4, eight = 8, sixteen = 16, thirtyTwo = 32, custom = 0; var id: Int { rawValue } }
 
     var body: some View {
         NavigationStack {
+            Group {
+                switch mode {
+                case .parameters: parametersForm
+                case .audio: AudioTranscribeView()
+                case .link: LinkInspirationView(onApply: applyLink)
+                }
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .navigationTitle("Generate")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker("Mode", selection: $mode) {
+                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Theme.background)
+                .accessibilityIdentifier("generateMode")
+            }
+            .alert("Generation failed", isPresented: Binding(get: { model.generationError != nil }, set: { if !$0 { model.generationError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(model.generationError ?? "")
+            }
+            .onAppear(perform: loadLastRequest)
+        }
+    }
+
+    private func applyLink(_ info: BackendClient.LinkInfo) {
+        info.suggestion.apply(to: &request)
+        keyKind = MusicKey.majorPresets.contains(request.key) ? .major : (MusicKey.minorPresets.contains(request.key) ? .minor : .custom)
+        let title = info.metadata.title.map { "“\($0)”" } ?? "a \(info.metadata.platform) link"
+        inspiration = [title, info.metadata.author.map { "by \($0)" }, "on \(info.metadata.platform)"].compactMap { $0 }.joined(separator: " ")
+        mode = .parameters
+    }
+
+    private var parametersForm: some View {
             Form {
+                if let inspiration {
+                    Section {
+                        Label("Settings suggested from \(inspiration). Adjust anything, then generate a new melody.", systemImage: "link")
+                            .font(.footnote)
+                        Button("Clear link", role: .destructive) { self.inspiration = nil }
+                            .font(.footnote)
+                    }
+                }
                 Section("Style") {
                     Picker("Genre", selection: $request.genre) {
                         ForEach(Genre.allCases) { Text($0.displayName).tag($0) }
@@ -116,8 +166,6 @@ struct GenerateView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("Generate")
             .safeAreaInset(edge: .bottom) {
                 Button {
                     Task { await generate() }
@@ -141,13 +189,6 @@ struct GenerateView: View {
                 .padding(.vertical, 10)
                 .background(.ultraThinMaterial)
             }
-            .alert("Generation failed", isPresented: Binding(get: { model.generationError != nil }, set: { if !$0 { model.generationError = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(model.generationError ?? "")
-            }
-            .onAppear(perform: loadLastRequest)
-        }
     }
 
     private var tuningIsValid: Bool { !useCustomTuning || Tuning.custom(customTuning).isValid }
@@ -168,7 +209,7 @@ struct GenerateView: View {
         r.bars = lengthChoice == .custom ? customBars : lengthChoice.rawValue
         r.tuning = useCustomTuning ? Tuning.custom(customTuning) : r.tuning
         r.seed = nil
-        await model.generate(r)
+        await model.generate(r, inspiration: inspiration)
     }
 
     // MARK: Bindings

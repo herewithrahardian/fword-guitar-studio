@@ -114,4 +114,30 @@ final class ScreenshotTourTests: XCTestCase {
         shot("13-studio-landscape")
         XCUIDevice.shared.orientation = .portrait
     }
+
+    /// The Generate page's other modes: audio → melody and link inspiration.
+    func testGenerateModes() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        tab("Generate")
+        let modes = app.segmentedControls["generateMode"]
+        XCTAssertTrue(modes.waitForExistence(timeout: 10), "mode picker missing")
+
+        modes.buttons["Audio"].tap()
+        XCTAssertTrue(app.buttons["recordButton"].waitForExistence(timeout: 5), "record button missing")
+        XCTAssertTrue(app.buttons["importAudioButton"].exists, "import button missing")
+        shot("14-generate-audio")
+
+        app.segmentedControls["audioSource"].buttons["Full song"].tap()
+        sleep(1)
+        // No server is set up on a fresh simulator: the page says so and the upload is disabled.
+        XCTAssertFalse(app.buttons["importAudioButton"].isEnabled, "full-song upload should need a server")
+        shot("15-generate-full-song")
+
+        modes.buttons["Link"].tap()
+        XCTAssertTrue(app.textFields["linkField"].waitForExistence(timeout: 5), "link field missing")
+        shot("16-generate-link")
+
+        modes.buttons["Parameters"].tap()
+        XCTAssertTrue(app.buttons["GENERATE MELODY"].waitForExistence(timeout: 5))
+    }
 }

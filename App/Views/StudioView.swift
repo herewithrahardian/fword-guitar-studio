@@ -87,15 +87,15 @@ struct StudioView: View {
         let c = session.composition
         return ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                SourceBadge(source: GenerationSourceDisplay(text: c.source.isCloudAI ? c.source.label : "Local Generator", isCloud: c.source.isCloudAI))
+                SourceBadge(source: GenerationSourceDisplay(c.source))
                 chip("\(c.key.displayName)")
                 chip(c.scale.displayName)
                 chip("\(c.tempo) BPM")
                 chip(c.timeSignature.displayName)
                 chip(c.tuning.name + (c.capo > 0 ? " · Capo \(c.capo)" : ""))
-                if !session.warnings.isEmpty || session.localReason != nil {
+                if !session.warnings.isEmpty || session.localReason != nil || c.sourceDetail != nil {
                     Button { showWarnings = true } label: {
-                        Label("\(session.warnings.count + (session.localReason == nil ? 0 : 1))", systemImage: "info.circle")
+                        Label("\(max(1, session.warnings.count + (session.localReason == nil ? 0 : 1)))", systemImage: "info.circle")
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             .background(Theme.warning.opacity(0.15), in: Capsule())
@@ -197,6 +197,18 @@ struct WarningsSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if let detail = session.composition.sourceDetail {
+                    Section("Source") {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(session.composition.source.label).font(.headline)
+                            Text(detail).font(.footnote).foregroundStyle(Theme.textSecondary)
+                            if session.composition.source.isTranscription {
+                                Text("Automatic transcriptions are a starting point: check the notes by ear and fix them in the editor.")
+                                    .font(.footnote).foregroundStyle(Theme.textSecondary)
+                            }
+                        }
+                    }
+                }
                 if let reason = session.localReason {
                     Section("Generator") {
                         Label {
@@ -209,7 +221,7 @@ struct WarningsSheet: View {
                     }
                 }
                 if !session.warnings.isEmpty {
-                    Section("Adjustments for playability") {
+                    Section(session.composition.source.isTranscription ? "Transcription notes" : "Adjustments for playability") {
                         ForEach(session.warnings, id: \.self) { Text($0).font(.footnote) }
                     }
                 }

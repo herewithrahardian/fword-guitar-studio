@@ -46,6 +46,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        NSMicrophoneUsageDescription: F WORD listens to your guitar or voice only while you record, to turn the melody into notation and TAB. Recordings stay on your iPhone.
         NSLocalNetworkUsageDescription: F WORD connects to your own AI server when you enter a local network address in Settings.
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
