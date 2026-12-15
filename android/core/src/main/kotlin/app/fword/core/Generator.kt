@@ -1,0 +1,451 @@
+// Port of FWordCore Generator/LocalMelodyGenerator.swift.
+package app.fword.core
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+
+data class GenerationResult(val composition: Composition, val warnings: List<String>)
+
+/**
+ * On-device, rule-based melody generator. It is NOT an AI model: music-theory rules (chord
+ * progressions per mood, motif repetition and variation, contour shaping, rhythm vocabularies
+ * per style and difficulty) plus a seeded random generator. The app labels it "Local Generator".
+ */
+class LocalMelodyGenerator {
+    fun generate(request: GenerationRequest): GenerationResult {
+        request.validate()
+        val seed = request.seed ?: (kotlin.random.Random.nextLong(1, Long.MAX_VALUE))
+        val rng = SeededRandom(seed)
+        val ctx = GenContext(request)
+
+        val sections = SectionPlanner.plan(request.bars, request.style)
+        val chords = Harmony.chordsPerBar(request, sections, rng)
+
+        val notes = mutableListOf<NoteEvent>()
+        val motifs = mutableMapOf<SectionKind, Phrase>()
+        var lastIndex = ctx.centerIndex
+        for ((sIdx, section) in sections.withIndex()) {
+            val phraseLen = ctx.phraseBars(section)
+            var bar = section.startBar
+            var phraseNo = 0
+            var sectionA: Phrase? = null
+            while (bar < section.endBar) {
+                val len = min(phraseLen, section.endBar - bar)
+                val isSectionEnd = bar + len >= section.endBar
+                val isSongEnd = isSectionEnd && sIdx == sections.size - 1
+                val barChords = chords.subList(bar, bar + len)
+                val role = phraseNo % 4
+                val a = sectionA ?: motifs[section.kind]
+                val phrase = if (a != null && len == a.bars && role != 2) {
+                    ctx.vary(a, barChords, isSectionEnd, isSongEnd, if (role == 0) 0.15 else 0.5, rng)
+                } else {
+                    ctx.makePhrase(len, barChords, section.kind, lastIndex, isSectionEnd, isSongEnd, rng)
+                }
+                if (sectionA == null) sectionA = phrase
+                if (motifs[section.kind] == null) motifs[section.kind] = phrase
+                val offset = bar * request.timeSignature.measureTicks
+                for (e in phrase.events) if (!e.isRest) notes += NoteEvent(pitch = e.pitch, start = offset + e.start, duration = e.duration, velocity = 90)
+                phrase.events.lastOrNull { !it.isRest }?.let { lastIndex = ctx.indexOfPitch(it.pitch) }
+                bar += len
+                phraseNo++
+            }
+        }
+
+        notes.sortBy { it.start }
+        ctx.applyTechniques(notes, rng)
+        ctx.applyVelocities(notes, rng)
+
+        var composition = Composition(
+            title = TitleMaker.title(request.mood, rng),
+            genre = request.genre, mood = request.mood, style = request.style, key = request.key, scale = request.scale,
+            tempo = request.tempo, timeSignature = request.timeSignature, barCount = request.bars,
+            difficulty = request.difficulty, guitarType = request.guitarType, tuning = request.tuning, capo = request.capo,
+            sections = sections, notes = notes, source = GenerationSource.LocalAlgorithmic(seed),
+        )
+        val mapped = FretboardMapper(composition).map(composition.notes, composition.secondsPerTick)
+        composition = composition.copy(notes = mapped.notes)
+        val warnings = mapped.warnings.filter { it.kind != MappingWarning.Kind.TECHNIQUE_REMOVED }.map { it.message }.toMutableList()
+        val report = CompositionValidator().validate(composition)
+        warnings += report.warnings.map { it.message }
+        if (report.errors.isNotEmpty()) throw ValidationFailure(report.errors)
+        return GenerationResult(composition, warnings)
+    }
+}
+
+internal data class PhraseEvent(val start: Int, val duration: Int, val isRest: Boolean, var pitch: Int, val strong: Boolean)
+internal data class Phrase(val bars: Int, val events: List<PhraseEvent>)
+
+internal object SectionPlanner {
+    fun plan(bars: Int, style: MelodyStyle): List<SongSection> {
+        val soloLike = style == MelodyStyle.GUITAR_SOLO || style == MelodyStyle.BLUES_LICKS
+        val middle = if (soloLike) SectionKind.GUITAR_SOLO else SectionKind.BRIDGE
+        val spec: MutableList<Pair<SectionKind, Int>> = when {
+            bars < 8 -> mutableListOf((if (soloLike) SectionKind.GUITAR_SOLO else SectionKind.VERSE) to bars)
+            bars == 8 -> mutableListOf(SectionKind.VERSE to 4, (if (soloLike) SectionKind.GUITAR_SOLO else SectionKind.CHORUS) to 4)
+            bars == 16 -> mutableListOf(SectionKind.INTRO to 2, SectionKind.VERSE to 4, SectionKind.PRE_CHORUS to 2, SectionKind.CHORUS to 4, middle to 2, SectionKind.OUTRO to 2)
+            bars == 32 -> mutableListOf(SectionKind.INTRO to 4, SectionKind.VERSE to 8, SectionKind.PRE_CHORUS to 4, SectionKind.CHORUS to 8, middle to 4, SectionKind.OUTRO to 4)
+            else -> {
+                val edge = if (bars >= 12) 2 else 0
+                var remaining = bars - edge * 2
+                val out = if (edge > 0) mutableListOf(SectionKind.INTRO to edge) else mutableListOf()
+                val cycle = listOf(SectionKind.VERSE, SectionKind.CHORUS, SectionKind.VERSE, SectionKind.CHORUS, middle, SectionKind.CHORUS)
+                var i = 0
+                while (remaining > 0) {
+                    val len = if (remaining < 8) remaining else 4
+                    out += cycle[i % cycle.size] to len
+                    remaining -= len
+                    i++
+                }
+                if (edge > 0) out += SectionKind.OUTRO to edge
+                out
+            }
+        }
+        var start = 0
+        return spec.map { (kind, len) -> SongSection(kind = kind, startBar = start, barCount = len).also { start += len } }
+    }
+}
+
+internal object Harmony {
+    fun chordsPerBar(request: GenerationRequest, sections: List<SongSection>, rng: SeededRandom): List<Set<Int>> {
+        val tonic = request.key.tonic
+        val blues = request.genre == Genre.BLUES || request.style == MelodyStyle.BLUES_LICKS
+        val result = mutableListOf<Set<Int>>()
+        if (blues) {
+            val twelveBar = intArrayOf(0, 5, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7)
+            for (bar in 0 until request.bars) {
+                val root = (tonic + twelveBar[bar % 12]) % 12
+                result += setOf(root, (root + 7) % 12, (root + 10) % 12)
+            }
+            if (request.bars > 0) result[request.bars - 1] = setOf(tonic, (tonic + 7) % 12, (tonic + 10) % 12)
+            return result
+        }
+        val diatonic = if (request.scale.intervals.size == 7) request.scale.intervals
+        else if (request.key.mode == KeyMode.MAJOR) ScaleType.MAJOR.intervals else ScaleType.MINOR.intervals
+        fun triad(degree: Int): Set<Int> = setOf(diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]).map { (tonic + it) % 12 }.toSet()
+        val mode = request.key.mode
+        val verse = if (mode == KeyMode.MAJOR) when (request.mood) {
+            Mood.HAPPY -> listOf(0, 4, 5, 3)
+            Mood.ROMANTIC -> listOf(0, 5, 3, 4)
+            Mood.PEACEFUL -> listOf(0, 3, 0, 4)
+            Mood.ENERGETIC -> listOf(0, 3, 4, 3)
+            else -> listOf(0, 5, 3, 4)
+        } else when (request.mood) {
+            Mood.SAD -> listOf(0, 5, 2, 6)
+            Mood.DARK -> listOf(0, 5, 6, 0)
+            Mood.MELANCHOLIC -> listOf(0, 6, 5, 6)
+            Mood.MYSTERIOUS -> listOf(0, 6, 5, 4)
+            else -> listOf(0, 5, 3, 4)
+        }
+        val chorus = verse.drop(1) + verse.take(1)
+        val bridge = if (mode == KeyMode.MAJOR) listOf(3, 4, 5, 4) else listOf(3, 4, 5, 6)
+        val barsPerChord = if (request.style == MelodyStyle.AMBIENT_LEAD || request.genre == Genre.AMBIENT || request.genre == Genre.CINEMATIC) 2 else 1
+        for (section in sections) {
+            val prog = when (section.kind) {
+                SectionKind.CHORUS, SectionKind.GUITAR_SOLO -> chorus
+                SectionKind.BRIDGE, SectionKind.PRE_CHORUS -> bridge
+                else -> verse
+            }
+            for (i in 0 until section.barCount) result += triad(prog[(i / barsPerChord) % prog.size])
+        }
+        if (sections.isNotEmpty() && sections.last().barCount > 0) result[result.size - 1] = triad(0)
+        return result
+    }
+}
+
+internal object TitleMaker {
+    fun title(mood: Mood, rng: SeededRandom): String {
+        val first = mapOf(
+            Mood.SAD to listOf("Fading", "Empty", "Grey", "Lonely"), Mood.DARK to listOf("Shadow", "Iron", "Black", "Hollow"),
+            Mood.ROMANTIC to listOf("Velvet", "Golden", "Tender", "Rose"), Mood.HAPPY to listOf("Bright", "Sunny", "Lucky", "Open"),
+            Mood.MELANCHOLIC to listOf("Autumn", "Distant", "Faded", "Quiet"), Mood.EMOTIONAL to listOf("Burning", "Silent", "Broken", "Endless"),
+            Mood.MYSTERIOUS to listOf("Hidden", "Secret", "Midnight", "Veiled"), Mood.ENERGETIC to listOf("Electric", "Wild", "Rapid", "Neon"),
+            Mood.PEACEFUL to listOf("Still", "Gentle", "Morning", "Calm"),
+        )
+        val second = listOf("Echo", "River", "Sky", "Road", "Light", "Waves", "Line", "Heart", "Signal", "Horizon", "Ashes", "Bloom", "Tide", "Fire")
+        return "${rng.pick(first[mood] ?: listOf("New"))} ${rng.pick(second)}"
+    }
+}
+
+internal data class Slot(val start: Int, val duration: Int, val isRest: Boolean, val strong: Boolean)
+
+internal class GenContext(val request: GenerationRequest) {
+    val scale = Scale(request.key.tonic, request.scale)
+    val ts = request.timeSignature
+    val pulse = if (ts.pulseTicks == 48 || ts.pulseTicks == 72) ts.pulseTicks else Ticks.EIGHTH
+    val pool: List<Int>
+    val centerIndex: Int
+    val density: Double
+
+    init {
+        var (lo, hi) = when (request.difficulty) {
+            Difficulty.BEGINNER -> 52 to 72
+            Difficulty.INTERMEDIATE -> 50 to 79
+            Difficulty.ADVANCED -> 47 to 84
+            Difficulty.PROFESSIONAL -> 45 to 88
+        }
+        when (request.style) {
+            MelodyStyle.MELODIC_RIFF -> { lo -= 6; hi -= 9 }
+            MelodyStyle.AMBIENT_LEAD, MelodyStyle.EMOTIONAL_LEAD -> lo += 3
+            MelodyStyle.GUITAR_SOLO -> hi += 2
+            else -> {}
+        }
+        if (request.genre == Genre.METAL) { lo -= 3; hi -= 3 }
+        val mapper = FretboardMapper(request.tuning, request.capo, min(request.guitarType.fretCount, request.difficulty.maxFret), request.difficulty)
+        lo = max(lo, mapper.lowestPitch)
+        hi = min(hi, mapper.highestPitch)
+        if (hi - lo < 12) { hi = min(mapper.highestPitch, lo + 12); lo = max(mapper.lowestPitch, hi - 12) }
+        var notes = scale.notes(lo..hi)
+        if (notes.size < 5) notes = scale.notes(mapper.lowestPitch..mapper.highestPitch)
+        pool = notes
+
+        val target = lo + (hi - lo) * 2 / 5
+        val tonic = request.key.tonic
+        val tonics = notes.indices.filter { mod12(notes[it] - tonic) == 0 }
+        centerIndex = tonics.minByOrNull { abs(notes[it] - target) } ?: (notes.size / 2)
+
+        var d = 0.6 + 1.6 * request.mood.energy
+        d += when (request.style) {
+            MelodyStyle.GUITAR_SOLO -> 1.0
+            MelodyStyle.BLUES_LICKS -> 0.5
+            MelodyStyle.MELODIC_RIFF -> 0.7
+            MelodyStyle.GUITAR_HOOK -> 0.2
+            MelodyStyle.AMBIENT_LEAD -> -0.9
+            MelodyStyle.EMOTIONAL_LEAD -> -0.3
+            MelodyStyle.MAIN_MELODY -> 0.0
+        }
+        d += when (request.difficulty) {
+            Difficulty.BEGINNER -> -0.6
+            Difficulty.INTERMEDIATE -> 0.0
+            Difficulty.ADVANCED -> 0.3
+            Difficulty.PROFESSIONAL -> 0.6
+        }
+        d += (110 - request.tempo) / 120.0
+        density = min(4.0, max(0.5, d))
+    }
+
+    fun phraseBars(section: SongSection): Int = when (request.style) {
+        MelodyStyle.GUITAR_HOOK, MelodyStyle.MELODIC_RIFF -> 1
+        MelodyStyle.AMBIENT_LEAD -> min(4, section.barCount)
+        else -> 2
+    }
+
+    fun indexOfPitch(p: Int): Int = pool.indices.minByOrNull { abs(pool[it] - p) } ?: centerIndex
+
+    class Cell(val durations: List<Int>, val minDifficulty: Difficulty = Difficulty.BEGINNER, val styles: Set<MelodyStyle>? = null, val genres: Set<Genre>? = null) {
+        val density: Double get() = durations.count { it > 0 }.toDouble()
+    }
+
+    fun cells(): List<Cell> = when (pulse) {
+        72 -> listOf(Cell(listOf(72)), Cell(listOf(48, 24)), Cell(listOf(24, 48)), Cell(listOf(24, 24, 24)),
+            Cell(listOf(-24, 24, 24)), Cell(listOf(36, 12, 24), Difficulty.INTERMEDIATE),
+            Cell(listOf(12, 12, 24, 24), Difficulty.INTERMEDIATE), Cell(listOf(24, 12, 12, 24), Difficulty.INTERMEDIATE),
+            Cell(listOf(12, 12, 12, 12, 24), Difficulty.ADVANCED))
+        48 -> listOf(Cell(listOf(48)), Cell(listOf(24, 24)), Cell(listOf(-24, 24)),
+            Cell(listOf(36, 12), Difficulty.INTERMEDIATE), Cell(listOf(12, 12, 24), Difficulty.INTERMEDIATE),
+            Cell(listOf(24, 12, 12), Difficulty.INTERMEDIATE), Cell(listOf(12, 12, 12, 12), Difficulty.INTERMEDIATE),
+            Cell(listOf(16, 16, 16), Difficulty.ADVANCED, genres = setOf(Genre.JAZZ, Genre.BLUES)),
+            Cell(listOf(6, 6, 12, 24), Difficulty.PROFESSIONAL, styles = setOf(MelodyStyle.GUITAR_SOLO)))
+        else -> listOf(Cell(listOf(24)), Cell(listOf(12, 12)), Cell(listOf(-12, 12)), Cell(listOf(6, 6, 12), Difficulty.ADVANCED))
+    }
+
+    fun makeRhythm(bars: Int, rng: SeededRandom): List<Slot> {
+        val pulsesPerBar = max(1, ts.measureTicks / pulse)
+        val available = cells().filter { c ->
+            c.minDifficulty.rank <= request.difficulty.rank &&
+                (c.styles == null || request.style in c.styles) &&
+                (c.genres == null || request.genre in c.genres) &&
+                !(request.difficulty == Difficulty.BEGINNER && request.tempo > 120 && c.durations.any { abs(it) < 24 })
+        }
+        val out = mutableListOf<Slot>()
+        var t = 0
+        val total = bars * ts.measureTicks
+        for (b in 0 until bars) {
+            val isLast = b == bars - 1
+            val endPulses = if (isLast) (if (pulsesPerBar >= 4) 2 else 1) else 0
+            var p = 0
+            while (p < pulsesPerBar - endPulses) {
+                val strong = p == 0 || (pulsesPerBar >= 4 && p == pulsesPerBar / 2)
+                if (p + 1 < pulsesPerBar - endPulses && p % 2 == 0 && rng.chance(max(0.04, 0.35 - density * 0.1))) {
+                    if (rng.chance(0.5)) out += Slot(t, pulse * 2, false, strong) else {
+                        out += Slot(t, pulse + pulse / 2, false, strong); out += Slot(t + pulse + pulse / 2, pulse / 2, false, false)
+                    }
+                    t += pulse * 2; p += 2; continue
+                }
+                val cell = rng.weighted(available.map { c ->
+                    var w = exp(-abs(c.density - density) * 1.6)
+                    if ((c.durations.firstOrNull() ?: 0) < 0) w *= (if (request.style == MelodyStyle.GUITAR_HOOK) 1.6 else 0.6) * (if (strong) 0.4 else 1.0)
+                    if (request.style == MelodyStyle.MELODIC_RIFF && c.durations == listOf(12, 12, 24)) w *= 2
+                    c to w
+                })
+                var ct = t
+                for ((i, d) in cell.durations.withIndex()) {
+                    out += Slot(ct, abs(d), d < 0, strong && i == 0)
+                    ct += abs(d)
+                }
+                t += pulse; p++
+            }
+            if (endPulses > 0) {
+                val len = endPulses * pulse
+                val breathe = rng.chance(if (request.style == MelodyStyle.AMBIENT_LEAD) 0.2 else 0.35) && endPulses >= 2
+                if (breathe) {
+                    out += Slot(t, len - pulse, false, true); out += Slot(t + len - pulse, pulse, true, false)
+                } else {
+                    out += Slot(t, len, false, true)
+                }
+                t += len
+            }
+        }
+        check(t == total) { "rhythm must fill the phrase" }
+        return out
+    }
+
+    fun chordIndices(chord: Set<Int>): List<Int> {
+        val inScale = pool.indices.filter { mod12(pool[it]) in chord }
+        return inScale.ifEmpty { pool.indices.toList() }
+    }
+
+    fun nearest(candidates: List<Int>, idx: Int): Int = candidates.minByOrNull { abs(it - idx) } ?: idx
+
+    fun makePhrase(bars: Int, chords: List<Set<Int>>, section: SectionKind, startIndex: Int, endsSection: Boolean, endsSong: Boolean, rng: SeededRandom): Phrase {
+        val rhythm = makeRhythm(bars, rng)
+        val noteCount = rhythm.count { !it.isRest }
+        var idx = startIndex
+        val lift = when (section) {
+            SectionKind.CHORUS -> 3
+            SectionKind.GUITAR_SOLO -> 4
+            SectionKind.BRIDGE, SectionKind.PRE_CHORUS -> 2
+            SectionKind.INTRO, SectionKind.OUTRO -> 0
+            SectionKind.VERSE -> 1
+        }
+        val amplitude = (if (request.style == MelodyStyle.MELODIC_RIFF) 2 else if (request.style == MelodyStyle.GUITAR_SOLO) 6 else 4).toDouble()
+        val leapiness = when (request.difficulty) {
+            Difficulty.BEGINNER -> 0.05
+            Difficulty.INTERMEDIATE -> 0.12
+            Difficulty.ADVANCED -> 0.2
+            Difficulty.PROFESSIONAL -> 0.28
+        } + if (request.style == MelodyStyle.GUITAR_SOLO) 0.1 else 0.0
+        val repeatProb = if (request.style == MelodyStyle.MELODIC_RIFF || request.style == MelodyStyle.GUITAR_HOOK) 0.3 else 0.12
+        val pedal = nearest(chordIndices(setOf(request.key.tonic)), max(0, centerIndex - 4))
+
+        val events = mutableListOf<PhraseEvent>()
+        var k = 0
+        for (slot in rhythm) {
+            if (slot.isRest) {
+                events += PhraseEvent(slot.start, slot.duration, true, 0, slot.strong)
+                continue
+            }
+            val bar = min(chords.size - 1, slot.start / ts.measureTicks)
+            val chord = chordIndices(chords[bar])
+            val progress = if (noteCount > 1) k.toDouble() / (noteCount - 1) else 0.0
+            val desired = (centerIndex + lift) + amplitude * sin(PI * progress)
+            val dir = if (idx < desired) 1 else -1
+            val isLastNote = k == noteCount - 1
+
+            if (isLastNote) {
+                val targets = if (endsSong || (endsSection && rng.chance(0.6))) chordIndices(setOf(request.key.tonic)) else chord
+                val moving = targets.filter { it != idx && abs(it - idx) <= 4 }
+                idx = if (moving.isEmpty()) nearest(targets, idx) else nearest(moving, idx + dir)
+            } else if (request.style == MelodyStyle.MELODIC_RIFF && !slot.strong && rng.chance(0.4)) {
+                idx = pedal
+            } else if (slot.strong && rng.chance(0.75)) {
+                val cur = idx
+                val near = chord.filter { abs(it - cur) <= 3 && (it != cur || rng.chance(repeatProb)) }
+                idx = if (near.isEmpty()) nearest(chord, idx + dir) else rng.weighted(near.map { c ->
+                    val towards = (c - cur) * dir > 0
+                    c to ((if (towards) 2.2 else 1.0) / (1 + abs(c - cur) * 0.4))
+                })
+            } else {
+                val move = rng.weighted(listOf(0 to repeatProb, 1 to 0.55, 2 to (0.15 + leapiness * 0.5), 3 to leapiness, 4 to leapiness * 0.5))
+                val sign = if (rng.chance(0.68)) dir else -dir
+                idx += move * sign
+            }
+            idx = min(pool.size - 1, max(0, idx))
+            events += PhraseEvent(slot.start, slot.duration, false, pool[idx], slot.strong)
+            k++
+        }
+        return Phrase(bars, events)
+    }
+
+    fun vary(base: Phrase, chords: List<Set<Int>>, endsSection: Boolean, endsSong: Boolean, amount: Double, rng: SeededRandom): Phrase {
+        val events = base.events.map { it.copy() }
+        val noteIdx = events.indices.filter { !events[it].isRest }
+        val tailStart = (noteIdx.size * (1 - amount)).toInt()
+        for ((n, i) in noteIdx.withIndex()) {
+            val bar = min(chords.size - 1, events[i].start / ts.measureTicks)
+            val chord = chordIndices(chords[bar])
+            var idx = indexOfPitch(events[i].pitch)
+            if (n >= tailStart && n < noteIdx.size - 1 && !events[i].strong) idx += rng.pick(listOf(-2, -1, 1, 1, 2))
+            if (events[i].strong && idx !in chord) {
+                val c = nearest(chord, idx)
+                if (abs(c - idx) <= 2) idx = c
+            }
+            if (n == noteIdx.size - 1) {
+                idx = if (endsSong || endsSection) nearest(chordIndices(setOf(request.key.tonic)), idx) else nearest(chord, idx)
+            }
+            idx = min(pool.size - 1, max(0, idx))
+            events[i].pitch = pool[idx]
+        }
+        return Phrase(base.bars, events)
+    }
+
+    fun applyTechniques(notes: MutableList<NoteEvent>, rng: SeededRandom) {
+        val electric = request.guitarType in listOf(GuitarType.CLEAN_ELECTRIC, GuitarType.OVERDRIVE_ELECTRIC, GuitarType.DISTORTION_ELECTRIC)
+        val leadStyle = request.style in listOf(MelodyStyle.GUITAR_SOLO, MelodyStyle.BLUES_LICKS, MelodyStyle.EMOTIONAL_LEAD)
+        val diffScale = when (request.difficulty) {
+            Difficulty.BEGINNER -> 0.25
+            Difficulty.INTERMEDIATE -> 0.7
+            Difficulty.ADVANCED -> 1.0
+            Difficulty.PROFESSIONAL -> 1.2
+        }
+        val legatoP = (if (leadStyle) 0.35 else 0.15) * diffScale
+        val slideP = (if (leadStyle) 0.22 else 0.1) * diffScale
+        val bendP = if (request.guitarType == GuitarType.CLASSICAL_NYLON || request.difficulty == Difficulty.BEGINNER) 0.0
+        else (if (electric) (if (leadStyle || request.genre in listOf(Genre.ROCK, Genre.BLUES, Genre.METAL, Genre.ALTERNATIVE_ROCK)) 0.3 else 0.12) else 0.08) * diffScale
+        val vibratoP = (if (electric) 0.6 else 0.35) * (if (request.difficulty == Difficulty.BEGINNER) 0.4 else 1.0)
+        val pmP = if (request.style == MelodyStyle.MELODIC_RIFF || request.genre == Genre.METAL) 0.75 else if (request.genre == Genre.ROCK) 0.2 else 0.0
+        val bendAmounts = if (electric) listOf(2.0, 2.0, 1.0) else listOf(1.0)
+
+        for (i in notes.indices) {
+            val n = notes[i]
+            val prev = if (i > 0) notes[i - 1] else null
+            val contiguous = prev?.let { n.start - it.end <= 0 } ?: false
+            val interval = prev?.let { n.pitch - it.pitch } ?: 0
+            if (contiguous && n.duration <= Ticks.EIGHTH && interval in 1..3 && rng.chance(legatoP)) {
+                notes[i] = n.copy(technique = Technique.HAMMER_ON)
+            } else if (contiguous && n.duration <= Ticks.EIGHTH && interval in -3..-1 && rng.chance(legatoP)) {
+                notes[i] = n.copy(technique = Technique.PULL_OFF)
+            } else if (contiguous && abs(interval) in 2..5 && rng.chance(slideP)) {
+                notes[i] = n.copy(technique = Technique.SLIDE)
+            } else if (n.duration >= Ticks.EIGHTH && rng.chance(bendP)) {
+                for (amount in bendAmounts) {
+                    val fretted = n.pitch - amount.toInt()
+                    if (scale.contains(fretted) || request.scale == ScaleType.BLUES) {
+                        notes[i] = n.copy(pitch = fretted, technique = Technique.BEND, bendSemitones = amount)
+                        break
+                    }
+                }
+            } else if (n.duration >= Ticks.QUARTER && rng.chance(vibratoP)) {
+                notes[i] = n.copy(technique = Technique.VIBRATO)
+            } else if (n.pitch < 55 && n.duration <= Ticks.EIGHTH && rng.chance(pmP)) {
+                notes[i] = n.copy(technique = Technique.PALM_MUTE)
+            }
+        }
+    }
+
+    fun applyVelocities(notes: MutableList<NoteEvent>, rng: SeededRandom) {
+        val base = 62.0 + 36.0 * request.mood.energy
+        for (i in notes.indices) {
+            val posInBar = notes[i].start % ts.measureTicks
+            var v = base
+            v += if (posInBar == 0) 10.0 else if (posInBar % ts.pulseTicks == 0) 4.0 else -6.0
+            if (notes[i].technique == Technique.HAMMER_ON || notes[i].technique == Technique.PULL_OFF) v -= 10
+            if (notes[i].technique == Technique.PALM_MUTE) v -= 4
+            v += rng.nextInt(-5, 6)
+            notes[i] = notes[i].copy(velocity = min(127.0, max(30.0, v)).toInt())
+        }
+    }
+}
