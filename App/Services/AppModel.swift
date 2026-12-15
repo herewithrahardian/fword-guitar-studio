@@ -90,7 +90,8 @@ final class AppModel {
     /// The last request the user generated with (pre-fills the Generate screen).
     var lastRequest = GenerationRequest()
 
-    init(settings: AppSettings = AppSettings()) {
+    init(settings: AppSettings? = nil) {
+        let settings = settings ?? AppSettings()
         self.settings = settings
         playback.setVoice(settings.defaultVoice)
         playback.setCountInBars(settings.countInBars)
