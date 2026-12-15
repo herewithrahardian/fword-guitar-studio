@@ -12,6 +12,13 @@ enum ScoreSelection: Equatable {
 }
 
 /// The song open in the Studio, with its edit history.
+/// User-facing text for an error: the core's own descriptions where it has them.
+func describeError(_ error: Error) -> String {
+    if let e = error as? LocalizedError, let text = e.errorDescription { return text }
+    let text = String(describing: error)
+    return text.isEmpty ? error.localizedDescription : text
+}
+
 @MainActor
 @Observable
 final class StudioSession {
@@ -52,7 +59,7 @@ final class StudioSession {
             if case .note(let id) = selection, composition.index(of: id) == nil { selection = nil }
             return true
         } catch {
-            lastError = (error as? CustomStringConvertible)?.description ?? error.localizedDescription
+            lastError = describeError(error)
             return false
         }
     }
@@ -122,7 +129,7 @@ final class AppModel {
             let outcome = try await generator.generate(request, mode: mode)
             open(outcome.result.composition, recordID: nil, warnings: outcome.result.warnings, localReason: outcome.localReason, unsaved: true)
         } catch {
-            generationError = (error as? CustomStringConvertible)?.description ?? error.localizedDescription
+            generationError = describeError(error)
         }
     }
 

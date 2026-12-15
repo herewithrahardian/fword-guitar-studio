@@ -320,7 +320,7 @@ enum ScoreRenderer {
         for (i, it) in items.enumerated() where it.tiedToNext {
             let x1 = it.x + 0.6 * m.space
             let next = items[(i + 1)...].first { $0.noteID == it.noteID && $0.isTieContinuation }
-            let x2 = next.map { $0.x - 0.6 * m.space } ?? (system.width - 2)
+            let x2: CGFloat = next.map { CGFloat($0.x) - 0.6 * m.space } ?? (CGFloat(system.width) - 2)
             drawTie(ctx, from: x1, to: x2, y: m.y(step: it.staffStep), below: it.stemUp, m: m, color: palette.ink)
         }
         if let first = items.first(where: { !$0.isRest }), first.isTieContinuation {
@@ -415,7 +415,7 @@ enum ScoreRenderer {
         let y = m.tabY(string: it.string)
         switch it.technique {
         case .hammerOn, .pullOff:
-            let x1 = (previous?.x ?? it.x - 18 * m.zoom) + 3
+            let x1 = (previous.map { CGFloat($0.x) } ?? CGFloat(it.x) - 18 * m.zoom) + 3
             let x2 = it.x - 3
             var arc = Path()
             let top = m.tabY(string: min(it.string, previous?.string ?? it.string)) - 8 * m.zoom
@@ -424,7 +424,7 @@ enum ScoreRenderer {
             ctx.draw(Text(it.technique == .hammerOn ? "H" : "P").font(.system(size: 8 * m.zoom, weight: .bold)).foregroundColor(palette.ink),
                      at: CGPoint(x: (x1 + x2) / 2, y: top - 9 * m.zoom))
         case .slide:
-            let x1 = (previous?.x ?? it.x - 18 * m.zoom) + 7 * m.zoom
+            let x1 = (previous.map { CGFloat($0.x) } ?? CGFloat(it.x) - 18 * m.zoom) + 7 * m.zoom
             let x2 = it.x - 7 * m.zoom
             let up = (previous?.fret ?? 0) < it.fret
             var line = Path()
