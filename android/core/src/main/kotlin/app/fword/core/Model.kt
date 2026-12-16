@@ -340,7 +340,7 @@ data class NoteEvent(
 enum class AudioSourceKind(val displayName: String) {
     @SerialName("guitar") GUITAR("Guitar (one note at a time)"),
     @SerialName("voice") VOICE("Voice / humming"),
-    @SerialName("fullSong") FULL_SONG("Full song (server)");
+    @SerialName("fullSong") FULL_SONG("Full band (lead line)");
     val raw: String get() = rawName(this)
 }
 

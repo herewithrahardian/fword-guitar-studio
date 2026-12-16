@@ -77,6 +77,10 @@ test("checks auth, stem, content type, size and empty bodies before forwarding",
       assert.equal(big.status, 413);
       assert.match((await big.json()).error.message, /at most 1 MB/);
       assert.equal(seen.length, 0);
+      // The lead-guitar stem is passed through to the transcriber.
+      assert.equal((await post(audio, { stem: "guitar" })).status, 200);
+      assert.equal(seen.length, 1);
+      assert.match(seen[0].path, /stem=guitar$/);
     })));
 
 test("passes the transcriber's own errors on", () =>

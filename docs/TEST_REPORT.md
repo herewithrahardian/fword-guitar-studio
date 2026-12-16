@@ -13,12 +13,12 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test` di Linux dan macOS (CI), plus di simulator iOS | **55 tes, 0 gagal** |
+| Mesin inti `FWordCore` (Swift) | `swift test` di Linux dan macOS (CI), plus di simulator iOS | **59 tes, 0 gagal** |
 | Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Build berhasil · **12 tes app + 2 tur UI, 0 gagal** · IPA dibuat |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **51 tes, 0 gagal** |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **55 tes, 0 gagal** |
 | Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** · **tur UI lolos** · **smoke test release lolos** · tidak ada crash di logcat |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **44 tes, 0 gagal** |
-| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **11 tes, 0 gagal** + end-to-end lolos |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** + end-to-end lolos |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
 ## Riwayat build CI
@@ -87,28 +87,28 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `05418f5` | Smoke test release lolos; tur UI menemukan **bug aplikasi**: setelah not diedit, tombol **Undo** tetap nonaktif | Tombol membaca `editor.canUndo`, nilai biasa yang tidak diamati Compose; lagu yang baru dibuat sudah berstatus "belum disimpan", jadi bar atas tidak pernah digambar ulang. Sekarang `canUndo`/`canRedo`/`composition` dibaca lewat penghitung revisi (state Compose). Versi iPhone tidak terkena: di sana editor adalah nilai di dalam kelas `@Observable`. |
 | `34807b8` | **Semua lolos**: 51 + 11 tes JVM, tur UI, smoke test release, logcat bersih | Sertifikat tanda tangan sama dengan run sebelumnya (kunci tetap berfungsi). |
 
-## Tes mesin inti Swift (55)
+## Tes mesin inti Swift (59)
 
-Port Kotlin (`android/core`, 51 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 55 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
 | Teori (4) | key signature, ejaan nada per key, skala, birama |
 | Fretboard mapper (9) | setiap kandidat menghasilkan pitch yang benar; senar standar; capo + Drop D + Eb; nada di luar jangkauan dipindah oktaf; run skala tetap dalam satu posisi (rentang fret ≤ 4); run dua oktaf dengan sedikit perpindahan posisi; legato tetap di satu senar; teknik mustahil dihapus; beginner di posisi rendah |
-| Generator lokal (9) | semua kombinasi genre × mood × style menghasilkan lagu valid & bisa dimainkan; panjang custom dan tempo ekstrem; capo 0–12 dan tuning custom; seed deterministik; label "Local Generator" (bukan AI); ≥ 90 % nada dalam skala; beginner lebih sederhana; struktur section; validasi request |
+| Generator lokal (12) | semua kombinasi genre × mood × style menghasilkan lagu valid & bisa dimainkan; panjang custom dan tempo ekstrem; capo 0–12 dan tuning custom; seed deterministik; label "Local Generator" (bukan AI); ≥ 90 % nada dalam skala; beginner lebih sederhana; struktur section; validasi request; skala default natural minor; pentatonik mendapat *passing tone* (tidak di ketukan 1, ≤ 1/4 not, tidak ada peringatan key, benar-benar muncul); natural minor memakai leading tone di akor V |
 | Editor (8) | edit di notasi mengubah TAB; edit di TAB mengubah pitch; fret tidak valid ditolak; tambah/hapus/geser; monofoni dipaksakan; aturan teknik; ganti tuning memetakan ulang; undo/redo |
 | Layout notasi (4) | setiap bar penuh & setiap not tampil dengan durasi benar; tie melewati barline; accidental & triplet; posisi playhead monoton |
 | Audio (3) | render offline semua voice terdengar & tanpa clipping/NaN; pitch not sintetis A3 = 220 Hz ±4; jadwal loop, count-in, hanya gitar (+ klik metronom opsional) |
 | Ekspor (3) | MIDI round-trip (jumlah not, tempo, birama, program gitar); MusicXML well-formed, jumlah not dan total durasi per staff cocok; header & panjang WAV |
 | Kontrak AI (4) | round-trip lagu ↔ kontrak; contoh event dari spesifikasi; output AI buruk diperbaiki atau ditolak; request membawa rentang yang bisa dimainkan |
-| Transkripsi (11) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah; suara dipindah ke rentang gitar; diam & noise → tidak ada not; menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
+| Transkripsi (12) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah; suara dipindah ke rentang gitar; diam & noise → tidak ada not (juga di mode full band); lead gitar diikuti di mix band sintetis (lead overdrive + bass + akor rhythm di-strum + drum, 4 tempo; rata-rata P > 0,85, R > 0,78; Swift 0,94/0,85, Kotlin 0,91/0,87); menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
 
 ## Tes aplikasi iPhone (12)
 
 - **Klien backend (6)** dengan `URLProtocol` stub: request membawa token bearer dan kontrak yang benar; lagu dari server diberi label Cloud AI; error server → fallback ke Local Generator dengan alasan; offline → fallback; lagu rusak dari server → fallback; `GET /health` memeriksa versi kontrak.
 - **Audio & link (6)**: file WAV diimpor dan ditranskripsi di perangkat; file rusak memberi pesan jelas; lagu penuh mengunggah file lalu menyusun not dari server; error transkripsi server ditampilkan; saran dari link mengisi setting; nilai saran tak dikenal mempertahankan setting.
 
-Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Full song (unggah dinonaktifkan tanpa server) dan Link.
+Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Full band (tanpa server: rekam & impor aktif di iPhone; mode server: unggah dinonaktifkan) dan Link.
 
 ## Tes backend (44)
 
@@ -118,9 +118,9 @@ Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Fu
 - **Link-info (10)** — platform yang didukung dikenali dan link dinormalisasi; host lain, skema lain dan trik alamat ditolak (tidak ada fetch sembarangan); metadata oEmbed dibaca dari endpoint tetap platform lalu Claude ditanya; Instagram tanpa token Meta tidak mengirim request; Instagram dengan token memakai Graph oEmbed; video privat/dihapus memberi error jelas kecuali pengguna mendeskripsikannya; refusal & output buruk; saran dibatasi; metadata dikutip sebagai data JSON di prompt; endpoint HTTP.
 - **Transcribe (6)** — audio diteruskan dengan token bersama dan not dikembalikan; auth, stem, tipe, ukuran dan body kosong diperiksa sebelum diteruskan; error transcriber diteruskan; sibuk, token tidak cocok, crash dan jawaban buruk dipetakan; transcriber tidak dikonfigurasi / tidak terjangkau; rate limit terpisah.
 
-## Tes transcriber Python (11 + end-to-end)
+## Tes transcriber Python (13 + end-to-end)
 
-Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu; dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7); dengan Demucs sungguhan (recall ≥ 0,6); server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal). Tes end-to-end di CI: MP3 → server Node → transcriber dengan Demucs → not.
+Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu; dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7; sekarang 0,91); melodi di atas akor rhythm yang di-strum tanpa Demucs (recall ≥ 0,7; 0,82); strum tidak memotong nada lead yang ditahan; pemilihan stem (`auto` memilih gitar dulu; `guitar` pada model 4 sumber → `other`); dengan Demucs sungguhan, `auto` (recall ≥ 0,6); server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal). Tes end-to-end di CI: MP3 → server Node → transcriber dengan Demucs → not.
 
 ## Pemeriksaan manual
 
@@ -133,7 +133,7 @@ Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikode
 
 1. **Perangkat fisik** — iPhone dites di simulator, Android di emulator. Belum ada yang memasang aplikasi di perangkat sungguhan.
 2. **Suara** — playback berjalan di simulator dan emulator (playhead bergerak), tetapi suaranya tidak didengar oleh manusia; latensi dan interupsi audio (telepon, headphone dicabut) belum dicoba.
-7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan.
+7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51).
 8. **Link sungguhan** — endpoint oEmbed YouTube/TikTok/Spotify dll. hanya dites dengan jawaban tiruan.
 9. **Android: impor file dan share sheet** — pemilih file dan menu bagikan sistem tidak dikendalikan oleh tes; dekode MediaCodec belum dijalankan oleh tes.
 3. **Simulator iOS 18** — CI memakai simulator iOS 26.2 dengan SDK iOS 18.5 dan target iOS 18.0; belum dijalankan di simulator iOS 18.x.

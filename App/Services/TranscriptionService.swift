@@ -98,8 +98,8 @@ extension BackendClient.LinkInfo.Suggestion {
     }
 }
 
-/// Runs transcriptions off the main thread: on the device for solo guitar and voice, on the
-/// server for full songs. Either way the notes are fitted to the grid by the same core code.
+/// Runs transcriptions off the main thread: on the device (guitar, voice, lead line of a full band)
+/// or on the server (full band with stem separation). Either way the notes are fitted to the grid by the same core code.
 struct TranscriptionService: Sendable {
     struct Outcome: Sendable {
         var result: TranscriptionResult
@@ -126,7 +126,8 @@ struct TranscriptionService: Sendable {
             try Task.checkCancellation()
             let raw = MelodyTranscriber.detectNotes(samples: samples, sampleRate: rate, source: options.source)
             let result = try MelodyTranscriber.compose(raw, options: options, onDevice: true)
-            return Outcome(result: result, detail: "Transcribed on this device")
+            let detail = options.source == .fullSong ? "Transcribed on this device · lead line followed in the full mix (no stem separation)" : "Transcribed on this device"
+            return Outcome(result: result, detail: detail)
         }.value
     }
 

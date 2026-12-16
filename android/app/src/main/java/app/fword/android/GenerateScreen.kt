@@ -153,6 +153,8 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
     var tuning by remember { mutableStateOf(Tuning.STANDARD) }
     var fit by rememberSaveable { mutableStateOf(true) }
     var stem by rememberSaveable { mutableStateOf("auto") }
+    // Full band: transcribe on the F WORD server (stem separation) instead of on this phone.
+    var fullSongOnServer by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<AudioResult?>(null) }
@@ -174,7 +176,7 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
         if (granted) rec.start() else error = "F WORD needs the microphone to record. Allow it in Android Settings → Apps → F WORD → Permissions."
     }
     val pickLocal = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) run("Reading and transcribing the file…") {
+        if (uri != null) run(if (source == AudioSourceKind.FULL_SONG) "Following the lead line… a full song takes a few seconds." else "Reading and transcribing the file…") {
             val d = AudioFileDecoder.decode(context, uri)
             TranscriptionService.onDevice(d.samples, d.sampleRate, options())
         }
@@ -190,16 +192,35 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         SectionHeader("What are you transcribing?")
         Card {
-            Segmented(AudioSourceKind.entries, source, { when (it) { AudioSourceKind.GUITAR -> "Guitar"; AudioSourceKind.VOICE -> "Voice"; AudioSourceKind.FULL_SONG -> "Full song" } }, tag = "audioSource") {
+            Segmented(AudioSourceKind.entries, source, { when (it) { AudioSourceKind.GUITAR -> "Guitar"; AudioSourceKind.VOICE -> "Voice"; AudioSourceKind.FULL_SONG -> "Full band" } }, tag = "audioSource") {
                 source = it; result = null; error = null
+                if (it == AudioSourceKind.FULL_SONG) fullSongOnServer = vm.backendClient != null
             }
         }
         Footnote(when (source) {
             AudioSourceKind.GUITAR -> "One guitar line, one note at a time. Transcribed on this phone; works offline. Chords are not supported."
             AudioSourceKind.VOICE -> "Hum, sing or whistle a melody. Transcribed on this phone and moved into the guitar's range."
-            AudioSourceKind.FULL_SONG -> "An MP3 or other song file with several instruments. The F WORD server separates the melody (Demucs) and detects its notes (basic-pitch). Use it for songs you may use, e.g. for personal practice."
+            AudioSourceKind.FULL_SONG -> "A song or band recording with several instruments. F WORD follows the lead line (lead guitar) and ignores drums and bass as far as it can. Use it for songs you may use, e.g. for personal practice."
         })
-        if (source != AudioSourceKind.FULL_SONG) {
+        if (source == AudioSourceKind.FULL_SONG) {
+            SectionHeader("Full band")
+            Card {
+                Segmented(listOf(false, true), fullSongOnServer, { if (it) "F WORD server" else "This phone" }, tag = "fullSongProcessor") { fullSongOnServer = it }
+                if (fullSongOnServer) {
+                    if (vm.backendClient == null) Notice(vm.serverUnavailableReason, icon = Icons.Filled.Warning)
+                    Choice("Melody from", listOf("auto", "guitar", "vocals", "other", "mix"), stem, {
+                        when (it) { "auto" -> "Auto (lead guitar first)"; "guitar" -> "Lead guitar"; "vocals" -> "Vocals"; "other" -> "Other instruments"; else -> "Whole mix" }
+                    }) { stem = it }
+                    PrimaryButton("Choose a song file…", Modifier.testTag("chooseSongButton"), enabled = busy == null && vm.backendClient != null, icon = Icons.Filled.MusicNote) {
+                        pickSong.launch(arrayOf("audio/*"))
+                    }
+                    SmallLabel("Up to 25 MB by default (server setting). The file is sent to your F WORD server only. With Demucs the server separates a guitar stem, removes strummed chords and keeps the lead line; rhythm and lead guitar share that stem, so the lead is picked by register and loudness.")
+                } else {
+                    SmallLabel("On this phone, without uploading: drums are filtered out, bass is ignored and the strongest melodic line in the lead-guitar register is followed. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. Lead lines as low as the rhythm chords are often missed. The F WORD server is more accurate.")
+                }
+            }
+        }
+        if (source != AudioSourceKind.FULL_SONG || !fullSongOnServer) {
             SectionHeader("Audio")
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -220,18 +241,6 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
                     run("Transcribing…") { TranscriptionService.onDevice(samples, rec.sampleRate.toDouble(), options()) }
                 }
                 Pill("Import audio file…", Modifier.fillMaxWidth().testTag("importAudioButton"), enabled = busy == null) { pickLocal.launch(arrayOf("audio/*")) }
-            }
-        } else {
-            SectionHeader("Song file")
-            Card {
-                if (vm.backendClient == null) Notice(vm.serverUnavailableReason + " Full-song transcription runs on the F WORD server.", icon = Icons.Filled.Warning)
-                Choice("Melody from", listOf("auto", "vocals", "other", "mix"), stem, {
-                    when (it) { "auto" -> "Automatic"; "vocals" -> "Vocals"; "other" -> "Lead instrument"; else -> "Whole mix" }
-                }) { stem = it }
-                PrimaryButton("Choose a song file…", enabled = busy == null && vm.backendClient != null, icon = Icons.Filled.MusicNote) {
-                    pickSong.launch(arrayOf("audio/*"))
-                }
-                SmallLabel("Up to 25 MB by default (server setting). The file is sent to your F WORD server only.")
             }
         }
         SectionHeader("Rhythm")

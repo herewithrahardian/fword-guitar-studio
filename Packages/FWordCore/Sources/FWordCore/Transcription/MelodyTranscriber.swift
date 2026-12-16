@@ -49,7 +49,7 @@ public enum TranscriptionError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .noNotes: "No clear melody was found. Record closer to the microphone, in a quiet room, one note at a time."
-        case .unsupportedSource: "Full songs can only be transcribed by the F WORD server (Settings → Cloud AI)."
+        case .unsupportedSource: "This kind of recording cannot be transcribed here."
         case .invalidOptions(let why): why
         }
     }
@@ -59,18 +59,23 @@ public enum TranscriptionError: Error, LocalizedError, Equatable {
 /// quantization to the rhythmic grid, octave fitting and fretboard mapping.
 public enum MelodyTranscriber {
 
-    /// Full on-device transcription of a mono recording (guitar or voice).
+    /// Full on-device transcription of a mono recording: a guitar, a voice, or a full band
+    /// (then the lead line in the guitar register is followed, see `LeadMelodyExtractor`).
     public static func transcribe(samples: [Float], sampleRate: Double, options: TranscriptionOptions) throws -> TranscriptionResult {
-        guard options.source != .fullSong else { throw TranscriptionError.unsupportedSource }
         let raw = detectNotes(samples: samples, sampleRate: sampleRate, source: options.source)
         return try compose(raw, options: options, onDevice: true)
     }
 
     /// Pitch tracking + segmentation only (seconds, no grid).
     public static func detectNotes(samples: [Float], sampleRate: Double, source: AudioSourceKind) -> [RawNote] {
-        var tracker = PitchTracker()
-        if source == .voice { tracker.maxFrequency = 1_800; tracker.minFrequency = 65 }
-        let frames = tracker.analyze(normalized(samples), sampleRate: sampleRate)
+        let frames: [PitchFrame]
+        if source == .fullSong {
+            frames = LeadMelodyExtractor().analyze(normalized(samples), sampleRate: sampleRate)
+        } else {
+            var tracker = PitchTracker()
+            if source == .voice { tracker.maxFrequency = 1_800; tracker.minFrequency = 65 }
+            frames = tracker.analyze(normalized(samples), sampleRate: sampleRate)
+        }
         return NoteSegmenter(source: source).segment(frames)
     }
 
@@ -136,7 +141,7 @@ public enum MelodyTranscriber {
         let pitches = events.map(\.raw.pitch)
         var shift = 0
         if options.fitToGuitarRange || options.source != .guitar {
-            shift = bestOctaveShift(pitches, range: probe.playableRange, preferMedian: options.source == .guitar ? nil : 64)
+            shift = bestOctaveShift(pitches, range: probe.playableRange, preferMedian: options.source == .voice ? 64 : nil)
         }
         if shift != 0 {
             warnings.append(shift > 0 ? "Moved up \(shift) octave\(shift == 1 ? "" : "s") to fit the guitar." : "Moved down \(-shift) octave\(shift == -1 ? "" : "s") to fit the guitar.")

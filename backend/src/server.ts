@@ -2,7 +2,7 @@
 //   GET  /health         -> { status, model, contractVersion, features }
 //   POST /v1/generate    -> { song, model, contractVersion }  (body: contract Request)
 //   POST /v1/link-info   -> style suggestion from a link's public metadata (body: { url, description? })
-//   POST /v1/transcribe  -> raw notes from a full song (body: the audio file; ?stem=auto|vocals|other|mix)
+//   POST /v1/transcribe  -> raw notes from a full song (body: the audio file; ?stem=auto|guitar|vocals|other|mix)
 // Errors are always { error: { code, message } }.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
@@ -159,7 +159,7 @@ export function buildServer(config: ServerConfig): Server {
 
       if (url.pathname === "/v1/transcribe") {
         const stem = url.searchParams.get("stem") ?? "auto";
-        if (!(STEMS as readonly string[]).includes(stem)) return fail(res, 400, "invalid_request", "stem must be auto, vocals, other or mix.");
+        if (!(STEMS as readonly string[]).includes(stem)) return fail(res, 400, "invalid_request", "stem must be auto, guitar, vocals, other or mix.");
         const type = (req.headers["content-type"] ?? "application/octet-stream").split(";")[0]!.trim().toLowerCase();
         if (!AUDIO_CONTENT_TYPES.includes(type)) return fail(res, 415, "unsupported_format", "Send the audio file itself (MP3, M4A, WAV, FLAC or OGG) as the request body.");
         if (!config.transcriber.url) {

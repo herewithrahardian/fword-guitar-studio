@@ -65,6 +65,9 @@ def test_auth_size_and_validation(server):
     assert status == 400 and body["error"]["code"] == "bad_stem"
     assert call(base + "/nope", b"audio")[0] == 404
     assert calls == []
+    status, body = call(base + "/transcribe?stem=guitar", b"audio")
+    assert status == 200 and body["stem"] == "guitar"
+    assert calls == [(b"audio", "guitar")]
 
 
 def test_errors_are_json_and_hide_internals(server):

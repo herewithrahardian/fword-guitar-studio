@@ -127,10 +127,15 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertTrue(app.buttons["importAudioButton"].exists, "import button missing")
         shot("14-generate-audio")
 
-        app.segmentedControls["audioSource"].buttons["Full song"].tap()
+        app.segmentedControls["audioSource"].buttons["Full band"].tap()
         sleep(1)
-        // No server is set up on a fresh simulator: the page says so and the upload is disabled.
-        XCTAssertFalse(app.buttons["importAudioButton"].isEnabled, "full-song upload should need a server")
+        // No server on a fresh simulator: the full band is processed on the iPhone (record or import).
+        XCTAssertTrue(app.buttons["recordButton"].exists, "full band can be recorded on the device")
+        XCTAssertTrue(app.buttons["importAudioButton"].isEnabled, "full band can be imported on the device")
+        app.segmentedControls["fullSongProcessor"].buttons["F WORD server"].tap()
+        sleep(1)
+        XCTAssertFalse(app.buttons["importAudioButton"].isEnabled, "server upload needs a server")
+        app.segmentedControls["fullSongProcessor"].buttons["This iPhone"].tap()
         shot("15-generate-full-song")
 
         modes.buttons["Link"].tap()

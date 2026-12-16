@@ -2,11 +2,15 @@
 
 1. Decode the upload (WAV, FLAC, OGG, MP3 through libsndfile; anything else through ffmpeg if
    it is installed) to mono float audio.
-2. Separate: Demucs (if installed) gives a vocals stem and an "other" stem (guitars, keys...);
-   without Demucs, harmonic/percussive separation removes most of the drums.
+2. Separate: Demucs (if installed; six-source model htdemucs_6s by default) gives guitar,
+   vocals, piano, bass, drums and "other" stems; without Demucs, harmonic/percussive separation
+   removes most of the drums. "auto" takes the guitar stem when it carries enough of the song.
 3. basic-pitch (Spotify, Apache-2.0) turns the chosen stem into note events, polyphonic.
 4. A melody line is picked from those notes: at any moment one note, preferring loud, higher and
-   continuous notes. The result is a list of RawNote dicts the app quantizes itself.
+   continuous notes. Strummed chords (three or more notes starting within 60 ms) never cut a
+   lead note that is already sounding: rhythm and lead guitar share the guitar stem, and this
+   keeps the rhythm part from breaking up the lead line. The result is a list of RawNote dicts
+   the app quantizes itself.
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ log = logging.getLogger("fword.transcriber")
 
 SAMPLE_RATE = 22050
 MAX_SECONDS = 360.0
+STEMS = ("auto", "guitar", "vocals", "other", "mix")
+DEFAULT_DEMUCS_MODEL = "htdemucs_6s"
 
 
 class TranscriptionError(Exception):
@@ -111,6 +117,28 @@ def demucs_available() -> bool:
         return False
 
 
+def _rms(x: np.ndarray) -> float:
+    return float(np.sqrt(np.mean(x.astype(np.float64) ** 2))) if len(x) else 0.0
+
+
+def choose_stem(stems: dict[str, np.ndarray], requested: str) -> str:
+    """Which separated stem to transcribe. "auto" prefers the guitar stem (lead guitar first)
+    when it holds at least a fifth of the level of the loudest melodic stem; otherwise vocals,
+    then the louder of piano and "other"."""
+    if requested in stems and requested != "auto":
+        return requested
+    if requested == "guitar":  # a four-source model has no guitar stem: guitars are in "other"
+        return "other"
+    level = {k: _rms(v) for k, v in stems.items() if k in ("guitar", "vocals", "other", "piano")}
+    loudest = max(level.values()) if level else 0.0
+    if "guitar" in level and loudest > 0 and level["guitar"] >= 0.2 * loudest:
+        return "guitar"
+    instruments = max((k for k in ("other", "piano") if k in level), key=lambda k: level[k], default="other")
+    if "vocals" in level and level["vocals"] >= 0.6 * level.get(instruments, 0.0):
+        return "vocals"
+    return instruments
+
+
 def separate(y: np.ndarray, stem: str = "auto") -> tuple[np.ndarray, str, str]:
     """Returns (audio, separation method, stem used)."""
     if stem == "mix":
@@ -118,12 +146,7 @@ def separate(y: np.ndarray, stem: str = "auto") -> tuple[np.ndarray, str, str]:
     if demucs_available():
         try:
             stems = _separate_demucs(y)
-            if stem == "auto":
-                v = float(np.sqrt(np.mean(stems["vocals"] ** 2)))
-                o = float(np.sqrt(np.mean(stems["other"] ** 2)))
-                stem = "vocals" if v >= 0.6 * o else "other"
-            if stem not in ("vocals", "other"):
-                stem = "other"
+            stem = choose_stem(stems, stem)
             return stems[stem], "demucs", stem
         except Exception as e:  # fall back rather than fail the request
             log.warning("Demucs failed, using HPSS: %s", e)
@@ -141,7 +164,7 @@ def _separate_demucs(y: np.ndarray) -> dict[str, np.ndarray]:
 
     with _demucs_lock:
         if _demucs_model is None:
-            _demucs_model = get_model(os.environ.get("FWORD_DEMUCS_MODEL", "htdemucs"))
+            _demucs_model = get_model(os.environ.get("FWORD_DEMUCS_MODEL", DEFAULT_DEMUCS_MODEL))
             _demucs_model.eval()
         model = _demucs_model
     wav = librosa.resample(y, orig_sr=SAMPLE_RATE, target_sr=model.samplerate)
@@ -206,6 +229,23 @@ def drop_harmonics(events):
     return keep
 
 
+def strummed(events, window: float = 0.06, min_notes: int = 3) -> set:
+    """Events that belong to a strum: a group of at least `min_notes` different pitches whose
+    onsets fall within `window` seconds of the group's first onset."""
+    events = sorted(events, key=lambda e: e[0])
+    out = set()
+    i = 0
+    while i < len(events):
+        j = i
+        while j + 1 < len(events) and events[j + 1][0] - events[i][0] <= window:
+            j += 1
+        group = events[i:j + 1]
+        if len({e[2] for e in group}) >= min_notes:
+            out.update(group)
+        i = j + 1
+    return out
+
+
 def melody_register(events, peak: float, step: float = 0.05) -> float:
     """Median of the "skyline": the highest reasonably loud note at each moment. Bass lines and
     accompaniment sit below it, so it tells where the melody lives."""
@@ -234,6 +274,7 @@ def melody_line(events, min_duration: float = 0.07) -> list[RawNote]:
     if not events:
         return []
     events = drop_harmonics(sorted(events, key=lambda e: (e[0], -e[3])))
+    strums = strummed(events)
     peak = max(e[3] for e in events) or 1.0
     floor = 0.12 * peak
     register = melody_register(events, peak)
@@ -259,7 +300,7 @@ def melody_line(events, min_duration: float = 0.07) -> list[RawNote]:
             if strength(pitch, amp) > strength(cur[2], cur[3]):
                 line[-1] = [cur[0], end, pitch, amp]
             continue
-        if strength(pitch, amp) > 0.85 * strength(cur[2], cur[3]):
+        if (start, end, pitch, amp) not in strums and strength(pitch, amp) > 0.85 * strength(cur[2], cur[3]):
             cur[1] = start
             if cur[1] - cur[0] < min_duration:
                 line.pop()

@@ -3,7 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Record or import audio and turn the melody into editable notation + TAB.
-/// Solo guitar and voice are transcribed on the iPhone; full songs need the F WORD server.
+/// Solo guitar, voice and the lead line of a full band are transcribed on the iPhone; a full band
+/// can also go to the F WORD server, which separates the guitar stem first (more accurate).
 struct AudioTranscribeView: View {
     @Environment(AppModel.self) private var model
     @State private var recorder = AudioRecorder()
@@ -15,6 +16,8 @@ struct AudioTranscribeView: View {
     @State private var tuning: Tuning = .standard
     @State private var fitToRange = true
     @State private var stem = "auto"
+    /// Full band: transcribe on the F WORD server (stem separation) instead of on this iPhone.
+    @State private var fullSongOnServer = false
     @State private var importing = false
     @State private var working: String?
     @State private var errorText: String?
@@ -31,11 +34,14 @@ struct AudioTranscribeView: View {
                 Picker("Source", selection: $source) {
                     Text("Guitar").tag(AudioSourceKind.guitar)
                     Text("Voice").tag(AudioSourceKind.voice)
-                    Text("Full song").tag(AudioSourceKind.fullSong)
+                    Text("Full band").tag(AudioSourceKind.fullSong)
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("audioSource")
-                .onChange(of: source) { _, _ in if recorder.state == .recording { recorder.stop() } }
+                .onChange(of: source) { _, new in
+                    if recorder.state == .recording { recorder.stop() }
+                    if new == .fullSong { fullSongOnServer = model.backendClient != nil }
+                }
             } header: {
                 Text("What are you transcribing?")
             } footer: {
@@ -44,7 +50,8 @@ struct AudioTranscribeView: View {
 
             if source == .fullSong {
                 fullSongSection
-            } else {
+            }
+            if source != .fullSong || !fullSongOnServer {
                 recordSection
             }
 
@@ -110,7 +117,7 @@ struct AudioTranscribeView: View {
         switch source {
         case .guitar: "One guitar line, one note at a time. Transcribed on this iPhone; works offline. Chords are not supported."
         case .voice: "Sing, hum or whistle a melody. Transcribed on this iPhone and moved into the guitar's range."
-        case .fullSong: "An MP3/M4A/WAV of a song with several instruments. The F WORD server separates the melody (vocals or lead) and detects its notes; this needs the server set up in Settings."
+        case .fullSong: "A song or band recording with several instruments. F WORD follows the lead line (lead guitar) and ignores drums and bass as far as it can."
         }
     }
 
@@ -178,27 +185,40 @@ struct AudioTranscribeView: View {
 
     private var fullSongSection: some View {
         Section {
-            if model.backendClient == nil {
-                Label(model.serverUnavailableReason + " Full-song transcription runs on the F WORD server.", systemImage: "exclamationmark.triangle")
-                    .font(.footnote).foregroundStyle(Theme.warning)
+            Picker("Process on", selection: $fullSongOnServer) {
+                Text("This iPhone").tag(false)
+                Text("F WORD server").tag(true)
             }
-            Picker("Melody from", selection: $stem) {
-                Text("Auto").tag("auto")
-                Text("Vocals").tag("vocals")
-                Text("Lead instrument").tag("other")
-                Text("Whole mix").tag("mix")
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("fullSongProcessor")
+            if fullSongOnServer {
+                if model.backendClient == nil {
+                    Label(model.serverUnavailableReason, systemImage: "exclamationmark.triangle")
+                        .font(.footnote).foregroundStyle(Theme.warning)
+                }
+                Picker("Melody from", selection: $stem) {
+                    Text("Auto (lead guitar first)").tag("auto")
+                    Text("Lead guitar").tag("guitar")
+                    Text("Vocals").tag("vocals")
+                    Text("Other instruments").tag("other")
+                    Text("Whole mix").tag("mix")
+                }
+                Button {
+                    importing = true
+                } label: {
+                    Label("Choose a song file…", systemImage: "music.note.list")
+                }
+                .disabled(working != nil || model.backendClient == nil)
+                .accessibilityIdentifier("importAudioButton")
             }
-            Button {
-                importing = true
-            } label: {
-                Label("Choose a song file…", systemImage: "music.note.list")
-            }
-            .disabled(working != nil || model.backendClient == nil)
-            .accessibilityIdentifier("importAudioButton")
         } header: {
-            Text("Song")
+            Text("Full band")
         } footer: {
-            Text("The file is uploaded to your F WORD server for this transcription only. Up to 25 MB and 6 minutes. Links to YouTube, Instagram, TikTok or Spotify cannot be transcribed: those services do not allow downloading their audio. Use the Link tab for style inspiration instead.")
+            if fullSongOnServer {
+                Text("The file is uploaded to your F WORD server for this transcription only (up to 25 MB and 6 minutes). With Demucs installed the server separates a guitar stem, removes strummed chords and keeps the lead line. Rhythm and lead guitar share one stem, so the lead is picked by register and loudness. Links to YouTube, Instagram, TikTok or Spotify cannot be transcribed: those services do not allow downloading their audio.")
+            } else {
+                Text("On this iPhone, without uploading: drums are filtered out, bass is ignored and the strongest melodic line in the lead-guitar register is followed. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. Lead lines that sit as low as the rhythm chords are often missed. For the most accurate result use the F WORD server.")
+            }
         }
     }
 
@@ -281,14 +301,14 @@ struct AudioTranscribeView: View {
         }
         let title = picked.deletingPathExtension().lastPathComponent.prefix(60).description
         let service = service
-        if source == .fullSong {
+        if source == .fullSong && fullSongOnServer {
             guard let client = model.backendClient else { errorText = model.serverUnavailableReason; return }
             let stem = stem
             run(title: title, message: "Uploading and separating the song on the server… this can take a few minutes.", cleanup: copy) { opts in
                 try await service.transcribeOnServer(fileURL: copy, stem: stem, client: client, options: opts).0
             }
         } else {
-            run(title: title, message: "Reading the audio file…", cleanup: copy) { opts in
+            run(title: title, message: source == .fullSong ? "Following the lead line… a full song takes a few seconds." : "Reading the audio file…", cleanup: copy) { opts in
                 try await service.transcribeOnDevice(.file(copy), options: opts)
             }
         }

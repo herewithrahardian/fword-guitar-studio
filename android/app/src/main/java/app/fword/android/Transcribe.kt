@@ -3,6 +3,7 @@ package app.fword.android
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import app.fword.core.AudioSourceKind
 import app.fword.core.GenerationRequest
 import app.fword.core.Genre
 import app.fword.core.KeyMode
@@ -18,13 +19,14 @@ import app.fword.core.TranscriptionOptions
 import app.fword.core.TranscriptionResult
 import java.io.File
 
-/** Runs a transcription: on the device for solo guitar and voice, on the server for full songs. Both fit the notes with the same core code. */
+/** Runs a transcription: on the device (guitar, voice, lead line of a full band) or on the server (full band with stem separation). Both fit the notes with the same core code. */
 object TranscriptionService {
     class Outcome(val result: TranscriptionResult, val detail: String, val rawNotes: List<RawNote>)
 
     fun onDevice(samples: FloatArray, sampleRate: Double, options: TranscriptionOptions): Outcome {
         val raw = MelodyTranscriber.detectNotes(samples, sampleRate, options.source)
-        return Outcome(MelodyTranscriber.compose(raw, options, onDevice = true), "Transcribed on this device", raw)
+        val detail = if (options.source == AudioSourceKind.FULL_SONG) "Transcribed on this device · lead line followed in the full mix (no stem separation)" else "Transcribed on this device"
+        return Outcome(MelodyTranscriber.compose(raw, options, onDevice = true), detail, raw)
     }
 
     fun onServer(client: BackendClient, file: File, mime: String, stem: String, options: TranscriptionOptions): Outcome {

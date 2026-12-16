@@ -8,7 +8,7 @@ Aplikasi untuk **iPhone** (iOS 18+, Swift + SwiftUI) dan **Android** (8.0+, Kotl
 |---|---|---|
 | **Parameter** | Genre, mood, style, key, scale, tempo, birama, panjang, difficulty, jenis gitar, tuning, capo. Dikomposisi oleh **Claude** lewat server Anda (Cloud AI), atau oleh **Local Generator** (offline, rule-based, selalu diberi label dan tidak pernah disebut AI). | Hanya untuk Cloud AI |
 | **Rekam / impor audio** (gitar atau suara) | Nada dibaca langsung di HP (deteksi pitch YIN + segmentasi not), lalu dikuantisasi ke tempo dan key yang diperkirakan, dan dipetakan ke senar/fret. | Tidak |
-| **Lagu penuh (MP3, dll.)** | Server memisahkan stem vokal/melodi dengan **Demucs**, membaca nadanya dengan **basic-pitch**, lalu HP menyusunnya menjadi notasi + TAB. | Ya |
+| **Full band** (rekam atau impor lagu/rekaman band) | **Di HP:** drum disaring, bass diabaikan, lalu garis melodi terkuat di register gitar lead diikuti (bukan pemisahan stem). **Di server (lebih akurat):** **Demucs** (`htdemucs_6s`) memisahkan stem gitar, **basic-pitch** membaca nadanya, strum akord rhythm tidak boleh memotong nada lead, lalu HP menyusunnya menjadi notasi + TAB. | Tidak (di HP) · Ya (mode server) |
 | **Link** (YouTube, TikTok, Spotify, SoundCloud, Vimeo, Instagram) | Server membaca **metadata publik** (judul, artis) lewat oEmbed, lalu Claude menyarankan setting gaya. **Audio dari link tidak pernah diunduh**; hasilnya melodi baru. | Ya |
 
 Transkripsi dari rekaman atau lagu ditujukan untuk latihan pribadi, dan hasilnya selalu perkiraan. Generator AI hanya membuat melodi baru dan dilarang meniru melodi yang sudah ada.

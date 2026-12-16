@@ -52,7 +52,7 @@ Lisensi diambil dari `package.json` masing-masing paket di `node_modules`.
 |---|---|---|
 | basic-pitch (Spotify) | Apache-2.0 | Model deteksi nada; dipasang tanpa TensorFlow, model ONNX bawaannya dijalankan dengan onnxruntime. |
 | onnxruntime | MIT | |
-| Demucs 4.0.1 (Meta) | MIT | Pemisahan stem. Bobot model `htdemucs` diunduh dari server Meta saat pertama dipakai. |
+| Demucs 4.0.1 (Meta) | MIT | Pemisahan stem. Bobot model `htdemucs_6s` diunduh dari server Meta saat pertama dipakai. |
 | PyTorch, torchaudio | BSD-style / Apache-2.0 | Hanya bila Demucs dipasang. |
 | librosa, resampy | ISC | |
 | pretty-midi, mir-eval | MIT | |

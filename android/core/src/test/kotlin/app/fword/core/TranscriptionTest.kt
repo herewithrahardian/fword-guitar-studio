@@ -131,7 +131,79 @@ class TranscriptionTest {
         val rng = SeededRandom(4)
         val noise = FloatArray((sr * 2).toInt()) { ((rng.nextDouble() - 0.5) * 0.2).toFloat() }
         assertTrue(MelodyTranscriber.detectNotes(noise, sr, AudioSourceKind.GUITAR).size <= 1, "white noise is not a melody")
-        assertFailsWith<TranscriptionError.UnsupportedSource> { MelodyTranscriber.transcribe(noise, sr, TranscriptionOptions(source = AudioSourceKind.FULL_SONG)) }
+        assertTrue(MelodyTranscriber.detectNotes(noise, sr, AudioSourceKind.FULL_SONG).size <= 1, "white noise is not a lead line either")
+    }
+
+    // Full band, lead line on the device.
+
+    private fun mapped(notes: List<NoteEvent>, tempo: Int) = manualSong(
+        FretboardMapper(Tuning.STANDARD, 0, 22, Difficulty.PROFESSIONAL).map(notes, 60.0 / tempo / 48).notes, tempo).copy(barCount = 8)
+
+    private fun renderPart(c: Composition, voice: GuitarVoice, sr: Double = 22_050.0) =
+        GuitarSynth(sr, voice).renderOffline(PlaybackSchedule(c, PlaybackOptions(), sr), tailSeconds = 0.5)
+
+    /** Lead guitar over bass, strummed rhythm-guitar chords (strings a few ms apart) and drums. */
+    private fun bandMix(lead: Composition, chordLevel: Float = 0.3f, seed: Long = 1): FloatArray {
+        val sr = 22_050.0
+        val tempo = lead.tempo
+        val roots = listOf(40, 45, 43, 38)
+        val bass = mutableListOf<NoteEvent>()
+        val chordVoices = List(3) { mutableListOf<NoteEvent>() }
+        for (bar in 0 until lead.barCount) {
+            val root = roots[bar % 4]
+            for (beat in 0 until 4) bass += NoteEvent(pitch = root, start = bar * 192 + beat * 48, duration = 46)
+            val minor = root == 40 || root == 45
+            val triad = listOf(root + 12, root + 12 + (if (minor) 3 else 4), root + 19)
+            for (strum in 0 until 2) for ((v, p) in triad.withIndex()) {
+                chordVoices[v] += NoteEvent(pitch = p, start = bar * 192 + strum * 96 + v, duration = 90 - v)
+            }
+        }
+        var mix = renderPart(lead, GuitarVoice.OVERDRIVE)
+        fun add(part: FloatArray, gain: Float) {
+            if (part.size > mix.size) mix = mix.copyOf(part.size)
+            for (i in part.indices) mix[i] += part[i] * gain
+        }
+        add(renderPart(mapped(bass, tempo), GuitarVoice.CLEAN), 0.8f)
+        for (voice in chordVoices) add(renderPart(mapped(voice, tempo), GuitarVoice.ACOUSTIC), chordLevel)
+        val rng = SeededRandom(seed)
+        val beatSeconds = 60.0 / tempo
+        for (eighth in 0 until lead.barCount * 8) {
+            val start = (eighth * beatSeconds / 2 * sr).toInt()
+            val isBeat = eighth % 2 == 0
+            val beat = eighth / 2 % 4
+            for (i in 0 until (0.12 * sr).toInt()) {
+                if (start + i >= mix.size) break
+                val t = i / sr
+                var v = 0.0
+                if (isBeat && beat % 2 == 0) v += 0.6 * sin(2 * PI * (55 + 60 * kotlin.math.exp(-t * 30)) * t) * kotlin.math.exp(-t * 18)
+                if (isBeat && beat % 2 == 1) v += 0.35 * (rng.nextDouble() * 2 - 1) * kotlin.math.exp(-t * 25)
+                v += 0.08 * (rng.nextDouble() * 2 - 1) * kotlin.math.exp(-t * 90)
+                mix[start + i] += v.toFloat()
+            }
+        }
+        val peak = mix.maxOf { abs(it) }
+        return FloatArray(mix.size) { mix[it] / peak * 0.9f }
+    }
+
+    @Test fun leadGuitarIsFollowedInAFullBandMix() {
+        var p = 0.0; var r = 0.0
+        for ((tempo, seed) in listOf(90 to 5L, 110 to 17L, 100 to 23L, 126 to 41L)) {
+            val gen = LocalMelodyGenerator().generate(GenerationRequest(genre = Genre.ROCK, mood = Mood.ENERGETIC, style = MelodyStyle.GUITAR_HOOK,
+                key = MusicKey(4, KeyMode.MINOR), scale = ScaleType.MINOR, tempo = tempo, bars = 8, difficulty = Difficulty.INTERMEDIATE, seed = seed)).composition
+            // A lead line sits above the rhythm part (chords here are E3–D4): a lead whose median is under
+            // D4 is played an octave higher. Overlapping registers are a known limitation (see TEST_REPORT).
+            val plain = gen.notes.map { it.copy(technique = Technique.NORMAL, bendSemitones = null) }
+            val up = if (plain.map { it.pitch }.sorted()[plain.size / 2] < 62) 12 else 0
+            val lead = mapped(plain.map { it.copy(pitch = it.pitch + up) }, tempo)
+            val result = MelodyTranscriber.transcribe(bandMix(lead, seed = seed), 22_050.0,
+                TranscriptionOptions(source = AudioSourceKind.FULL_SONG, tempo = tempo, gridOrigin = 0.0))
+            val s = score(lead.notes, result.composition.notes)
+            println("band $tempo BPM: ${lead.notes.size} lead notes, got ${result.composition.notes.size}, P=${s.first} R=${s.second}")
+            p += s.first; r += s.second
+        }
+        println("band mix average P=${p / 4} R=${r / 4}")
+        assertTrue(p / 4 > 0.85, "precision ${p / 4}")
+        assertTrue(r / 4 > 0.78, "recall ${r / 4}")
     }
 
     @Test fun composeFromServerNotes() {

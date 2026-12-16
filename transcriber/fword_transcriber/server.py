@@ -2,7 +2,7 @@
 (which does authentication and rate limiting), so it listens on 127.0.0.1 by default.
 
     GET  /health                -> {"status": "ok", "demucs": bool, "version": "..."}
-    POST /transcribe?stem=auto  -> body: raw audio bytes (MP3, WAV, FLAC, OGG; M4A with ffmpeg)
+    POST /transcribe?stem=auto|guitar|vocals|other|mix  -> body: raw audio bytes (MP3, WAV, FLAC, OGG; M4A with ffmpeg)
                                    200 {"notes": [...], "separation": "...", ...}
                                    4xx/5xx {"error": {"code": "...", "message": "..."}}
 
@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
-from .pipeline import TranscriptionError, demucs_available, transcribe
+from .pipeline import STEMS, TranscriptionError, demucs_available, transcribe
 
 log = logging.getLogger("fword.transcriber")
 
@@ -75,8 +75,8 @@ def make_handler(token: str | None, max_bytes: int, run=transcribe):
                 return self._error(413, "too_large", f"Audio files can be at most {max_bytes // (1024 * 1024)} MB.")
             data = self.rfile.read(length)
             stem = parse_qs(url.query).get("stem", ["auto"])[0]
-            if stem not in ("auto", "vocals", "other", "mix"):
-                return self._error(400, "bad_stem", "stem must be auto, vocals, other or mix.")
+            if stem not in STEMS:
+                return self._error(400, "bad_stem", "stem must be auto, guitar, vocals, other or mix.")
             if not _work.acquire(timeout=300):
                 return self._error(503, "busy", "The transcriber is busy. Try again in a minute.")
             try:

@@ -10,6 +10,7 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 |---|---|
 | Semua parameter spesifikasi di layar Generate (genre, mood, style, key Major/Minor/Custom, scale, tempo 40–220, birama 4/4 3/4 6/8 2/4, panjang 4/8/16/32/custom, difficulty, guitar type, tuning preset/custom, capo) | 🟢 UI (tampil, Generate berjalan) · ✅ logika request & validasi |
 | Local Generator (offline, rule-based, diberi label "Local Generator", tidak pernah disebut AI) | ✅ · 🟢 |
+| Bahasa melodi Local Generator: skala default natural minor (bukan pentatonik); pilihan pentatonik berjalan lewat skala induknya dengan *passing tone* pendek di ketukan lemah; leading tone (nada ke-7 dinaikkan) di akor V pada minor; motif diulang sebagai sekuens; *chromatic approach* ke nada akor | ✅ (tes: passing tone tidak pernah di ketukan 1 dan < 25 % nada; leading tone muncul) · kesan "terdengar seperti apa" belum dinilai pendengar selain Anda |
 | Cloud AI lewat server sendiri + Claude, kunci API hanya di server | ✅ backend (dites dengan Claude palsu) · 🟡 panggilan Claude sungguhan belum pernah dijalankan |
 | Fallback otomatis ke Local Generator bila server mati/error, dengan alasan ditampilkan | ✅ (tes app di simulator) |
 | Struktur lagu (intro/verse/pre-chorus/chorus/bridge/solo/outro) | ✅ |
@@ -23,9 +24,10 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 | Rekam dari mikrofon (gitar atau suara, maks. 3 menit) dengan level dan nada yang sedang terdengar | 🟢 tombol & izin mikrofon · 🟡 rekaman sungguhan belum dilakukan di simulator |
 | Impor file audio (MP3, M4A, WAV, AIFF, FLAC, CAF; maks. 10 menit) dan transkripsi di perangkat | ✅ WAV diimpor & ditranskripsi (tes app) |
 | Deteksi pitch (YIN), segmentasi not, perkiraan tempo & key, kuantisasi, suara dipindah ke rentang gitar, pemetaan senar/fret | ✅ (lagu sintetis dengan not yang diketahui; diam & noise → "tidak ada not") |
-| Lagu penuh: unggah ke server → Demucs memisahkan stem → basic-pitch membaca nada → aplikasi menyusun notasi + TAB | ✅ alur app (server tiruan) · ✅ server end-to-end dengan MP3 sintetis dan Demucs sungguhan di CI |
+| Full band **di perangkat** (tanpa server): spektrum FFT → drum diredam (median ~100 ms) → salience harmonik di register gitar lead, bass diredam → jalur Viterbi satu garis → segmentasi not | ✅ mix sintetis (lead overdrive + bass + akor rhythm yang di-strum + drum): Swift P 0,94 / R 0,85, Kotlin P 0,91 / R 0,87; lagu 3 menit dianalisis ±3 detik di Linux · 🟡 belum dicoba di iPhone/HP sungguhan |
+| Full band **di server**: Demucs `htdemucs_6s` memisahkan stem gitar (`auto` memilih gitar dulu) → basic-pitch → strum (≥ 3 nada dalam 60 ms) tidak boleh memotong nada lead yang sedang berbunyi → aplikasi menyusun notasi + TAB | ✅ alur app (server tiruan) · ✅ pipeline dengan lagu sintetis + akor strum (recall 0,82 tanpa Demucs) · ✅ end-to-end dengan Demucs sungguhan di CI |
 | Hasil diberi label "Transcription" (di perangkat / server), bukan AI | ✅ |
-| Akurasi pada rekaman nyata | Belum diukur. Lagu sintetis: recall ≥ 0,9 (melodi solo), ≥ 0,6 (melodi di dalam mix band + Demucs). Rekaman nyata dengan reverb, akor atau beberapa instrumen akan lebih buruk. Hasilnya selalu perkiraan dan bisa diedit. |
+| Akurasi pada rekaman nyata | Belum diukur. Lagu sintetis: recall ≥ 0,9 (melodi solo), 0,85 (lead di atas band, di perangkat), ≥ 0,6 (mix band + Demucs). **Batasan mode di perangkat:** bukan pemisahan stem — bila vokal atau keyboard lebih keras dari gitar di register yang sama, garis itu yang diikuti; saat gitar istirahat, nada iringan bisa masuk; lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis: P 0,66 / R 0,51). Di server, gitar rhythm dan lead ada di satu stem, jadi lead dipilih dari register dan kerasnya. Hasil selalu perkiraan dan bisa diedit. |
 
 ## Link → inspirasi gaya
 
@@ -108,7 +110,7 @@ Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port da
 
 | Fitur | Status |
 |---|---|
-| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi, kontrak AI | ✅ 51 tes |
+| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI | ✅ 55 tes |
 | Generate dari parameter (Local Generator; Cloud AI lewat server) | 🟩 lokal · ✅ klien server (server tiruan) |
 | Studio: notasi + TAB, play/pause, playhead | 🟩 |
 | Ketuk not di TAB → editor; ubah pitch; undo | 🟩 |
@@ -116,7 +118,8 @@ Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port da
 | Simpan ke library; lagu tetap ada setelah aplikasi ditutup dan dibuka lagi (build release R8) | 🟩 |
 | Rekam dari mikrofon emulator → transkripsi di perangkat | 🟩 alur berjalan (mikrofon emulator memberi diam/noise, jadi hasilnya pesan "tidak ada not" atau melodi pendek) |
 | Impor file audio (MediaCodec) | 🟨 pemilih file sistem tidak bisa dikendalikan oleh tes |
-| Lagu penuh & link | ✅ klien (server tiruan) · 🟩 tampilan tanpa server |
+| Full band di HP (rekam / impor) | ✅ core · 🟩 tombol aktif tanpa server (tur UI) · 🟨 lagu sungguhan belum dicoba |
+| Full band di server & link | ✅ klien (server tiruan) · 🟩 tampilan tanpa server (tombol unggah nonaktif) |
 | Ekspor MIDI/MusicXML/WAV | ✅ core |
 | Ekspor PDF dan share sheet | 🟨 |
 | Settings, token terenkripsi (Android Keystore), lisensi | 🟩 tampil · 🟨 simpan token |

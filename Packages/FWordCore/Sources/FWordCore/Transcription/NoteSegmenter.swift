@@ -6,14 +6,15 @@ public enum AudioSourceKind: String, CaseIterable, Codable, Sendable, Identifiab
     case guitar
     /// Humming, singing or whistling a melody.
     case voice
-    /// A full song with several instruments. Only the server can separate and transcribe this.
+    /// A full song with several instruments: the lead line is followed (on the device by
+    /// `LeadMelodyExtractor`, on the server after source separation).
     case fullSong
     public var id: String { rawValue }
     public var displayName: String {
         switch self {
         case .guitar: "Guitar (one note at a time)"
         case .voice: "Voice / humming"
-        case .fullSong: "Full song (server)"
+        case .fullSong: "Full band (lead line)"
         }
     }
 }

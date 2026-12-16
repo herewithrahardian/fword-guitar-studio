@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { ComposeError } from "./composer.js";
 
-export const STEMS = ["auto", "vocals", "other", "mix"] as const;
+export const STEMS = ["auto", "guitar", "vocals", "other", "mix"] as const;
 
 export interface TranscriberConfig {
   /** Base URL of the Python transcriber, e.g. http://127.0.0.1:8790. Empty = not available. */

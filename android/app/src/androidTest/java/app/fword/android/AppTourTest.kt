@@ -6,6 +6,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -139,8 +141,14 @@ class AppTourTest {
         compose.waitUntil(30_000) { compose.onAllNodes(hasText("Transcribing…")).fetchSemanticsNodes().isEmpty() }
         shot("10-transcribed")
 
-        // Full song needs the server; without one the screen says so.
-        compose.onNodeWithTag("seg_Full song").performClick()
+        // Full band: without a server it is processed on the phone (record or import);
+        // the server option says the server is missing and its upload button is disabled.
+        compose.onNodeWithTag("seg_Full band").performClick()
+        compose.onNodeWithTag("recordButton").assertIsEnabled()
+        compose.onNodeWithTag("importAudioButton").assertIsEnabled()
+        compose.onNodeWithTag("seg_F WORD server").performClick()
+        compose.onNodeWithTag("chooseSongButton").assertIsNotEnabled()
+        compose.onNodeWithTag("seg_This phone").performClick()
         shot("11-full-song")
 
         // Link panel: without a server, suggestion is unavailable and says why.

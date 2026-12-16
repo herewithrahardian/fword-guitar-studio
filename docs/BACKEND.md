@@ -101,19 +101,19 @@ Respons: `{ metadata: {platform, title, author, url}, metadataFound, suggestion:
 
 ## Transkripsi lagu penuh (`POST /v1/transcribe`)
 
-Body: file audio itu sendiri (MP3, M4A, WAV, FLAC, OGG; `Content-Type: audio/…` atau `application/octet-stream`), maksimal `FWORD_TRANSCRIBE_MAX_MB`. Query `stem`: `auto` (default), `vocals`, `other` (instrumen melodi, mis. gitar/synth), atau `mix` (tanpa pemisahan, untuk rekaman solo).
+Body: file audio itu sendiri (MP3, M4A, WAV, FLAC, OGG; `Content-Type: audio/…` atau `application/octet-stream`), maksimal `FWORD_TRANSCRIBE_MAX_MB`. Query `stem`: `auto` (default; gitar lead dulu), `guitar` (stem gitar: rhythm + lead), `vocals`, `other` (instrumen lain selain gitar, piano, bass, drum), atau `mix` (tanpa pemisahan, untuk rekaman solo).
 
 Server Node memeriksa token aplikasi, rate limit, tipe dan ukuran file, lalu meneruskan audio ke layanan Python di `transcriber/`:
 
-1. **Pemisahan stem** dengan [Demucs](https://github.com/facebookresearch/demucs) (MIT, model `htdemucs`) jika terpasang. `auto` memilih stem vokal atau "other" yang lebih keras. Tanpa Demucs: pemisahan harmonik/perkusif (HPSS librosa) — drum hilang, tapi bass dan iringan tetap ada, jadi hasilnya lebih kasar.
+1. **Pemisahan stem** dengan [Demucs](https://github.com/facebookresearch/demucs) (MIT, model enam sumber `htdemucs_6s`: gitar, vokal, piano, bass, drum, other; bisa diganti dengan `FWORD_DEMUCS_MODEL`) jika terpasang. `auto` memilih stem gitar bila levelnya paling tidak seperlima stem melodi terkeras; kalau tidak, vokal, lalu piano/other yang lebih keras. Dengan model empat sumber, `guitar` jatuh ke `other`. Tanpa Demucs: pemisahan harmonik/perkusif (HPSS librosa) — drum hilang, tapi bass dan iringan tetap ada, jadi hasilnya lebih kasar.
 2. **Deteksi nada polifonik** dengan [basic-pitch](https://github.com/spotify/basic-pitch) (Apache-2.0, model ONNX bawaan via onnxruntime; tanpa TensorFlow).
-3. **Pemilihan garis melodi**: satu nada pada satu waktu, ditimbang menurut kekerasan dan kedekatan ke register melodi; harmonik oktaf/12th dibuang; nada bass dan iringan yang jauh dari register melodi diabaikan.
+3. **Pemilihan garis melodi**: satu nada pada satu waktu, ditimbang menurut kekerasan dan kedekatan ke register melodi; harmonik oktaf/12th dibuang; nada bass dan iringan yang jauh dari register melodi diabaikan. Strum akor (≥ 3 nada berbeda yang mulai dalam 60 ms) tidak boleh memotong nada lead yang sedang berbunyi; ini yang memisahkan lead dari rhythm di stem gitar yang sama.
 
 Hasilnya nada mentah (detik, MIDI, confidence). Aplikasi mengubahnya menjadi komposisi (tempo, kuantisasi 1/16, key, oktaf, TAB) dengan kode yang sama seperti transkripsi di perangkat.
 
 Kode error: `transcriber_not_configured` (503), `transcriber_unavailable` (503), `transcriber_busy` (503), `no_melody`/`silent_audio` (422), `unsupported_format` (415), `too_large` (413), `timeout` (504), `server_misconfigured` (502, token Node ↔ transcriber tidak cocok), `transcriber_error` (502). Detail error internal tidak diteruskan ke aplikasi.
 
-**Batasan jujur:** ini perkiraan otomatis, bukan transkripsi sempurna. Pada mix yang padat, nada iringan bisa masuk dan nada melodi bisa terlewat; vokal dengan banyak vibrato/glissando terkuantisasi kasar. Hasilnya selalu bisa diedit di Studio. Gunakan untuk latihan pribadi atas lagu yang Anda berhak gunakan; generator AI tetap hanya membuat melodi orisinal.
+**Batasan jujur:** ini perkiraan otomatis, bukan transkripsi sempurna. Gitar rhythm dan lead ada di satu stem gitar, jadi lead dipilih secara heuristik (register, kekerasan, strum). Pada mix yang padat, nada iringan bisa masuk dan nada melodi bisa terlewat; vokal dengan banyak vibrato/glissando terkuantisasi kasar. Hasilnya selalu bisa diedit di Studio. Gunakan untuk latihan pribadi atas lagu yang Anda berhak gunakan; generator AI tetap hanya membuat melodi orisinal.
 
 ### Menjalankan transcriber
 

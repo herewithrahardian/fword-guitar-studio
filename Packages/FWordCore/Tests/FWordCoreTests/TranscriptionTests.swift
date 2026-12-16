@@ -156,9 +156,93 @@ final class TranscriptionTests: XCTestCase {
         let noise = (0..<Int(sr * 2)).map { _ in Float(Double.random(in: 0..<1, using: &rng) - 0.5) * 0.2 }
         let raw = MelodyTranscriber.detectNotes(samples: noise, sampleRate: sr, source: .guitar)
         XCTAssertLessThanOrEqual(raw.count, 1, "white noise is not a melody")
-        XCTAssertThrowsError(try MelodyTranscriber.transcribe(samples: noise, sampleRate: sr, options: .init(source: .fullSong))) {
-            XCTAssertEqual($0 as? TranscriptionError, .unsupportedSource)
+        let band = MelodyTranscriber.detectNotes(samples: noise, sampleRate: sr, source: .fullSong)
+        XCTAssertLessThanOrEqual(band.count, 1, "white noise is not a lead line either")
+    }
+
+    // MARK: Full band, lead line on the device
+
+    func mapped(_ notes: [NoteEvent], tempo: Int) -> Composition {
+        let m = FretboardMapper(tuning: .standard, capo: 0, maxFret: 22, difficulty: .professional)
+        return Composition(title: "part", genre: .rock, mood: .energetic, style: .mainMelody, key: MusicKey(tonic: 4, mode: .minor),
+                           scale: .minor, tempo: tempo, timeSignature: .fourFour, barCount: 8, difficulty: .professional,
+                           guitarType: .cleanElectric, tuning: .standard, capo: 0, sections: [],
+                           notes: m.map(notes, secondsPerTick: 60.0 / Double(tempo) / 48).notes, source: .manual)
+    }
+
+    func renderPart(_ c: Composition, voice: GuitarVoice, sampleRate: Double = 22_050) -> [Float] {
+        let schedule = PlaybackSchedule(composition: c, options: PlaybackOptions(), sampleRate: sampleRate)
+        return GuitarSynth(sampleRate: sampleRate, voice: voice).renderOffline(schedule, tailSeconds: 0.5)
+    }
+
+    /// Lead guitar over bass, strummed rhythm-guitar chords (three strings a few ms apart) and drums.
+    func bandMix(lead: Composition, chordLevel: Float = 0.3, seed: UInt64 = 1) -> [Float] {
+        let sr = 22_050.0
+        let tempo = lead.tempo
+        let bars = lead.barCount
+        let roots = [40, 45, 43, 38] // E2 A2 G2 D2 -> Em, Am, G, D
+        var bass: [NoteEvent] = [], chordVoices: [[NoteEvent]] = [[], [], []]
+        for bar in 0..<bars {
+            let root = roots[bar % 4]
+            for beat in 0..<4 { bass.append(NoteEvent(pitch: root, start: bar * 192 + beat * 48, duration: 46)) }
+            let minor = root == 40 || root == 45
+            let triad = [root + 12, root + 12 + (minor ? 3 : 4), root + 19]
+            for strum in 0..<2 { // two strums per bar, each string 1 tick (~12 ms) later
+                for (v, p) in triad.enumerated() {
+                    chordVoices[v].append(NoteEvent(pitch: p, start: bar * 192 + strum * 96 + v, duration: 90 - v))
+                }
+            }
         }
+        var mix = renderPart(lead, voice: .overdrive)
+        func add(_ part: [Float], _ gain: Float) {
+            if part.count > mix.count { mix += [Float](repeating: 0, count: part.count - mix.count) }
+            for i in part.indices { mix[i] += part[i] * gain }
+        }
+        add(renderPart(mapped(bass, tempo: tempo), voice: .clean), 0.8)
+        for voice in chordVoices { add(renderPart(mapped(voice, tempo: tempo), voice: .acoustic), chordLevel) }
+        // Drums: kick on 1 and 3, snare on 2 and 4, hi-hat eighths.
+        var rng = SeededRandom(seed: seed)
+        let beatSeconds = 60.0 / Double(tempo)
+        for eighth in 0..<(bars * 8) {
+            let start = Int(Double(eighth) * beatSeconds / 2 * sr)
+            let isBeat = eighth % 2 == 0
+            let beat = eighth / 2 % 4
+            let length = Int(0.12 * sr)
+            for i in 0..<length where start + i < mix.count {
+                let t = Double(i) / sr
+                var v = 0.0
+                if isBeat && beat % 2 == 0 { v += 0.6 * sin(2 * .pi * (55 + 60 * exp(-t * 30)) * t) * exp(-t * 18) }
+                if isBeat && beat % 2 == 1 { v += 0.35 * (Double.random(in: -1..<1, using: &rng)) * exp(-t * 25) }
+                v += 0.08 * Double.random(in: -1..<1, using: &rng) * exp(-t * 90)
+                mix[start + i] += Float(v)
+            }
+        }
+        let peak = mix.reduce(Float(0)) { max($0, abs($1)) }
+        return mix.map { $0 / peak * 0.9 }
+    }
+
+    func testLeadGuitarIsFollowedInAFullBandMix() throws {
+        var precisions: [Double] = [], recalls: [Double] = []
+        for (tempo, seed) in [(90, UInt64(5)), (110, 17), (100, 23), (126, 41)] {
+            let req = GenerationRequest(genre: .rock, mood: .energetic, style: .guitarHook, key: MusicKey(tonic: 4, mode: .minor), scale: .minor,
+                                        tempo: tempo, bars: 8, difficulty: .intermediate, seed: seed)
+            var lead = try LocalMelodyGenerator().generate(req).composition
+            lead.notes = lead.notes.map { var n = $0; n.technique = .normal; n.bendSemitones = nil; return n }
+            // A lead line sits above the rhythm part (chords here are E3–D4): a lead whose median is under
+            // D4 is played an octave higher. Overlapping registers are a known limitation (see TEST_REPORT).
+            let up = lead.notes.map(\.pitch).sorted()[lead.notes.count / 2] < 62 ? 12 : 0
+            lead = mapped(lead.notes.map { var n = $0; n.pitch += up; return n }, tempo: tempo)
+            let audio = bandMix(lead: lead, seed: seed)
+            let result = try MelodyTranscriber.transcribe(samples: audio, sampleRate: 22_050,
+                                                          options: TranscriptionOptions(source: .fullSong, tempo: tempo, gridOrigin: 0))
+            let s = score(expected: lead.notes, got: result.composition.notes)
+            precisions.append(s.precision); recalls.append(s.recall)
+            print("band \(tempo) BPM: \(lead.notes.count) lead notes, got \(result.composition.notes.count), P=\(s.precision) R=\(s.recall)")
+        }
+        let p = precisions.reduce(0, +) / 4, r = recalls.reduce(0, +) / 4
+        print("band mix average P=\(p) R=\(r)")
+        XCTAssertGreaterThan(p, 0.85)
+        XCTAssertGreaterThan(r, 0.78)
     }
 
     /// The server returns RawNotes for full songs; quantization must be exact for clean input.

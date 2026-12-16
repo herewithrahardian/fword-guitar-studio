@@ -367,18 +367,19 @@ data class TranscriptionResult(
 
 sealed class TranscriptionError(message: String) : Exception(message) {
     object NoNotes : TranscriptionError("No clear melody was found. Record closer to the microphone, in a quiet room, one note at a time.")
-    object UnsupportedSource : TranscriptionError("Full songs can only be transcribed by the F WORD server (Settings → Cloud AI).")
+    object UnsupportedSource : TranscriptionError("This kind of recording cannot be transcribed here.")
     class InvalidOptions(why: String) : TranscriptionError(why)
 }
 
 /** Audio → editable melody: pitch tracking, segmentation, tempo/key estimation, quantization, fretboard mapping. */
 object MelodyTranscriber {
     fun transcribe(samples: FloatArray, sampleRate: Double, options: TranscriptionOptions): TranscriptionResult {
-        if (options.source == AudioSourceKind.FULL_SONG) throw TranscriptionError.UnsupportedSource
         return compose(detectNotes(samples, sampleRate, options.source), options, onDevice = true)
     }
 
     fun detectNotes(samples: FloatArray, sampleRate: Double, source: AudioSourceKind): List<RawNote> {
+        // A full band: follow the lead line in the guitar register (LeadMelodyExtractor).
+        if (source == AudioSourceKind.FULL_SONG) return NoteSegmenter(source).segment(LeadMelodyExtractor().analyze(normalized(samples), sampleRate))
         val tracker = PitchTracker()
         if (source == AudioSourceKind.VOICE) { tracker.maxFrequency = 1_800.0; tracker.minFrequency = 65.0 }
         return NoteSegmenter(source).segment(tracker.analyze(normalized(samples), sampleRate))
@@ -437,7 +438,7 @@ object MelodyTranscriber {
         val probe = FretboardMapper(options.tuning, options.capo, options.guitarType.fretCount, Difficulty.PROFESSIONAL)
         var shift = 0
         if (options.fitToGuitarRange || options.source != AudioSourceKind.GUITAR) {
-            shift = bestOctaveShift(events.map { it.raw.pitch }, probe.playableRange, if (options.source == AudioSourceKind.GUITAR) null else 64)
+            shift = bestOctaveShift(events.map { it.raw.pitch }, probe.playableRange, if (options.source == AudioSourceKind.VOICE) 64 else null)
         }
         if (shift != 0) {
             warnings += if (shift > 0) "Moved up $shift octave${if (shift == 1) "" else "s"} to fit the guitar."
