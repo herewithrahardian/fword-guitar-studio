@@ -2,6 +2,12 @@
 
 Versi Android (Kotlin + Jetpack Compose, Android 8.0 / API 26 ke atas) memakai mesin yang sama dengan versi iPhone: kode inti Swift di-port ke Kotlin (`android/core/`) dan diuji dengan tes yang sama. Lima halaman: **Home, Generate, Studio, My Library, Settings**.
 
+| Home | Studio | Editor not | Practice | Rekam / impor audio | Link | Library |
+|---|---|---|---|---|---|---|
+| ![](screenshots/android/home.png) | ![](screenshots/android/studio.png) | ![](screenshots/android/note-editor.png) | ![](screenshots/android/practice.png) | ![](screenshots/android/generate-audio.png) | ![](screenshots/android/generate-link.png) | ![](screenshots/android/library.png) |
+
+Screenshot diambil otomatis oleh CI di emulator Pixel 6 (Android 13).
+
 ## Memasang di HP (tanpa komputer)
 
 1. Di HP Android, buka **github.com** di browser dan login dengan akun GitHub pemilik repo (repo ini privat).
@@ -16,6 +22,8 @@ Versi Android (Kotlin + Jetpack Compose, Android 8.0 / API 26 ke atas) memakai m
 ### Memperbarui
 
 Setiap push ke `main` yang mengubah `android/` membuat build baru di release yang sama. Unduh lagi `fword-studio.apk` lalu instal; aplikasi diperbarui dan **library tetap ada**.
+
+> Build pertama di release ini (sebelum 16 Desember 2026) ditandatangani dengan kunci lain. Jika Anda sempat memasangnya, hapus dulu sekali, lalu pasang yang baru. Setelah itu pembaruan berjalan normal.
 
 APK ditandatangani dengan satu kunci tetap milik CI. Kunci itu dibuat sekali dan disimpan di cache GitHub Actions repo ini (tidak pernah di-commit ke git). Cache GitHub dihapus bila tidak dipakai selama 7 hari. Jika itu terjadi, build berikutnya memakai kunci baru, dan Android akan menolak pembaruan dengan pesan "Aplikasi tidak terpasang" atau "konflik paket". Hapus dulu aplikasi lama (lagu di library ikut terhapus; ekspor MusicXML dulu jika ingin menyimpannya), lalu instal yang baru. Untuk kunci yang benar-benar permanen, simpan kunci sendiri sebagai secret repo `ANDROID_KEYSTORE_B64` (keystore PKCS12 dalam base64, alias `fword`) dan `ANDROID_KEYSTORE_PASSWORD` di **Settings → Secrets and variables → Actions**. Workflow akan memakainya otomatis.
 

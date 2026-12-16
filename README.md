@@ -51,10 +51,14 @@ Semua tes berjalan otomatis di GitHub Actions pada setiap push. Rinciannya ada d
 | Core Swift (macOS + simulator iOS) | 55 |
 | Aplikasi iPhone (simulator) | 12 tes app + 2 tur UI |
 | Core Kotlin (JVM) | 51 |
-| Aplikasi Android | 11 tes JVM + 1 tur UI di emulator + smoke test build release |
+| Aplikasi Android | 11 tes JVM + 1 tur UI di emulator Pixel 6 + smoke test build release |
 | Backend Node | 44 |
 | Transcriber Python | 11 + 1 tes end-to-end (MP3 → server → Demucs → nada) |
 
 > Catatan jujur: aplikasi iPhone baru dijalankan di **simulator**, dan aplikasi Android di **emulator**; belum ada yang diuji di perangkat fisik. Panggilan Claude sungguhan belum pernah dijalankan karena butuh kredensial Anthropic di server Anda. Detailnya ada di [docs/FEATURES.md](docs/FEATURES.md).
+
+| Android: Studio | Android: editor not | Android: rekam audio |
+|---|---|---|
+| ![](docs/screenshots/android/studio.png) | ![](docs/screenshots/android/note-editor.png) | ![](docs/screenshots/android/generate-audio.png) |
 
 Dokumen lain: [kontrak AI](docs/AI_CONTRACT.md) · [lisensi](LICENSES.md).

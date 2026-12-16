@@ -16,7 +16,7 @@ Lingkungan:
 | Mesin inti `FWordCore` (Swift) | `swift test` di Linux dan macOS (CI), plus di simulator iOS | **55 tes, 0 gagal** |
 | Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Build berhasil · **12 tes app + 2 tur UI, 0 gagal** · IPA dibuat |
 | Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **51 tes, 0 gagal** |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator; smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** · emulator: lihat [Android](#android) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** · **tur UI lolos** · **smoke test release lolos** · tidak ada crash di logcat |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **44 tes, 0 gagal** |
 | Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **11 tes, 0 gagal** + end-to-end lolos |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
@@ -85,6 +85,7 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `b0b5b1a` | Tur UI gagal di langkah 1; smoke test salah melapor "OK" | Tes memanggil `performScrollTo` pada tombol yang tidak di dalam scroll. Skrip smoke test mengabaikan langkah gagal (`set -e` tidak berlaku di dalam `if`), sehingga tidak terlihat bahwa ketukan **Save** tidak terjadi (item menu ada di jendela popup tanpa resource id). Screenshot emulator 320 dp juga menunjukkan judul dan label "Local Generator" di Studio terpotong, dan label tab "Generate" terbungkus dua baris: bar atas Studio dibuat dua baris. Ditemukan juga bahwa perekam hanya mencoba sumber audio `UNPROCESSED` (tidak didukung banyak HP); sekarang ada cadangan `VOICE_RECOGNITION` → `MIC`. |
 | `653965c` | Smoke test release **lolos** (generate → play → save → restart → lagu masih ada → dibuka lagi); tur UI gagal di langkah ketuk not | Saat diputar, notasi auto-scroll ke sistem kedua, sehingga ketukan tes mengenai not lain. Tes sekarang menggulir notasi ke atas dulu. Kunci tanda tangan APK ternyata dibuat ulang setiap run yang gagal (cache hanya disimpan bila job sukses); sekarang disimpan segera setelah dibuat. |
 | `05418f5` | Smoke test release lolos; tur UI menemukan **bug aplikasi**: setelah not diedit, tombol **Undo** tetap nonaktif | Tombol membaca `editor.canUndo`, nilai biasa yang tidak diamati Compose; lagu yang baru dibuat sudah berstatus "belum disimpan", jadi bar atas tidak pernah digambar ulang. Sekarang `canUndo`/`canRedo`/`composition` dibaca lewat penghitung revisi (state Compose). Versi iPhone tidak terkena: di sana editor adalah nilai di dalam kelas `@Observable`. |
+| `34807b8` | **Semua lolos**: 51 + 11 tes JVM, tur UI, smoke test release, logcat bersih | Sertifikat tanda tangan sama dengan run sebelumnya (kunci tetap berfungsi). |
 
 ## Tes mesin inti Swift (55)
 
