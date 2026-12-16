@@ -39,8 +39,10 @@ public struct LocalMelodyGenerator: Sendable {
                 // Phrase plan inside a section: A A' B A'' ... ; repeated section kinds reuse their motif.
                 let role = phraseNo % 4
                 if let a = sectionA ?? motifs[section.kind], len == a.bars, role != 2 {
+                    // A' is often a sequence: the motif restated one or two scale steps higher or lower.
+                    let shift = role == 1 && rng.chance(0.45) ? rng.pick([1, -1, 2]) : 0
                     phrase = ctx.vary(a, chords: barChords, endsSection: isSectionEnd, endsSong: isSongEnd,
-                                      amount: role == 0 ? 0.15 : 0.5, rng: &rng)
+                                      amount: role == 0 ? 0.15 : 0.5, shift: shift, rng: &rng)
                 } else {
                     phrase = ctx.makePhrase(bars: len, chords: barChords, section: section.kind, startIndex: lastIndex,
                                             endsSection: isSectionEnd, endsSong: isSongEnd, rng: &rng)
@@ -58,6 +60,7 @@ public struct LocalMelodyGenerator: Sendable {
         }
 
         notes.sort { $0.start < $1.start }
+        ctx.applyApproachTones(&notes, chords: chords, rng: &rng)
         ctx.applyTechniques(&notes, rng: &rng)
         ctx.applyVelocities(&notes, rng: &rng)
 
@@ -145,10 +148,18 @@ enum Harmony {
         }
         let diatonic: [Int] = request.scale.intervals.count == 7 ? request.scale.intervals
             : (request.key.mode == .major ? ScaleType.major.intervals : ScaleType.minor.intervals)
+        // In natural minor the dominant (V) borrows the raised seventh from harmonic minor, the
+        // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v.
+        let raisedSeventh = request.key.mode == .minor && request.scale == .minor
         func triad(_ degree: Int) -> Set<Int> {
-            [diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]].reduce(into: Set<Int>()) {
+            var chord = [diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]].reduce(into: Set<Int>()) {
                 $0.insert((tonic + $1) % 12)
             }
+            if raisedSeventh && degree % 7 == 4 {
+                chord.remove((tonic + 10) % 12)
+                chord.insert((tonic + 11) % 12)
+            }
+            return chord
         }
         let verse: [Int]
         let mode = request.key.mode
@@ -200,7 +211,12 @@ enum TitleMaker {
 
 struct Context {
     let request: GenerationRequest
+    /// The scale the user chose. Strong beats, long notes and phrase endings stay in it.
     let scale: Scale
+    /// The scale the melody walks through. For a pentatonic choice this is its parent
+    /// seven-note scale, so the in-between degrees can appear as short passing tones on weak
+    /// beats; walking only the five pentatonic notes step by step sounds East Asian.
+    let poolScale: Scale
     let pool: [Int]
     let centerIndex: Int
     let ts: TimeSignature
@@ -210,6 +226,12 @@ struct Context {
     init(request: GenerationRequest) {
         self.request = request
         scale = Scale(tonic: request.key.tonic, type: request.scale)
+        let parent: ScaleType = switch request.scale {
+        case .majorPentatonic: .major
+        case .minorPentatonic: .minor
+        default: request.scale
+        }
+        poolScale = Scale(tonic: request.key.tonic, type: parent)
         ts = request.timeSignature
         pulse = (ts.pulseTicks == 48 || ts.pulseTicks == 72) ? ts.pulseTicks : Ticks.eighth
 
@@ -232,8 +254,8 @@ struct Context {
         lo = max(lo, mapper.lowestPitch)
         hi = min(hi, mapper.highestPitch)
         if hi - lo < 12 { hi = min(mapper.highestPitch, lo + 12); lo = max(mapper.lowestPitch, hi - 12) }
-        var notes = scale.notes(in: lo...hi)
-        if notes.count < 5 { notes = scale.notes(in: mapper.lowestPitch...mapper.highestPitch) }
+        var notes = poolScale.notes(in: lo...hi)
+        if notes.count < 5 { notes = poolScale.notes(in: mapper.lowestPitch...mapper.highestPitch) }
         pool = notes
 
         // Start near the tonic in the lower-middle part of the range.
@@ -272,6 +294,33 @@ struct Context {
 
     func index(ofPitch p: Int) -> Int {
         pool.indices.min { abs(pool[$0] - p) < abs(pool[$1] - p) } ?? centerIndex
+    }
+
+    var hasPassingTones: Bool { poolScale.type != scale.type }
+
+    /// Whether a pool note belongs to the chosen scale (always true for seven-note scales).
+    func isCore(_ idx: Int) -> Bool { scale.contains(pool[idx]) }
+
+    /// Moves a passing-tone index to the neighbouring scale note, preferring `dir`.
+    func settle(_ index: Int, dir: Int) -> Int {
+        let idx = min(pool.count - 1, max(0, index))
+        if isCore(idx) { return idx }
+        for c in [idx + dir, idx - dir] where pool.indices.contains(c) && isCore(c) { return c }
+        return nearest(pool.indices.filter(isCore), to: idx)
+    }
+
+    /// Adjusts a pool pitch to the bar's chord when the chord borrows a note from outside the
+    /// scale: over a dominant with a raised seventh, the flat seventh becomes the leading tone
+    /// and the flat sixth (which would make an augmented second with it) drops to the fifth.
+    func fit(_ pitch: Int, chord: Set<Int>) -> Int {
+        let tonic = request.key.tonic
+        let leading = (tonic + 11) % 12
+        guard chord.contains(leading), !poolScale.contains(leading) else { return pitch }
+        switch (((pitch - tonic) % 12) + 12) % 12 {
+        case 10: return pitch + 1
+        case 8: return pitch - 1
+        default: return pitch
+        }
     }
 
     // MARK: Rhythm
@@ -360,8 +409,12 @@ struct Context {
     // MARK: Pitch
 
     func chordIndices(_ chord: Set<Int>) -> [Int] {
-        let inScale = pool.indices.filter { chord.contains(((pool[$0] % 12) + 12) % 12) }
-        return inScale.isEmpty ? Array(pool.indices) : inScale
+        let tones = pool.indices.filter { chord.contains(((pool[$0] % 12) + 12) % 12) }
+        let core = tones.filter(isCore)
+        if !core.isEmpty { return core }
+        if !tones.isEmpty { return tones }
+        let all = pool.indices.filter(isCore)
+        return all.isEmpty ? Array(pool.indices) : all
     }
 
     func nearest(_ candidates: [Int], to idx: Int) -> Int {
@@ -396,6 +449,7 @@ struct Context {
 
         var events: [PhraseEvent] = []
         var k = 0
+        var resolveDir: Int? = nil // set after a passing tone: continue by step in that direction
         for (start, dur, isRest, strong) in rhythm {
             if isRest {
                 events.append(PhraseEvent(start: start, duration: dur, isRest: true, pitch: 0, strong: strong))
@@ -407,8 +461,11 @@ struct Context {
             let desired = Double(centerIndex + lift) + amplitude * sin(Double.pi * progress)
             let dir = Double(idx) < desired ? 1 : -1
             let isLastNote = k == noteCount - 1
+            let prevIdx = idx
 
-            if isLastNote {
+            if let r = resolveDir, !isLastNote {
+                idx = settle(idx + r, dir: r)
+            } else if isLastNote {
                 // Resolve to the tonic at section/song ends, otherwise to a chord tone; prefer moving.
                 let targets = (endsSong || (endsSection && rng.chance(0.6))) ? chordIndices([request.key.tonic]) : chord
                 let moving = targets.filter { $0 != idx && abs($0 - idx) <= 4 }
@@ -438,7 +495,13 @@ struct Context {
                 idx += move * sign
             }
             idx = min(pool.count - 1, max(0, idx))
-            events.append(PhraseEvent(start: start, duration: dur, isRest: false, pitch: pool[idx], strong: strong))
+            resolveDir = nil
+            if !isCore(idx) {
+                // A note outside the chosen scale only as a short, stepwise passing tone on a weak beat.
+                let passing = k > 0 && !strong && !isLastNote && dur <= Ticks.quarter && abs(idx - prevIdx) == 1
+                if passing { resolveDir = idx - prevIdx } else { idx = settle(idx, dir: Int(dir)) }
+            }
+            events.append(PhraseEvent(start: start, duration: dur, isRest: false, pitch: fit(pool[idx], chord: chords[bar]), strong: strong))
             k += 1
         }
         return Phrase(bars: bars, events: events)
@@ -446,14 +509,16 @@ struct Context {
 
     /// Repeats a phrase with variation: keeps the rhythm, re-targets strong beats to the new chords
     /// and regenerates a portion of the ending.
-    func vary(_ base: Phrase, chords: [Set<Int>], endsSection: Bool, endsSong: Bool, amount: Double, rng: inout SeededRandom) -> Phrase {
+    func vary(_ base: Phrase, chords: [Set<Int>], endsSection: Bool, endsSong: Bool, amount: Double, shift: Int = 0,
+              rng: inout SeededRandom) -> Phrase {
         var p = base
         let noteIdx = p.events.indices.filter { !p.events[$0].isRest }
         let tailStart = Int(Double(noteIdx.count) * (1 - amount))
+        var prevIdx: Int? = nil
         for (n, i) in noteIdx.enumerated() {
             let bar = min(chords.count - 1, p.events[i].start / ts.measureTicks)
             let chord = chordIndices(chords[bar])
-            var idx = index(ofPitch: p.events[i].pitch)
+            var idx = index(ofPitch: p.events[i].pitch) + shift
             if n >= tailStart && n < noteIdx.count - 1 && !p.events[i].strong {
                 idx += rng.pick([-2, -1, 1, 1, 2])
             }
@@ -465,12 +530,38 @@ struct Context {
                 idx = endsSong || endsSection ? nearest(chordIndices([request.key.tonic]), to: idx) : nearest(chord, to: idx)
             }
             idx = min(pool.count - 1, max(0, idx))
-            p.events[i].pitch = pool[idx]
+            if !isCore(idx) {
+                let last = prevIdx ?? idx
+                let passing = !p.events[i].strong && n < noteIdx.count - 1 && p.events[i].duration <= Ticks.quarter && abs(idx - last) == 1
+                if !passing { idx = settle(idx, dir: idx >= last ? 1 : -1) }
+            }
+            prevIdx = idx
+            p.events[i].pitch = fit(pool[idx], chord: chords[bar])
         }
         return p
     }
 
     // MARK: Techniques & dynamics
+
+    /// Chromatic approach: a short off-beat note a whole step or minor third below a chord tone on
+    /// the next beat becomes the semitone below it (a common pop/rock/jazz/blues lead device).
+    func applyApproachTones(_ notes: inout [NoteEvent], chords: [Set<Int>], rng: inout SeededRandom) {
+        guard request.difficulty != .beginner, notes.count > 1, !chords.isEmpty else { return }
+        let p: Double = switch request.genre {
+        case .jazz, .blues: 0.3
+        case .pop, .rock, .alternativeRock, .indie, .metal: 0.1
+        default: 0.05
+        }
+        for i in 1..<notes.count {
+            let prev = notes[i - 1], cur = notes[i]
+            guard cur.start % ts.pulseTicks == 0, prev.start % ts.pulseTicks != 0, prev.end == cur.start,
+                  prev.duration <= Ticks.eighth, (2...3).contains(cur.pitch - prev.pitch) else { continue }
+            let chord = chords[min(chords.count - 1, cur.start / ts.measureTicks)]
+            guard chord.contains(((cur.pitch % 12) + 12) % 12), rng.chance(p) else { continue }
+            if i >= 2 && notes[i - 2].pitch == cur.pitch - 1 { continue }
+            notes[i - 1].pitch = cur.pitch - 1
+        }
+    }
 
     func applyTechniques(_ notes: inout [NoteEvent], rng: inout SeededRandom) {
         let electric = [.cleanElectric, .overdriveElectric, .distortionElectric].contains(request.guitarType)

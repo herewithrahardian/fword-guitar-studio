@@ -41,7 +41,9 @@ class LocalMelodyGenerator {
                 val role = phraseNo % 4
                 val a = sectionA ?: motifs[section.kind]
                 val phrase = if (a != null && len == a.bars && role != 2) {
-                    ctx.vary(a, barChords, isSectionEnd, isSongEnd, if (role == 0) 0.15 else 0.5, rng)
+                    // A' is often a sequence: the motif restated one or two scale steps higher or lower.
+                    val shift = if (role == 1 && rng.chance(0.45)) rng.pick(listOf(1, -1, 2)) else 0
+                    ctx.vary(a, barChords, isSectionEnd, isSongEnd, if (role == 0) 0.15 else 0.5, rng, shift)
                 } else {
                     ctx.makePhrase(len, barChords, section.kind, lastIndex, isSectionEnd, isSongEnd, rng)
                 }
@@ -56,6 +58,7 @@ class LocalMelodyGenerator {
         }
 
         notes.sortBy { it.start }
+        ctx.applyApproachTones(notes, chords, rng)
         ctx.applyTechniques(notes, rng)
         ctx.applyVelocities(notes, rng)
 
@@ -125,7 +128,14 @@ internal object Harmony {
         }
         val diatonic = if (request.scale.intervals.size == 7) request.scale.intervals
         else if (request.key.mode == KeyMode.MAJOR) ScaleType.MAJOR.intervals else ScaleType.MINOR.intervals
-        fun triad(degree: Int): Set<Int> = setOf(diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]).map { (tonic + it) % 12 }.toSet()
+        // In natural minor the dominant (V) borrows the raised seventh from harmonic minor, the
+        // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v.
+        val raisedSeventh = request.key.mode == KeyMode.MINOR && request.scale == ScaleType.MINOR
+        fun triad(degree: Int): Set<Int> {
+            val chord = setOf(diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]).map { (tonic + it) % 12 }.toMutableSet()
+            if (raisedSeventh && degree % 7 == 4) { chord.remove((tonic + 10) % 12); chord.add((tonic + 11) % 12) }
+            return chord
+        }
         val mode = request.key.mode
         val verse = if (mode == KeyMode.MAJOR) when (request.mood) {
             Mood.HAPPY -> listOf(0, 4, 5, 3)
@@ -173,7 +183,18 @@ internal object TitleMaker {
 internal data class Slot(val start: Int, val duration: Int, val isRest: Boolean, val strong: Boolean)
 
 internal class GenContext(val request: GenerationRequest) {
+    /** The scale the user chose. Strong beats, long notes and phrase endings stay in it. */
     val scale = Scale(request.key.tonic, request.scale)
+    /**
+     * The scale the melody walks through. For a pentatonic choice this is its parent seven-note
+     * scale, so the in-between degrees can appear as short passing tones on weak beats; walking
+     * only the five pentatonic notes step by step sounds East Asian.
+     */
+    val poolScale = Scale(request.key.tonic, when (request.scale) {
+        ScaleType.MAJOR_PENTATONIC -> ScaleType.MAJOR
+        ScaleType.MINOR_PENTATONIC -> ScaleType.MINOR
+        else -> request.scale
+    })
     val ts = request.timeSignature
     val pulse = if (ts.pulseTicks == 48 || ts.pulseTicks == 72) ts.pulseTicks else Ticks.EIGHTH
     val pool: List<Int>
@@ -198,8 +219,8 @@ internal class GenContext(val request: GenerationRequest) {
         lo = max(lo, mapper.lowestPitch)
         hi = min(hi, mapper.highestPitch)
         if (hi - lo < 12) { hi = min(mapper.highestPitch, lo + 12); lo = max(mapper.lowestPitch, hi - 12) }
-        var notes = scale.notes(lo..hi)
-        if (notes.size < 5) notes = scale.notes(mapper.lowestPitch..mapper.highestPitch)
+        var notes = poolScale.notes(lo..hi)
+        if (notes.size < 5) notes = poolScale.notes(mapper.lowestPitch..mapper.highestPitch)
         pool = notes
 
         val target = lo + (hi - lo) * 2 / 5
@@ -234,6 +255,35 @@ internal class GenContext(val request: GenerationRequest) {
     }
 
     fun indexOfPitch(p: Int): Int = pool.indices.minByOrNull { abs(pool[it] - p) } ?: centerIndex
+
+    val hasPassingTones: Boolean get() = poolScale.type != scale.type
+
+    /** Whether a pool note belongs to the chosen scale (always true for seven-note scales). */
+    fun isCore(idx: Int): Boolean = scale.contains(pool[idx])
+
+    /** Moves a passing-tone index to the neighbouring scale note, preferring [dir]. */
+    fun settle(index: Int, dir: Int): Int {
+        val idx = min(pool.size - 1, max(0, index))
+        if (isCore(idx)) return idx
+        for (c in listOf(idx + dir, idx - dir)) if (c in pool.indices && isCore(c)) return c
+        return nearest(pool.indices.filter { isCore(it) }, idx)
+    }
+
+    /**
+     * Adjusts a pool pitch to the bar's chord when the chord borrows a note from outside the scale:
+     * over a dominant with a raised seventh, the flat seventh becomes the leading tone and the flat
+     * sixth (which would make an augmented second with it) drops to the fifth.
+     */
+    fun fit(pitch: Int, chord: Set<Int>): Int {
+        val tonic = request.key.tonic
+        val leading = (tonic + 11) % 12
+        if (leading !in chord || poolScale.contains(leading)) return pitch
+        return when (mod12(pitch - tonic)) {
+            10 -> pitch + 1
+            8 -> pitch - 1
+            else -> pitch
+        }
+    }
 
     class Cell(val durations: List<Int>, val minDifficulty: Difficulty = Difficulty.BEGINNER, val styles: Set<MelodyStyle>? = null, val genres: Set<Genre>? = null) {
         val density: Double get() = durations.count { it > 0 }.toDouble()
@@ -304,8 +354,11 @@ internal class GenContext(val request: GenerationRequest) {
     }
 
     fun chordIndices(chord: Set<Int>): List<Int> {
-        val inScale = pool.indices.filter { mod12(pool[it]) in chord }
-        return inScale.ifEmpty { pool.indices.toList() }
+        val tones = pool.indices.filter { mod12(pool[it]) in chord }
+        val core = tones.filter { isCore(it) }
+        if (core.isNotEmpty()) return core
+        if (tones.isNotEmpty()) return tones
+        return pool.indices.filter { isCore(it) }.ifEmpty { pool.indices.toList() }
     }
 
     fun nearest(candidates: List<Int>, idx: Int): Int = candidates.minByOrNull { abs(it - idx) } ?: idx
@@ -333,6 +386,7 @@ internal class GenContext(val request: GenerationRequest) {
 
         val events = mutableListOf<PhraseEvent>()
         var k = 0
+        var resolveDir: Int? = null // set after a passing tone: continue by step in that direction
         for (slot in rhythm) {
             if (slot.isRest) {
                 events += PhraseEvent(slot.start, slot.duration, true, 0, slot.strong)
@@ -344,8 +398,12 @@ internal class GenContext(val request: GenerationRequest) {
             val desired = (centerIndex + lift) + amplitude * sin(PI * progress)
             val dir = if (idx < desired) 1 else -1
             val isLastNote = k == noteCount - 1
+            val prevIdx = idx
+            val r = resolveDir
 
-            if (isLastNote) {
+            if (r != null && !isLastNote) {
+                idx = settle(idx + r, r)
+            } else if (isLastNote) {
                 val targets = if (endsSong || (endsSection && rng.chance(0.6))) chordIndices(setOf(request.key.tonic)) else chord
                 val moving = targets.filter { it != idx && abs(it - idx) <= 4 }
                 idx = if (moving.isEmpty()) nearest(targets, idx) else nearest(moving, idx + dir)
@@ -364,20 +422,27 @@ internal class GenContext(val request: GenerationRequest) {
                 idx += move * sign
             }
             idx = min(pool.size - 1, max(0, idx))
-            events += PhraseEvent(slot.start, slot.duration, false, pool[idx], slot.strong)
+            resolveDir = null
+            if (!isCore(idx)) {
+                // A note outside the chosen scale only as a short, stepwise passing tone on a weak beat.
+                val passing = k > 0 && !slot.strong && !isLastNote && slot.duration <= Ticks.QUARTER && abs(idx - prevIdx) == 1
+                if (passing) resolveDir = idx - prevIdx else idx = settle(idx, dir)
+            }
+            events += PhraseEvent(slot.start, slot.duration, false, fit(pool[idx], chords[bar]), slot.strong)
             k++
         }
         return Phrase(bars, events)
     }
 
-    fun vary(base: Phrase, chords: List<Set<Int>>, endsSection: Boolean, endsSong: Boolean, amount: Double, rng: SeededRandom): Phrase {
+    fun vary(base: Phrase, chords: List<Set<Int>>, endsSection: Boolean, endsSong: Boolean, amount: Double, rng: SeededRandom, shift: Int = 0): Phrase {
         val events = base.events.map { it.copy() }
         val noteIdx = events.indices.filter { !events[it].isRest }
         val tailStart = (noteIdx.size * (1 - amount)).toInt()
+        var prevIdx: Int? = null
         for ((n, i) in noteIdx.withIndex()) {
             val bar = min(chords.size - 1, events[i].start / ts.measureTicks)
             val chord = chordIndices(chords[bar])
-            var idx = indexOfPitch(events[i].pitch)
+            var idx = indexOfPitch(events[i].pitch) + shift
             if (n >= tailStart && n < noteIdx.size - 1 && !events[i].strong) idx += rng.pick(listOf(-2, -1, 1, 1, 2))
             if (events[i].strong && idx !in chord) {
                 val c = nearest(chord, idx)
@@ -387,9 +452,37 @@ internal class GenContext(val request: GenerationRequest) {
                 idx = if (endsSong || endsSection) nearest(chordIndices(setOf(request.key.tonic)), idx) else nearest(chord, idx)
             }
             idx = min(pool.size - 1, max(0, idx))
-            events[i].pitch = pool[idx]
+            if (!isCore(idx)) {
+                val last = prevIdx ?: idx
+                val passing = !events[i].strong && n < noteIdx.size - 1 && events[i].duration <= Ticks.QUARTER && abs(idx - last) == 1
+                if (!passing) idx = settle(idx, if (idx >= last) 1 else -1)
+            }
+            prevIdx = idx
+            events[i].pitch = fit(pool[idx], chords[bar])
         }
         return Phrase(base.bars, events)
+    }
+
+    /**
+     * Chromatic approach: a short off-beat note a whole step or minor third below a chord tone on the
+     * next beat becomes the semitone below it (a common pop/rock/jazz/blues lead device).
+     */
+    fun applyApproachTones(notes: MutableList<NoteEvent>, chords: List<Set<Int>>, rng: SeededRandom) {
+        if (request.difficulty == Difficulty.BEGINNER || notes.size < 2 || chords.isEmpty()) return
+        val p = when (request.genre) {
+            Genre.JAZZ, Genre.BLUES -> 0.3
+            Genre.POP, Genre.ROCK, Genre.ALTERNATIVE_ROCK, Genre.INDIE, Genre.METAL -> 0.1
+            else -> 0.05
+        }
+        for (i in 1 until notes.size) {
+            val prev = notes[i - 1]; val cur = notes[i]
+            if (cur.start % ts.pulseTicks != 0 || prev.start % ts.pulseTicks == 0 || prev.end != cur.start ||
+                prev.duration > Ticks.EIGHTH || (cur.pitch - prev.pitch) !in 2..3) continue
+            val chord = chords[min(chords.size - 1, cur.start / ts.measureTicks)]
+            if (mod12(cur.pitch) !in chord || !rng.chance(p)) continue
+            if (i >= 2 && notes[i - 2].pitch == cur.pitch - 1) continue
+            notes[i - 1] = prev.copy(pitch = cur.pitch - 1)
+        }
     }
 
     fun applyTechniques(notes: MutableList<NoteEvent>, rng: SeededRandom) {

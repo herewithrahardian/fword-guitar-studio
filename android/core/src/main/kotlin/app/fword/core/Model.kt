@@ -430,7 +430,7 @@ data class GenerationRequest(
     val mood: Mood = Mood.EMOTIONAL,
     val style: MelodyStyle = MelodyStyle.EMOTIONAL_LEAD,
     val key: MusicKey = MusicKey(4, KeyMode.MINOR),
-    val scale: ScaleType = ScaleType.MINOR_PENTATONIC,
+    val scale: ScaleType = ScaleType.MINOR,
     val tempo: Int = 96,
     val timeSignature: TimeSignature = TimeSignature.FOUR_FOUR,
     val bars: Int = 8,

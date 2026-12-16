@@ -101,7 +101,7 @@ private fun ParametersForm(vm: AppViewModel, inspiration: String?, clearInspirat
             SectionHeader("Key and scale")
             Card {
                 Segmented(KeyMode.entries, r.key.mode, { it.displayName }) { m ->
-                    val scale = if (r.scale.impliedMode == m) r.scale else if (m == KeyMode.MAJOR) ScaleType.MAJOR else ScaleType.MINOR_PENTATONIC
+                    val scale = if (r.scale.impliedMode == m) r.scale else if (m == KeyMode.MAJOR) ScaleType.MAJOR else ScaleType.MINOR
                     set(r.copy(key = MusicKey(r.key.tonic, m), scale = scale))
                 }
                 Choice("Key", (0 until 12).toList(), r.key.tonic, { MusicKey(it, r.key.mode).tonicName }) { set(r.copy(key = MusicKey(it, r.key.mode))) }

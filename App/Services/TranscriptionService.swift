@@ -88,9 +88,9 @@ extension BackendClient.LinkInfo.Suggestion {
             request.key = MusicKey(tonic: pc, mode: mode)
         }
         if let s = ScaleType(rawValue: scale) {
-            request.scale = s.impliedMode == request.key.mode ? s : (request.key.mode == .major ? .major : .minorPentatonic)
+            request.scale = s.impliedMode == request.key.mode ? s : (request.key.mode == .major ? .major : .minor)
         } else if request.scale.impliedMode != request.key.mode {
-            request.scale = request.key.mode == .major ? .major : .minorPentatonic
+            request.scale = request.key.mode == .major ? .major : .minor
         }
         request.tempo = min(220, max(40, bpm))
         let ts = TimeSignature(beats: timeSignature.beats, beatUnit: timeSignature.beatUnit)

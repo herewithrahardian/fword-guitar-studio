@@ -80,6 +80,50 @@ final class GeneratorTests: XCTestCase {
         }
     }
 
+    func testDefaultScaleIsSevenNoteMinor() {
+        XCTAssertEqual(GenerationRequest().scale, .minor)
+    }
+
+    /// Pentatonic choices walk their parent scale: the extra degrees appear only as short,
+    /// off-the-downbeat passing tones, so the line is not a pure five-note (East Asian sounding) walk.
+    func testPentatonicGetsWeakBeatPassingTones() throws {
+        var passingTotal = 0
+        for type in [ScaleType.minorPentatonic, .majorPentatonic] {
+            for seed in UInt64(1)...20 {
+                let key = MusicKey(tonic: 9, mode: type.impliedMode)
+                let req = GenerationRequest(genre: .pop, mood: .emotional, style: .mainMelody, key: key, scale: type, seed: seed)
+                let result = try generator.generate(req)
+                let c = result.composition
+                let penta = Scale(tonic: 9, type: type)
+                let outside = c.notes.filter { !penta.contains($0.pitch + Int($0.bendSemitones ?? 0)) }
+                for n in outside {
+                    XCTAssertNotEqual(n.start % c.timeSignature.measureTicks, 0, "no passing tone on a downbeat (seed \(seed))")
+                    XCTAssertLessThanOrEqual(n.duration, Ticks.quarter, "passing tones are short (seed \(seed))")
+                }
+                XCTAssertLessThan(Double(outside.count) / Double(c.notes.count), 0.25, "seed \(seed)")
+                XCTAssertFalse(result.warnings.contains { $0.contains("outside") }, "seed \(seed)")
+                passingTotal += outside.count
+            }
+        }
+        XCTAssertGreaterThan(passingTotal, 40, "passing tones actually occur")
+    }
+
+    /// Natural minor uses a major dominant: the raised seventh appears over V, and the flat sixth never
+    /// sounds over it (no augmented second inside the bar).
+    func testNaturalMinorDominantUsesLeadingTone() throws {
+        var leadingTones = 0
+        for seed in UInt64(1)...20 {
+            let req = GenerationRequest(genre: .pop, mood: .emotional, style: .mainMelody, key: MusicKey(tonic: 4, mode: .minor),
+                                        scale: .minor, bars: 16, seed: seed)
+            let c = try generator.generate(req).composition
+            let sounding = c.notes.map { $0.pitch + Int($0.bendSemitones ?? 0) }
+            leadingTones += sounding.filter { ($0 % 12) == 3 }.count // D# in E minor
+            let natural = Scale(tonic: 4, type: .minor)
+            XCTAssertGreaterThanOrEqual(Double(sounding.filter(natural.contains).count) / Double(sounding.count), 0.8)
+        }
+        XCTAssertGreaterThan(leadingTones, 10)
+    }
+
     func testBeginnerIsSimpler() throws {
         var beginnerDensity = 0.0, proDensity = 0.0
         for seed in UInt64(1)...10 {

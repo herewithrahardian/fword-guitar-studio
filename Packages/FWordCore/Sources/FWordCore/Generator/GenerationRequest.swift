@@ -18,7 +18,7 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
     public var seed: UInt64?
 
     public init(genre: Genre = .rock, mood: Mood = .emotional, style: MelodyStyle = .emotionalLead,
-                key: MusicKey = MusicKey(tonic: 4, mode: .minor), scale: ScaleType = .minorPentatonic,
+                key: MusicKey = MusicKey(tonic: 4, mode: .minor), scale: ScaleType = .minor,
                 tempo: Int = 96, timeSignature: TimeSignature = .fourFour, bars: Int = 8,
                 difficulty: Difficulty = .intermediate, guitarType: GuitarType = .cleanElectric,
                 tuning: Tuning = .standard, capo: Int = 0, seed: UInt64? = nil) {

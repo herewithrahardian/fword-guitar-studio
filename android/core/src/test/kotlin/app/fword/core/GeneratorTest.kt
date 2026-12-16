@@ -72,6 +72,46 @@ class GeneratorTest {
         }
     }
 
+    @Test fun defaultScaleIsSevenNoteMinor() {
+        assertEquals(ScaleType.MINOR, GenerationRequest().scale)
+    }
+
+    /** Pentatonic choices walk their parent scale: extra degrees only as short, off-downbeat passing tones. */
+    @Test fun pentatonicGetsWeakBeatPassingTones() {
+        var passingTotal = 0
+        for (type in listOf(ScaleType.MINOR_PENTATONIC, ScaleType.MAJOR_PENTATONIC)) for (seed in 1L..20L) {
+            val req = GenerationRequest(genre = Genre.POP, mood = Mood.EMOTIONAL, style = MelodyStyle.MAIN_MELODY,
+                key = MusicKey(9, type.impliedMode), scale = type, seed = seed)
+            val result = generator.generate(req)
+            val c = result.composition
+            val penta = Scale(9, type)
+            val outside = c.notes.filter { !penta.contains(it.pitch + (it.bendSemitones ?: 0.0).toInt()) }
+            for (n in outside) {
+                assertTrue(n.start % c.timeSignature.measureTicks != 0, "no passing tone on a downbeat (seed $seed)")
+                assertTrue(n.duration <= Ticks.QUARTER, "passing tones are short (seed $seed)")
+            }
+            assertTrue(outside.size.toDouble() / c.notes.size < 0.25, "seed $seed")
+            assertFalse(result.warnings.any { it.contains("outside") }, "seed $seed")
+            passingTotal += outside.size
+        }
+        assertTrue(passingTotal > 40, "passing tones actually occur ($passingTotal)")
+    }
+
+    /** Natural minor uses a major dominant: the raised seventh appears over V. */
+    @Test fun naturalMinorDominantUsesLeadingTone() {
+        var leadingTones = 0
+        for (seed in 1L..20L) {
+            val req = GenerationRequest(genre = Genre.POP, mood = Mood.EMOTIONAL, style = MelodyStyle.MAIN_MELODY,
+                key = MusicKey(4, KeyMode.MINOR), scale = ScaleType.MINOR, bars = 16, seed = seed)
+            val c = generator.generate(req).composition
+            val sounding = c.notes.map { it.pitch + (it.bendSemitones ?: 0.0).toInt() }
+            leadingTones += sounding.count { it % 12 == 3 }
+            val natural = Scale(4, ScaleType.MINOR)
+            assertTrue(sounding.count { natural.contains(it) }.toDouble() / sounding.size >= 0.8)
+        }
+        assertTrue(leadingTones > 10, "leading tones: $leadingTones")
+    }
+
     @Test fun beginnerIsSimpler() {
         var beginner = 0.0; var pro = 0.0
         for (seed in 1L..10L) {

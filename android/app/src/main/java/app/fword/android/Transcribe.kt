@@ -61,7 +61,7 @@ fun BackendClient.LinkInfo.Suggestion.applyTo(r: GenerationRequest): GenerationR
     val mode = KeyMode.fromRaw(key.mode)
     if (pc != null && mode != null) out = out.copy(key = MusicKey(pc, mode))
     val s = ScaleType.fromRaw(scale)
-    val fallback = if (out.key.mode == KeyMode.MAJOR) ScaleType.MAJOR else ScaleType.MINOR_PENTATONIC
+    val fallback = if (out.key.mode == KeyMode.MAJOR) ScaleType.MAJOR else ScaleType.MINOR
     out = if (s != null) out.copy(scale = if (s.impliedMode == out.key.mode) s else fallback)
     else if (out.scale.impliedMode != out.key.mode) out.copy(scale = fallback) else out
     out = out.copy(tempo = bpm.coerceIn(40, 220))

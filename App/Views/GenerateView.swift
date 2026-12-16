@@ -233,7 +233,7 @@ struct GenerateView: View {
     private func setKey(_ k: MusicKey) {
         request.key = k
         // Keep the scale compatible with the key's mode.
-        if request.scale.impliedMode != k.mode { request.scale = k.mode == .major ? .major : .minorPentatonic }
+        if request.scale.impliedMode != k.mode { request.scale = k.mode == .major ? .major : .minor }
     }
 
     private var tuningChoice: Binding<String> {
