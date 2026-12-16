@@ -11,6 +11,17 @@ Server kecil Node.js + TypeScript yang menerima permintaan dari aplikasi, memint
 
 Dependensi (versi dikunci): `@anthropic-ai/sdk` 1.21.0, `zod` 4.6.7; untuk build: `typescript` 7.0.2, `@types/node`. Lisensi: lihat [LICENSES.md](../LICENSES.md).
 
+## Paling mudah: di PC Windows
+
+1. Pasang **Node.js LTS** dari nodejs.org.
+2. Unduh repo ini (GitHub → **Code → Download ZIP**, lalu ekstrak), atau `git clone`.
+3. Buat API key di **console.anthropic.com → API keys** (akun Anthropic dengan kredit).
+4. Klik dua kali **`backend\start-server.cmd`**. Pertama kali, skrip memasang paket, membangun server dan meminta API key. Key disimpan terenkripsi untuk user Windows Anda (DPAPI) di `%APPDATA%\FWord`, tidak pernah di repo atau aplikasi.
+5. Jendela menampilkan **Server address** (mis. `http://192.168.1.20:8787`) dan **Access token**. Isi keduanya di aplikasi → **Settings**, lalu ketuk **Test connection**. HP harus di Wi-Fi yang sama.
+6. Jika Windows Firewall bertanya tentang Node.js, centang **Private networks** → **Allow**.
+
+Biarkan jendela terbuka selama memakai Cloud AI dan Link. Ini menyalakan generate (Claude) dan link-info; transkripsi lagu penuh juga butuh layanan `transcriber/` (lihat di bawah).
+
 ## Menjalankan
 
 ```bash
