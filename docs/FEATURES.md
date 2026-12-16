@@ -25,7 +25,7 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 | Rekam dari mikrofon (gitar atau suara, maks. 3 menit) dengan level dan nada yang sedang terdengar | 🟢 tombol & izin mikrofon · 🟡 rekaman sungguhan belum dilakukan di simulator |
 | Impor file audio (MP3, M4A, WAV, AIFF, FLAC, CAF; maks. 10 menit) dan transkripsi di perangkat | ✅ WAV diimpor & ditranskripsi (tes app) |
 | Deteksi pitch (YIN), segmentasi not, perkiraan tempo & key, kuantisasi, suara dipindah ke rentang gitar, pemetaan senar/fret | ✅ (lagu sintetis dengan not yang diketahui; diam & noise → "tidak ada not") |
-| Full band **di perangkat** (tanpa server): spektrum FFT → drum diredam (median ~100 ms) → salience harmonik di register gitar lead, bass diredam → jalur Viterbi satu garis → segmentasi not | ✅ mix sintetis (lead overdrive + bass + akor rhythm yang di-strum + drum): Swift P 0,94 / R 0,85, Kotlin P 0,91 / R 0,87; lagu 3 menit dianalisis ±3 detik di Linux · 🟡 belum dicoba di iPhone/HP sungguhan |
+| Full band **di perangkat** (tanpa server): spektrum FFT → drum diredam (median ~100 ms) → salience harmonik di register gitar lead, bass diredam → jalur Viterbi satu garis → segmentasi not | ✅ mix sintetis kering (lead + bass + akor rhythm yang di-strum + drum): Swift P 0,92 / R 0,78, Kotlin P 0,97 / R 0,84 · lead overdrive sungguhan + reverb (lebih sulit): Swift P 0,75 / R 0,69, Kotlin P 0,85 / R 0,72; lagu 3 menit dianalisis ±3 detik di Linux · 🟡 belum dicoba di iPhone/HP sungguhan; untuk lagu dengan gitar terdistorsi, mode server (pemisahan stem) lebih tepat |
 | Full band **di server**: Demucs `htdemucs_6s` memisahkan stem gitar (`auto` memilih gitar dulu) → basic-pitch → strum (≥ 3 nada dalam 60 ms) tidak boleh memotong nada lead yang sedang berbunyi → aplikasi menyusun notasi + TAB | ✅ alur app (server tiruan) · ✅ pipeline dengan lagu sintetis + akor strum (recall 0,82 tanpa Demucs) · ✅ end-to-end dengan Demucs sungguhan di CI |
 | Hasil diberi label "Transcription" (di perangkat / server), bukan AI | ✅ |
 | Akurasi pada rekaman nyata | Belum diukur. Lagu sintetis: recall ≥ 0,9 (melodi solo), 0,85 (lead di atas band, di perangkat), ≥ 0,6 (mix band + Demucs). **Batasan mode di perangkat:** bukan pemisahan stem — bila vokal atau keyboard lebih keras dari gitar di register yang sama, garis itu yang diikuti; saat gitar istirahat, nada iringan bisa masuk; lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis: P 0,66 / R 0,51). Di server, gitar rhythm dan lead ada di satu stem, jadi lead dipilih dari register dan kerasnya. Hasil selalu perkiraan dan bisa diedit. |
@@ -97,6 +97,9 @@ Membuka partitur sebagai lagu yang bisa diedit, diputar dan diekspor lagi. Tombo
 | Fitur | Status |
 |---|---|
 | Synthesizer gitar sendiri: Clean, Acoustic, Nylon, Overdrive, Distortion; bend/slide/vibrato/palm mute terdengar | ✅ render offline & pitch · 🟡 real-time di AVAudioEngine |
+| Suara playback mengikuti jenis gitar lagu (Overdrive Electric → overdrive, Classical Nylon → nylon, …); suara lain bisa dipilih per lagu di lembar playback dan bertahan sampai jenis gitar diganti; di Settings bisa dimatikan ("Match the song's guitar") | ✅ pemetaan (unit test Swift + Kotlin) · ✅ tur UI Android memeriksa voice setelah generate, setelah memilih suara lain, dan setelah ganti gitar · 🟡 iPhone belum diuji UI. **Bug yang diperbaiki**: sebelumnya playback selalu memakai voice default (Clean), apa pun gitar yang dipilih saat generate |
+| Overdrive & distortion: pedal ber-mid-hump + tahap amp dengan clipping lunak asimetris pada 4× sample rate, EQ, kabinet speaker (resonansi bawah, presence, potongan atas curam), reverb ruangan kecil, limiter lunak | ✅ tes nada: crest factor > 5 dB lebih rendah dari clean, sustain > 10 dB lebih panjang, fundamental tidak hilang, alias < −40 dB pada E6, kenyaringan antar voice dalam 8 dB, tidak pernah > 1,0 · 🟡 belum didengar di iPhone/HP sungguhan |
+| Nada tinggi bertahan seperti senar sungguhan (interpolasi Lagrange kubik; dulu E6 kehilangan ±70 dB dalam 1 detik) | ✅ tes: semua voice < 45 dB dalam 0,9 detik |
 | Play, pause, stop, restart, tempo (±BPM), kecepatan, volume, loop bar/section, count-in, metronom opsional, auto-scroll | ✅ jadwal · 🟢 play/pause · 🟡 sisanya |
 | Highlight not yang berbunyi di notasi dan fret di TAB, playhead | 🟢 |
 | Hanya suara gitar (metronom terpisah & opsional) | ✅ |
@@ -130,7 +133,7 @@ Membuka partitur sebagai lagu yang bisa diedit, diputar dan diekspor lagi. Tombo
 | Fitur | Status |
 |---|---|
 | Alamat server, access token server di Keychain, tes koneksi, Cloud AI on/off | 🟢 tampil · ✅ tes koneksi (unit test) |
-| Default voice, count-in, volume metronom, auto-scroll, ukuran notasi | 🟢 tampil |
+| "Match the song's guitar" (default aktif) / voice tetap, count-in, volume metronom, auto-scroll, ukuran notasi | 🟢 tampil |
 | Halaman lisensi (Bravura OFL) dan cara kerja | 🟡 |
 
 ## Android

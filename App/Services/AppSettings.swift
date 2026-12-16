@@ -15,6 +15,8 @@ final class AppSettings {
 
     private(set) var useCloudAI: Bool
     private(set) var defaultVoice: GuitarVoice
+    /// Playback uses the sound of the song's guitar type (Overdrive Electric → overdrive, …).
+    private(set) var voiceFollowsGuitar: Bool
     private(set) var countInBars: Int
     private(set) var metronomeVolume: Double
     private(set) var autoScroll: Bool
@@ -25,6 +27,7 @@ final class AppSettings {
         backendURLValue = defaults.string(forKey: "backendURL") ?? ""
         useCloudAI = defaults.object(forKey: "useCloudAI") as? Bool ?? true
         defaultVoice = GuitarVoice(rawValue: defaults.string(forKey: "defaultVoice") ?? "") ?? .clean
+        voiceFollowsGuitar = defaults.object(forKey: "voiceFollowsGuitar") as? Bool ?? true
         countInBars = defaults.object(forKey: "countInBars") as? Int ?? 1
         metronomeVolume = defaults.object(forKey: "metronomeVolume") as? Double ?? 0.6
         autoScroll = defaults.object(forKey: "autoScroll") as? Bool ?? true
@@ -37,6 +40,7 @@ final class AppSettings {
     }
     func setUseCloudAI(_ v: Bool) { useCloudAI = v; defaults.set(v, forKey: "useCloudAI") }
     func setDefaultVoice(_ v: GuitarVoice) { defaultVoice = v; defaults.set(v.rawValue, forKey: "defaultVoice") }
+    func setVoiceFollowsGuitar(_ v: Bool) { voiceFollowsGuitar = v; defaults.set(v, forKey: "voiceFollowsGuitar") }
     func setCountInBars(_ v: Int) { countInBars = v; defaults.set(v, forKey: "countInBars") }
     func setMetronomeVolume(_ v: Double) { metronomeVolume = v; defaults.set(v, forKey: "metronomeVolume") }
     func setAutoScroll(_ v: Bool) { autoScroll = v; defaults.set(v, forKey: "autoScroll") }

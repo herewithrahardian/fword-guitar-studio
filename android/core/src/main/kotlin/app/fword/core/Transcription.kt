@@ -285,12 +285,26 @@ class NoteSegmenter(val source: AudioSourceKind) {
 
     private fun clean(input: List<RawNote>): List<RawNote> {
         val out = mutableListOf<RawNote>()
+        // Onset of a new pluck whose first frames were too unsteady to keep as a note.
+        var reattack: Double? = null
         for (n in input) {
             val last = out.lastOrNull()
             if (n.duration < minNoteDuration) {
+                // A pluck that cut the note before it, but whose pitch wobbled at first (the new
+                // attack over the old vibration often reads an octave off for a few frames):
+                // the note that follows within a moment is this pluck, not a legato change.
+                if (!n.technique.isLegatoFromPrevious && last != null && n.onset - last.offset < maxGap) reattack = n.onset
                 if (last != null && last.pitch == n.pitch && n.onset - last.offset < maxGap) out[out.size - 1] = last.copy(offset = n.offset)
                 continue
             }
+            val r = reattack
+            if (r != null && (n.technique == Technique.HAMMER_ON || n.technique == Technique.SLIDE) && n.onset - r < 0.12) {
+                reattack = null
+                out.lastOrNull()?.let { if (it.offset > r) out[out.size - 1] = it.copy(offset = r) }
+                out += n.copy(onset = r, technique = Technique.NORMAL)
+                continue
+            }
+            reattack = null
             if (last != null && last.pitch == n.pitch && (n.technique == Technique.HAMMER_ON || n.technique == Technique.SLIDE)) {
                 out[out.size - 1] = last.copy(offset = n.offset)
                 continue

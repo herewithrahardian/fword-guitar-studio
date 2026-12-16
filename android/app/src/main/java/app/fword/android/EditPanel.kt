@@ -1,6 +1,7 @@
 package app.fword.android
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -128,19 +129,19 @@ fun EditInputPanel(vm: AppViewModel, session: StudioSession) {
             session.inputDuration = d
             session.noteAtCursor?.let { n -> if (n.duration != d) session.edit { it.setDuration(n.id, d, overwrite = true) } }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             DurationText.bases.forEach { b ->
-                Pill(DurationText.name(b), Modifier.testTag("len$b"), selected = parts.base == b) { setDuration(parts.copy(base = b)) }
+                Key(DurationText.name(b), "len$b", selected = parts.base == b) { setDuration(parts.copy(base = b)) }
             }
-            Pill("•", selected = parts.dotted, enabled = parts.base != 6) { setDuration(parts.copy(dotted = !parts.dotted, triplet = false)) }
-            Pill("3", selected = parts.triplet) { setDuration(parts.copy(triplet = !parts.triplet, dotted = false)) }
+            Key("•", "lenDot", selected = parts.dotted, enabled = parts.base != 6, description = "Dotted") { setDuration(parts.copy(dotted = !parts.dotted, triplet = false)) }
+            Key("3", "lenTriplet", selected = parts.triplet, description = "Triplet") { setDuration(parts.copy(triplet = !parts.triplet, dotted = false)) }
         }
 
         // Fret keypad: 0–9, with 10+ / 20+ for higher frets.
         val maxFret = FretboardMapper(c).maxRelativeFret
         fun type(fret: Int) { tens = null; session.enterFret(fret)?.let { vm.playback.audition(it, session.composition) } }
         listOf(0..6, 7..9).forEachIndexed { row, digits ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 digits.forEach { d ->
                     val fret = (tens ?: 0) + d
                     Key(if (tens == null) "$d" else "$fret", "fretKey$fret", enabled = fret <= maxFret) { type(fret) }
@@ -148,8 +149,9 @@ fun EditInputPanel(vm: AppViewModel, session: StudioSession) {
                 if (row == 1) {
                     Key("10+", "tens10", selected = tens == 10, enabled = maxFret >= 10) { tens = if (tens == 10) null else 10 }
                     Key("20+", "tens20", selected = tens == 20, enabled = maxFret >= 20) { tens = if (tens == 20) null else 20 }
-                    Key(if (session.autoAdvance) "Auto ▶" else "Stay", "autoAdvance", selected = session.autoAdvance) { session.autoAdvance = !session.autoAdvance }
-                    Key("Rest", "restKey") { session.restAtCursor() }
+                    Key(if (session.autoAdvance) "Auto" else "Stay", "autoAdvance", selected = session.autoAdvance,
+                        description = if (session.autoAdvance) "Auto advance on" else "Auto advance off") { session.autoAdvance = !session.autoAdvance }
+                    Key("Rest", "restKey", description = "Rest here") { session.restAtCursor() }
                 }
             }
         }
@@ -158,9 +160,18 @@ fun EditInputPanel(vm: AppViewModel, session: StudioSession) {
     }
 }
 
+/** A keypad key: equal width with its neighbours, so a whole row always fits on screen. */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.Key(text: String, tag: String, selected: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) =
-    Pill(text, Modifier.weight(1f).heightIn(min = 40.dp).testTag(tag), selected = selected, enabled = enabled, onClick = onClick)
+private fun androidx.compose.foundation.layout.RowScope.Key(text: String, tag: String, selected: Boolean = false, enabled: Boolean = true,
+                                                            description: String? = null, fontSize: Int = 14, onClick: () -> Unit) =
+    Box(Modifier.weight(1f).heightIn(min = 42.dp).testTag(tag)
+        .background(if (selected) FColors.accent else FColors.surfaceHigh, RoundedCornerShape(10.dp))
+        .clickable(enabled = enabled, onClick = onClick)
+        .let { m -> if (description != null) m.semantics { contentDescription = description } else m }
+        .padding(horizontal = 2.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = if (enabled) FColors.text else FColors.textSecondary, fontWeight = FontWeight.SemiBold, fontSize = fontSize.sp,
+            maxLines = 1, softWrap = false)
+    }
 
 private fun cursorText(cur: EditCursor, c: Composition): String {
     val mt = c.timeSignature.measureTicks
@@ -187,6 +198,11 @@ private fun ActionRow(vm: AppViewModel, session: StudioSession) {
     val note = session.noteAtCursor
     val bar = session.cursorBar
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (session.clipboard != null) Pill("Paste", Modifier.testTag("paste")) { paste(session) }
+        Pill("Select", Modifier.testTag("selectNotes"), selected = session.selectMode) {
+            session.selectMode = true
+            note?.let { session.selectedIDs = session.selectedIDs + it.id }
+        }
         Pill("⌫", Modifier.testTag("deleteNote"), enabled = note != null) { note?.let { n -> session.edit { it.delete(n.id) } } }
         Pill("−½", enabled = note != null) { note?.let { n -> if (session.edit { it.transposeNote(n.id, -1) }) session.noteAtCursor?.let { vm.playback.audition(it, session.composition) } } }
         Pill("+½", enabled = note != null) { note?.let { n -> if (session.edit { it.transposeNote(n.id, 1) }) session.noteAtCursor?.let { vm.playback.audition(it, session.composition) } } }
@@ -195,10 +211,6 @@ private fun ActionRow(vm: AppViewModel, session: StudioSession) {
                 ("Bend " + when (a) { 1.0 -> "½ step"; 2.0 -> "full"; else -> "1½ steps" }) to { note?.let { n -> session.edit { it.setTechnique(n.id, Technique.BEND, a) } }; Unit }
             } else listOf(t.displayName to { note?.let { n -> session.edit { it.setTechnique(n.id, t) } }; Unit })
         })
-        Pill("Select", Modifier.testTag("selectNotes"), selected = session.selectMode) {
-            session.selectMode = true
-            note?.let { session.selectedIDs = session.selectedIDs + it.id }
-        }
         DropPill("Bar ${bar + 1}", true, listOfNotNull(
             "Select bar ${bar + 1}" to { session.selectMode = true; session.selectedIDs = c.noteIDs(bar..bar).toSet() },
             "Copy bar ${bar + 1}" to { session.clipboard = session.editor.copyBars(bar..bar) },
@@ -208,7 +220,6 @@ private fun ActionRow(vm: AppViewModel, session: StudioSession) {
             "Duplicate bar ${bar + 1}" to { session.edit { it.duplicateBars(bar..bar) }; Unit },
             ("Delete bar ${bar + 1}" to { session.edit { it.deleteBars(bar..bar) }; Unit }).takeIf { c.barCount > 1 },
         ), tag = "barMenu")
-        if (session.clipboard != null) Pill("Paste", Modifier.testTag("paste")) { paste(session) }
     }
 }
 
@@ -216,6 +227,7 @@ private fun ActionRow(vm: AppViewModel, session: StudioSession) {
 private fun SelectionRow(session: StudioSession) {
     val ids = session.actionIDs
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Pill("Done", Modifier.testTag("finishSelecting"), selected = true) { session.selectMode = false; session.selectedIDs = emptySet() }
         Text("${session.selectedIDs.size} selected", color = FColors.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             modifier = Modifier.testTag("selectionCount"))
         Pill("Copy", Modifier.testTag("copySelection")) { session.clipboard = session.editor.copy(ids) }
@@ -234,7 +246,6 @@ private fun SelectionRow(session: StudioSession) {
         Pill("◀") { session.edit { it.move(ids, -Ticks.SIXTEENTH) } }
         Pill("▶") { session.edit { it.move(ids, Ticks.SIXTEENTH) } }
         Pill("All") { session.selectedIDs = session.composition.notes.map { it.id }.toSet() }
-        Pill("Done", Modifier.testTag("finishSelecting"), selected = true) { session.selectMode = false; session.selectedIDs = emptySet() }
     }
 }
 

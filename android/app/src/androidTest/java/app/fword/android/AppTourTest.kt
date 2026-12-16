@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import app.fword.core.NotationLayout
+import app.fword.core.setGuitarType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -177,6 +178,14 @@ class AppTourTest {
         compose.waitUntil(30_000) { vm.tab == AppTab.STUDIO && vm.session != null && vm.lastRequest.influence == app.fword.core.PlayerInfluence.PROG_SHRED }
         waitForTag("score")
         assertTrue(vm.session!!.composition.notes.isNotEmpty())
+        // Playback uses the sound of the song's guitar (an overdrive song is not played clean).
+        val guitar = vm.session!!.composition.guitarType
+        assertEquals(guitar.defaultVoice, vm.playback.voice)
+        // A sound picked for this song sticks until its guitar type changes.
+        compose.runOnUiThread { vm.pickVoiceForSong(app.fword.core.GuitarVoice.NYLON) }
+        assertEquals(app.fword.core.GuitarVoice.NYLON, vm.playback.voice)
+        compose.runOnUiThread { vm.session!!.edit { it.setGuitarType(app.fword.core.GuitarType.OVERDRIVE_ELECTRIC) }; vm.compositionDidChange() }
+        assertEquals(app.fword.core.GuitarVoice.OVERDRIVE, vm.playback.voice)
     }
 
     /**

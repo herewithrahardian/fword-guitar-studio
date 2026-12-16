@@ -110,12 +110,18 @@ struct PlaybackSettingsSheet: View {
         let playback = model.playback
         NavigationStack {
             Form {
-                Section("Sound") {
-                    Picker("Guitar voice", selection: Binding(get: { playback.voice }, set: { playback.setVoice($0) })) {
+                Section {
+                    Picker("Guitar voice", selection: Binding(get: { playback.voice }, set: { model.pickVoiceForSong($0) })) {
                         ForEach(GuitarVoice.allCases) { Text($0.displayName).tag($0) }
                     }
                     LabeledSlider(title: "Volume", value: Binding(get: { playback.volume }, set: { playback.setVolume($0) }),
                                   range: 0...1, format: { "\(Int($0 * 100))%" })
+                } header: {
+                    Text("Sound")
+                } footer: {
+                    if let type = model.session?.composition.guitarType {
+                        Text("This song is for \(type.displayName), so it normally plays with the \(type.defaultVoice.displayName) sound. A sound picked here stays for this song until its guitar type changes.")
+                    }
                 }
                 Section("Speed") {
                     LabeledSlider(title: "Playback speed", value: Binding(get: { playback.speed }, set: { playback.setSpeed($0) }),

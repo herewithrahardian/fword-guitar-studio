@@ -11,6 +11,8 @@ import app.fword.core.AIContract
 import app.fword.core.Composition
 import app.fword.core.CompositionEditor
 import app.fword.core.GenerationRequest
+import app.fword.core.GuitarType
+import app.fword.core.GuitarVoice
 import app.fword.core.GenerationResult
 import app.fword.core.LocalMelodyGenerator
 import app.fword.core.CompositionValidator
@@ -64,6 +66,11 @@ class StudioSession(composition: Composition, recordID: String?, warnings: List<
     var selectMode by mutableStateOf(false)
     var selectedIDs by mutableStateOf<Set<String>>(emptySet())
     var clipboard by mutableStateOf<NoteClip?>(null)
+
+    /** A sound picked for this song in the playback sheet (null = the usual one). */
+    var voiceOverride: GuitarVoice? = null
+    /** The guitar type the sound was last chosen for; a change resets the override. */
+    var voiceGuitarType: GuitarType? = null
 
     // Reading `revision` (Compose state) makes every reader recompose after an edit, undo or redo;
     // the editor's own fields are plain values Compose cannot observe.
@@ -246,6 +253,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         playback.setLoopBars(null)
         playback.setLoopEnabled(false)
         session = StudioSession(c, recordID, warnings, localReason, unsaved)
+        syncVoice()
         playback.load(c)
         tab = AppTab.STUDIO
     }
@@ -345,7 +353,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Called after every edit so playback uses the new notes. */
-    fun compositionDidChange() { session?.let { playback.load(it.composition) } }
+    fun compositionDidChange() { session?.let { syncVoice(); playback.load(it.composition) } }
+
+    /**
+     * The sound playback uses: the song's guitar (an Overdrive Electric Guitar song plays with the
+     * overdrive sound, and so on), unless a sound was picked for this song in the playback sheet or
+     * "Match the song's guitar" is off in Settings (then the Settings voice).
+     */
+    fun syncVoice() {
+        var voice = settings.defaultVoice
+        session?.let { s ->
+            val type = s.composition.guitarType
+            if (s.voiceGuitarType != type) {
+                // A new song, or its guitar was changed in Song Settings: its own sound again.
+                s.voiceOverride = null
+                s.voiceGuitarType = type
+            }
+            voice = s.voiceOverride ?: if (settings.voiceFollowsGuitar) type.defaultVoice else settings.defaultVoice
+        }
+        if (playback.voice != voice) playback.setVoice(voice)
+    }
+
+    /** A sound picked in the playback sheet: kept for this song until its guitar type changes. */
+    fun pickVoiceForSong(voice: GuitarVoice) {
+        val s = session
+        if (s == null) playback.setVoice(voice) else { s.voiceOverride = voice; syncVoice() }
+    }
 
     override fun onCleared() { playback.release(); recorder.stop() }
 }

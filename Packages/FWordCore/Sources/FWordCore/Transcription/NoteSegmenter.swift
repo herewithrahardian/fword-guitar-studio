@@ -207,14 +207,30 @@ public struct NoteSegmenter: Sendable {
     /// Drops blips, merges fragments of one held note and fixes legato directions.
     private func clean(_ input: [RawNote]) -> [RawNote] {
         var out: [RawNote] = []
+        // Onset of a new pluck whose first frames were too unsteady to keep as a note.
+        var reattack: Double?
         for n in input {
             if n.duration < minNoteDuration {
+                // A pluck that cut the note before it, but whose pitch wobbled at first (the new
+                // attack over the old vibration often reads an octave off for a few frames):
+                // the note that follows within a moment is this pluck, not a legato change.
+                if !n.technique.isLegatoFromPrevious, let last = out.last, n.onset - last.offset < maxGap { reattack = n.onset }
                 // A very short fragment glued to the previous note with the same pitch extends it.
                 if var last = out.last, last.pitch == n.pitch, n.onset - last.offset < maxGap {
                     last.offset = n.offset; out[out.count - 1] = last
                 }
                 continue
             }
+            if let r = reattack, n.technique == .hammerOn || n.technique == .slide, n.onset - r < 0.12 {
+                reattack = nil
+                if var last = out.last, last.offset > r { last.offset = r; out[out.count - 1] = last }
+                var note = n
+                note.onset = r
+                note.technique = .normal
+                out.append(note)
+                continue
+            }
+            reattack = nil
             if var last = out.last, last.pitch == n.pitch, n.technique == .hammerOn || n.technique == .slide {
                 // Legato "change" back to the same pitch: just one longer note.
                 last.offset = n.offset; out[out.count - 1] = last

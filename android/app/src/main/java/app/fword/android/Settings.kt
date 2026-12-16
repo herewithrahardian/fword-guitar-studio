@@ -31,6 +31,9 @@ class AppSettings(context: Context) {
         private set
     var defaultVoice by mutableStateOf(GuitarVoice.fromRaw(prefs.getString("defaultVoice", "") ?: "") ?: GuitarVoice.CLEAN)
         private set
+    /** Playback uses the sound of the song's guitar type (Overdrive Electric → overdrive, …). */
+    var voiceFollowsGuitar by mutableStateOf(prefs.getBoolean("voiceFollowsGuitar", true))
+        private set
     var countInBars by mutableIntStateOf(prefs.getInt("countInBars", 1))
         private set
     var metronomeVolume by mutableDoubleStateOf(prefs.getFloat("metronomeVolume", 0.6f).toDouble())
@@ -45,6 +48,7 @@ class AppSettings(context: Context) {
     fun updateBackendURL(v: String) { backendURL = v.trim(); prefs.edit().putString("backendURL", backendURL).apply() }
     fun updateUseCloudAI(v: Boolean) { useCloudAI = v; prefs.edit().putBoolean("useCloudAI", v).apply() }
     fun updateDefaultVoice(v: GuitarVoice) { defaultVoice = v; prefs.edit().putString("defaultVoice", v.raw).apply() }
+    fun updateVoiceFollowsGuitar(v: Boolean) { voiceFollowsGuitar = v; prefs.edit().putBoolean("voiceFollowsGuitar", v).apply() }
     fun updateCountInBars(v: Int) { countInBars = v; prefs.edit().putInt("countInBars", v).apply() }
     fun updateMetronomeVolume(v: Double) { metronomeVolume = v; prefs.edit().putFloat("metronomeVolume", v.toFloat()).apply() }
     fun updateAutoScroll(v: Boolean) { autoScroll = v; prefs.edit().putBoolean("autoScroll", v).apply() }

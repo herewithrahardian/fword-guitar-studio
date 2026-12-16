@@ -51,6 +51,11 @@ final class StudioSession {
     var selectedIDs: Set<UUID> = []
     var clipboard: NoteClip?
 
+    /// A sound picked for this song in the playback sheet (nil = the usual one).
+    var voiceOverride: GuitarVoice?
+    /// The guitar type the sound was last chosen for; a change resets the override.
+    var voiceGuitarType: GuitarType?
+
     var composition: Composition { editor.composition }
 
     init(composition: Composition, recordID: UUID?, warnings: [String] = [], localReason: String? = nil, unsaved: Bool) {
@@ -276,6 +281,7 @@ final class AppModel {
         playback.setLoopBars(nil)
         playback.setLoopEnabled(false)
         session = StudioSession(composition: composition, recordID: recordID, warnings: warnings, localReason: localReason, unsaved: unsaved)
+        syncVoice()
         playback.load(composition)
         selectedTab = .studio
     }
@@ -323,6 +329,30 @@ final class AppModel {
     /// Called after every edit so playback uses the new notes.
     func compositionDidChange() {
         guard let session else { return }
+        syncVoice()
         playback.load(session.composition)
+    }
+
+    /// The sound playback uses: the song's guitar (an Overdrive Electric Guitar song plays with
+    /// the overdrive sound, and so on), unless a sound was picked for this song in the playback
+    /// sheet or "Match the song's guitar" is off in Settings (then the Settings voice).
+    func syncVoice() {
+        var voice = settings.defaultVoice
+        if let session {
+            let type = session.composition.guitarType
+            if session.voiceGuitarType != type {
+                // A new song, or its guitar was changed in Song Settings: its own sound again.
+                session.voiceOverride = nil
+                session.voiceGuitarType = type
+            }
+            voice = session.voiceOverride ?? (settings.voiceFollowsGuitar ? type.defaultVoice : settings.defaultVoice)
+        }
+        if playback.voice != voice { playback.setVoice(voice) }
+    }
+
+    /// A sound picked in the playback sheet: kept for this song until its guitar type changes.
+    func pickVoiceForSong(_ voice: GuitarVoice) {
+        session?.voiceOverride = voice
+        if session == nil { playback.setVoice(voice) } else { syncVoice() }
     }
 }

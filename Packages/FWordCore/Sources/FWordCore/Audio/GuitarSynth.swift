@@ -1,24 +1,19 @@
 import Foundation
 
-/// Tone parameters for each guitar sound.
+/// String parameters for each guitar sound (the amp and room are in `AmpSettings`).
 struct VoiceModel: Sendable {
     var decaySeconds: Double      // T60 at 220 Hz
     var stretch: Double           // loop filter coefficient, 0 (bright) ... 0.5 (dark)
     var pickBrightness: Double    // 0 ... 1
     var pickPosition: Double      // fraction of the string length
-    var drive: Double             // 0 = clean
-    var asymmetry: Double
-    var outputGain: Double
-    var cabinetCutoff: Double
-    var bodyMix: Double
 
     static func model(for voice: GuitarVoice) -> VoiceModel {
         switch voice {
-        case .clean: VoiceModel(decaySeconds: 3.6, stretch: 0.22, pickBrightness: 0.72, pickPosition: 0.13, drive: 0, asymmetry: 0, outputGain: 0.55, cabinetCutoff: 6500, bodyMix: 0)
-        case .acoustic: VoiceModel(decaySeconds: 2.6, stretch: 0.16, pickBrightness: 0.88, pickPosition: 0.11, drive: 0, asymmetry: 0, outputGain: 0.5, cabinetCutoff: 11000, bodyMix: 0.35)
-        case .nylon: VoiceModel(decaySeconds: 2.1, stretch: 0.4, pickBrightness: 0.38, pickPosition: 0.19, drive: 0, asymmetry: 0, outputGain: 0.62, cabinetCutoff: 5000, bodyMix: 0.3)
-        case .overdrive: VoiceModel(decaySeconds: 4.2, stretch: 0.2, pickBrightness: 0.75, pickPosition: 0.12, drive: 5, asymmetry: 0.1, outputGain: 0.32, cabinetCutoff: 4600, bodyMix: 0)
-        case .distortion: VoiceModel(decaySeconds: 5.0, stretch: 0.2, pickBrightness: 0.8, pickPosition: 0.12, drive: 20, asymmetry: 0.2, outputGain: 0.22, cabinetCutoff: 3900, bodyMix: 0)
+        case .clean: VoiceModel(decaySeconds: 3.6, stretch: 0.22, pickBrightness: 0.72, pickPosition: 0.13)
+        case .acoustic: VoiceModel(decaySeconds: 2.6, stretch: 0.16, pickBrightness: 0.88, pickPosition: 0.11)
+        case .nylon: VoiceModel(decaySeconds: 2.6, stretch: 0.4, pickBrightness: 0.38, pickPosition: 0.19)
+        case .overdrive: VoiceModel(decaySeconds: 4.5, stretch: 0.22, pickBrightness: 0.7, pickPosition: 0.12)
+        case .distortion: VoiceModel(decaySeconds: 5.0, stretch: 0.24, pickBrightness: 0.62, pickPosition: 0.12)
         }
     }
 }
@@ -76,8 +71,8 @@ public final class GuitarSynth: @unchecked Sendable {
     private var offIndex = 0
     private var noteOffOrder: [Int] = []
     private var rng = SeededRandom(seed: 7)
-    // Post chain.
-    private var bodyLow = Biquad(), bodyMid = Biquad(), cabinet = Biquad(), cabinet2 = Biquad(), dcBlock = Biquad(), preHP = Biquad()
+    // Body or amp, cabinet and room.
+    private let amp: AmpChain
     // Click (metronome / count-in) oscillator.
     private var clickPhase = 0.0, clickFreq = 1500.0, clickRemaining = 0, clickLength = 1
     private let lock = NSLock()
@@ -86,6 +81,11 @@ public final class GuitarSynth: @unchecked Sendable {
     public private(set) var position = 0
     public private(set) var isPlaying = false
     public private(set) var finished = false
+    /// The small room reverb after the amp. Tests that analyse the notes switch it off.
+    var roomEnabled: Bool {
+        get { amp.roomEnabled }
+        set { lock.lock(); amp.roomEnabled = newValue; lock.unlock() }
+    }
     public var guitarVolume: Double = 0.9
     public var metronomeVolume: Double = 0.6
 
@@ -94,26 +94,17 @@ public final class GuitarSynth: @unchecked Sendable {
         self.voice = voice
         self.model = VoiceModel.model(for: voice)
         strings = (0..<6).map { _ in StringVoice() }
+        amp = AmpChain(sampleRate: sampleRate, voice: voice)
         noteOffOrder.reserveCapacity(4096)
-        configureFilters()
     }
 
     deinit { strings.forEach { $0.deallocate() } }
-
-    private func configureFilters() {
-        bodyLow = Biquad(.bandpass, frequency: 110, q: 1.6, sampleRate: sampleRate)
-        bodyMid = Biquad(.bandpass, frequency: 240, q: 1.4, sampleRate: sampleRate)
-        cabinet = Biquad(.lowpass, frequency: model.cabinetCutoff, q: 0.75, sampleRate: sampleRate)
-        cabinet2 = Biquad(.lowpass, frequency: model.cabinetCutoff * 1.3, q: 0.6, sampleRate: sampleRate)
-        dcBlock = Biquad(.highpass, frequency: 70, q: 0.7, sampleRate: sampleRate)
-        preHP = Biquad(.highpass, frequency: 140, q: 0.7, sampleRate: sampleRate)
-    }
 
     public func setVoice(_ v: GuitarVoice) {
         lock.lock(); defer { lock.unlock() }
         voice = v
         model = VoiceModel.model(for: v)
-        configureFilters()
+        amp.setVoice(v)
     }
 
     /// Loads a schedule and rewinds to the count-in (or to `startPosition`).
@@ -121,6 +112,7 @@ public final class GuitarSynth: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         schedule = s
         for i in strings.indices { strings[i].silence() }
+        amp.reset()
         noteOffOrder = s.notes.indices.sorted { s.notes[$0].endSample < s.notes[$1].endSample }
         seekLocked(to: startPosition ?? -s.countInSamples)
         finished = false
@@ -256,28 +248,27 @@ public final class GuitarSynth: @unchecked Sendable {
         clickPhase = 0
     }
 
-    private func process(_ x: Double) -> Double {
-        var y = x
-        if model.bodyMix > 0 {
-            y += (bodyLow.process(x) * 1.8 + bodyMid.process(x)) * model.bodyMix
-        }
-        if model.drive > 0 {
-            let pre = preHP.process(y) * model.drive
-            y = tanh(pre + model.asymmetry) - tanh(model.asymmetry)
-            y = cabinet2.process(cabinet.process(y))
-        } else {
-            y = cabinet.process(y)
-        }
-        y = dcBlock.process(y)
-        return y * model.outputGain
-    }
+    @inline(__always)
+    private func process(_ x: Double) -> Double { amp.process(x) }
 
     private func frequency(_ midi: Double) -> Double { 440 * pow(2, (midi - 69) / 12) }
 
-    private func loopGain(pitch: Double, seconds: Double) -> Double {
+    /// Feedback gain and loop-filter amount for a note. The fundamental dies away in `seconds`
+    /// (shorter for higher notes, as on a real string). The loop lowpass loses a little on every
+    /// round trip, which on high notes is many trips a second: there it is eased off so a high
+    /// note sings as long as it should, and the rest of its loss is made up in the gain.
+    private func stringLoop(pitch: Double, seconds: Double, stretch: Double) -> (gain: Double, stretch: Double) {
         let f = frequency(pitch)
         let t60 = seconds * pow(220 / f, 0.35)
-        return pow(0.001, 1 / (max(0.02, t60) * f))
+        let target = pow(0.001, 1 / (max(0.02, t60) * f))
+        let oneMinusCos = 1 - cos(2 * Double.pi * f / sampleRate)
+        // Largest stretch whose loss at f stays under 70 % of the loss this note may have.
+        let allowed = 0.7 * (1 - target * target)
+        let k = allowed / (2 * max(1e-9, oneMinusCos))
+        let maxStretch = k >= 0.25 ? 0.5 : (1 - (1 - 4 * k).squareRoot()) / 2
+        let s = min(stretch, maxStretch)
+        let filter = (1 - 2 * s * (1 - s) * oneMinusCos).squareRoot()
+        return (min(0.99995, target / filter), s)
     }
 
     private func muteGain(for v: StringVoice, seconds: Double) -> Double {
@@ -295,8 +286,9 @@ public final class GuitarSynth: @unchecked Sendable {
         var v = strings[idx]
         let pitch = Double(n.pitch)
         let palm = n.technique == .palmMute
-        v.stretch = palm ? 0.45 : model.stretch
-        v.loopGain = loopGain(pitch: pitch, seconds: palm ? 0.28 : model.decaySeconds)
+        let loop = stringLoop(pitch: pitch, seconds: palm ? 0.28 : model.decaySeconds, stretch: palm ? 0.45 : model.stretch)
+        v.stretch = loop.stretch
+        v.loopGain = loop.gain
         v.muting = false
         v.noteAge = 0
         v.noteID = n.noteID
@@ -375,13 +367,17 @@ public final class GuitarSynth: @unchecked Sendable {
         }
         v.noteAge += 1
         let period = sampleRate / frequency(pitch)
-        let delay = max(2, min(Double(StringVoice.bufferSize - 2), period - v.stretch))
+        let delay = max(3, min(Double(StringVoice.bufferSize - 3), period - v.stretch))
         let readPos = Double(v.write) - delay
         let base = Int(floor(readPos))
-        let frac = readPos - Double(base)
-        let i0 = (base + StringVoice.bufferSize * 2) % StringVoice.bufferSize
-        let i1 = (i0 + 1) % StringVoice.bufferSize
-        let read = v.buffer[i0] * (1 - frac) + v.buffer[i1] * frac
+        let d = readPos - Double(base)
+        // Cubic Lagrange interpolation: an exact fractional delay that, unlike a straight line
+        // between two samples, does not dull the tone on every round trip.
+        let mask = StringVoice.bufferSize - 1
+        let i0 = (base + StringVoice.bufferSize * 2) & mask
+        let xm1 = v.buffer[(i0 - 1) & mask], x0 = v.buffer[i0], x1 = v.buffer[(i0 + 1) & mask], x2 = v.buffer[(i0 + 2) & mask]
+        let dm1 = d - 1, dm2 = d - 2, dp1 = d + 1
+        let read = -d * dm1 * dm2 / 6 * xm1 + dp1 * dm1 * dm2 / 2 * x0 - dp1 * d * dm2 / 2 * x1 + dp1 * d * dm1 / 6 * x2
         let filtered = (1 - v.stretch) * read + v.stretch * v.lastRead
         v.lastRead = read
         let g = v.muting ? v.muteGain : v.loopGain

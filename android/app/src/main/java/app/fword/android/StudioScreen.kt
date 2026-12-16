@@ -291,7 +291,9 @@ private fun PlaybackSettingsSheet(vm: AppViewModel, c: Composition, onDismiss: (
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = FColors.surface) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 32.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Playback", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Choice("Guitar voice", GuitarVoice.entries, p.voice, { it.displayName }) { p.setVoice(it) }
+            Choice("Guitar voice", GuitarVoice.entries, p.voice, { it.displayName }, tag = "voicePicker") { vm.pickVoiceForSong(it) }
+            Text("This song is for ${c.guitarType.displayName}, so it normally plays with the ${c.guitarType.defaultVoice.displayName} sound. A sound picked here stays for this song until its guitar type changes.",
+                fontSize = 12.sp, color = FColors.textSecondary)
             LabeledSlider("Volume", p.volume.toFloat(), 0f..1f, "${(p.volume * 100).toInt()}%") { p.setVolume(it.toDouble()) }
             LabeledSlider("Playback speed", p.speed.toFloat(), 0.5f..1.5f, "${(p.speed * 100).toInt()}%", steps = 19) { p.setSpeed(it.toDouble()) }
             Choice("Count-in", listOf(0, 1, 2), p.countInBars, { if (it == 0) "Off" else "$it bar${if (it > 1) "s" else ""}" }) { p.setCountInBars(it) }

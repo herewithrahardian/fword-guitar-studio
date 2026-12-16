@@ -5,7 +5,7 @@ struct Biquad: Sendable {
     var b0 = 1.0, b1 = 0.0, b2 = 0.0, a1 = 0.0, a2 = 0.0
     var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0
 
-    enum Kind { case lowpass, highpass, bandpass, peak(gainDB: Double) }
+    enum Kind { case lowpass, highpass, bandpass, peak(gainDB: Double), lowpass1, highpass1 }
 
     init() {}
 
@@ -24,6 +24,12 @@ struct Biquad: Sendable {
         case .bandpass:
             b0 = alpha; b1 = 0; b2 = -alpha
             a0 = 1 + alpha; a1 = -2 * cosw; a2 = 1 - alpha
+        case .lowpass1, .highpass1:
+            // First-order (6 dB/octave) sections by the bilinear transform; q is not used.
+            let k = tan(w0 / 2)
+            a0 = 1 + k; a1 = k - 1; a2 = 0
+            if case .lowpass1 = kind { b0 = k; b1 = k } else { b0 = 1; b1 = -1 }
+            b2 = 0
         case .peak(let g):
             let A = pow(10, g / 40)
             b0 = 1 + alpha * A; b1 = -2 * cosw; b2 = 1 - alpha * A

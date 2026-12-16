@@ -51,6 +51,8 @@ class MainActivity : ComponentActivity() {
 fun AppRoot(vm: AppViewModel) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(vm.message) { vm.message?.let { snackbar.showSnackbar(it); vm.message = null } }
+    // A message belongs to the screen it came from: switching tabs clears it so it never covers that tab's buttons.
+    LaunchedEffect(vm.tab) { snackbar.currentSnackbarData?.dismiss() }
     Scaffold(
         // Test tags double as resource ids so the release build can be driven with UiAutomator in CI.
         modifier = Modifier.semantics { testTagsAsResourceId = true },

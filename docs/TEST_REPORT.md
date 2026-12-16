@@ -13,9 +13,9 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS | **92 tes, 0 gagal** (Linux; CI belum berjalan untuk versi ini, lihat riwayat) |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS | **100 tes, 0 gagal** (Linux; hasil CI macOS untuk versi ini di riwayat di bawah) |
 | Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `98b854f`: build berhasil · 12 tes app + 3 tur UI, 0 gagal · IPA dibuat. **Versi ini (mode Edit, sheet reader, tur UI `testSheetEditor`) belum dikompilasi untuk iOS**: Xcode hanya ada di CI, dan CI belum berjalan. |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **87 tes, 0 gagal** (Linux) |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **95 tes, 0 gagal** (Linux) |
 | Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux) · aplikasi + tes instrumentasi dikompilasi di Linux · versi `98b854f`: tur UI dan smoke test lolos. Tur UI baru `sheetEditor` **belum dijalankan** (butuh emulator di CI). |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **46 tes, 0 gagal** (Linux) |
 | Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** tanpa Demucs (Linux dan CI `98b854f`). Tes Demucs sungguhan dengan model 6 sumber **gagal** di `98b854f` (recall 0,55 < 0,6 pada lagu sintetis + strum, stem `other`); tes diubah di `54e1d16` tetapi CI tidak berjalan (jatah GitHub Actions habis), jadi tes Demucs dan end-to-end untuk model `htdemucs_6s` **belum terverifikasi**. |
@@ -32,6 +32,7 @@ Lingkungan:
 | `6b4b61c` | **Lolos** (51 tes) | Bug tampilan diperbaiki. |
 | `98b854f` | **Lolos**: 59 tes core (macOS), tes app + tur UI di simulator, IPA dibuat | Generator lokal yang lebih "Barat" (dari `9165b60`) dan mode Full band di perangkat. Tur UI memeriksa Full band tanpa server (rekam & impor aktif; unggah server nonaktif). Tes core di macOS berjalan dalam mode debug (suite transkripsi ±10 menit); sejak `54e1d16` memakai `-c release`. |
 | `54e1d16` | **Tidak berjalan** | GitHub tidak memulai job: *"recent account payments have failed or your spending limit needs to be increased"* (jatah Actions akun habis). Perubahan: hanya workflow CI dan tes transcriber. |
+| `318eee2` | **Tidak berjalan** | Repo sekarang publik (menit Actions gratis), tetapi job macOS tidak mendapat runner: *"The job was not acquired by Runner of type hosted even after multiple attempts"* (kapasitas runner macOS GitHub, bukan kode). Kode mode Edit belum dikompilasi untuk iOS. |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -39,6 +40,11 @@ Lingkungan:
 2. Not yang dipilih tidak diberi highlight di notasi (hanya rest yang di-highlight).
 3. Not yang sangat tinggi menabrak label section (mis. "CHORUS") dan bisa keluar dari batas sistem. Sekarang tiap baris notasi menambah ruang di atas paranada sesuai not tertingginya.
 4. Placeholder alamat server di Settings tampil sebagai link biru (SwiftUI mengubah URL di teks menjadi link). Sekarang memakai teks verbatim.
+
+## Bug yang dilaporkan pengguna (sudah diperbaiki)
+
+1. **Memilih Overdrive, suaranya tetap clean.** Penyebab: jenis gitar lagu (mis. *Overdrive Electric Guitar* di Generate) tidak pernah dipakai untuk memilih suara playback; playback selalu memakai voice default di Settings (Clean). Sekarang suara mengikuti jenis gitar lagu (iPhone & Android), bisa diganti per lagu di lembar playback, dan di Settings ada pilihan "Match the song's guitar". Tur UI Android memeriksa: setelah generate preset Prog Shred (gitar distortion) voice = distortion; pilih Nylon → nylon; ganti gitar ke Overdrive Electric → overdrive.
+2. **Suara overdrive/distortion lama kurang bagus**: dulu hanya satu `tanh` + low-pass, tanpa kabinet, dan nada tinggi mati terlalu cepat. Sekarang ada rantai pedal → amp (oversampling 4×) → EQ → kabinet → reverb, plus model senar dengan interpolasi Lagrange (lihat kelompok tes "Nada gitar"). Nilai diatur dengan pengukuran (crest factor, sustain, spektrum, alias), bukan didengar manusia.
 
 ## Tur UI (`UITests/ScreenshotTourTests.swift`)
 
@@ -74,8 +80,9 @@ Aplikasi debug sungguhan, dengan izin mikrofon diberikan:
 6. Menu → **Save to Library** → lagu muncul di My Library.
 7. Generate → Audio → Voice → **Record** 2,5 detik dari mikrofon emulator → **Stop** → **Transcribe** → proses selesai (melodi atau pesan "tidak ada not").
 8. Panel Full song dan Link tanpa server; Settings; Home menampilkan lagu terakhir.
+9. Generate dengan preset Prog Shred (gitar distortion) → suara playback = distortion; pilih Nylon di lembar playback → nylon; ganti gitar lagu ke Overdrive Electric → overdrive.
 
-Tur kedua `sheetEditor` (baru, belum dijalankan di CI): Library → **New blank sheet** → mode Edit → ketik fret 5 dan 7 di senar 3 (dua not 1/8 di tick 0 dan 24, kursor pindah ke 48) → mundur dua kali → **10+ 2** menulis fret 12 → **Undo** kembali ke fret 5 → ketuk garis tengah paranada di ketukan 2 → not B3 (MIDI 59) tertulis di tick 48 → Select + Copy + Done → **Paste** muncul → Song settings → Apply → keluar mode Edit (panel hilang) → MusicXML hasil ekspor lagu ini diimpor lewat ViewModel → lagu baru berlabel *Imported* dengan pitch yang sama. Pemilih file sistem (SAF) tidak dikendalikan tes.
+Tur kedua `sheetEditor` (gagal di `318eee2`, lihat riwayat CI): Library → **New blank sheet** → mode Edit → ketik fret 5 dan 7 di senar 3 (dua not 1/8 di tick 0 dan 24, kursor pindah ke 48) → mundur dua kali → **10+ 2** menulis fret 12 → **Undo** kembali ke fret 5 → ketuk garis tengah paranada di ketukan 2 → not B3 (MIDI 59) tertulis di tick 48 → Select + Copy + Done → **Paste** muncul → Song settings → Apply → keluar mode Edit (panel hilang) → MusicXML hasil ekspor lagu ini diimpor lewat ViewModel → lagu baru berlabel *Imported* dengan pitch yang sama. Pemilih file sistem (SAF) tidak dikendalikan tes.
 
 ### Smoke test build release (`android/ci/emulator-tests.sh`)
 
@@ -92,10 +99,11 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `34807b8` | **Semua lolos**: 51 + 11 tes JVM, tur UI, smoke test release, logcat bersih | Sertifikat tanda tangan sama dengan run sebelumnya (kunci tetap berfungsi). |
 | `9165b60` | 54 + 11 tes JVM dan tur UI lolos; smoke test release gagal di langkah pertama | Tab Generate tidak ditemukan dalam 30 detik setelah aplikasi dibuka; tidak ada crash di logcat. Run berikutnya dengan kode yang sama ditambah perubahan baru lolos, jadi ini dianggap emulator yang lambat/flaky. |
 | `98b854f` | **Semua lolos**: 55 + 11 tes JVM, tur UI (termasuk Full band tanpa server), smoke test release, logcat bersih | Sertifikat tetap `76fc6f2b…`. |
+| `318eee2` | Build, 87 + 11 tes JVM dan smoke test release lolos; **tur UI gagal** | Tur `appTour`: snackbar "Saved to My Library" masih menutupi tombol **Generate** setelah pindah tab (sekarang snackbar ditutup setiap kali tab berganti). Tur `sheetEditor`: tombol **Done** di baris pilihan ada di luar layar (baris bisa digeser ke samping), jadi tombol Paste tidak pernah muncul; screenshot juga menunjukkan label keypad terpotong ("Aut", "Res"). Sekarang Done ada di depan, Paste dan Select di depan baris aksi, dan tombol keypad lebih rapat. |
 
-## Tes mesin inti Swift (92)
+## Tes mesin inti Swift (100)
 
-Port Kotlin (`android/core`, 87 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 95 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
@@ -106,11 +114,12 @@ Port Kotlin (`android/core`, 87 tes) memakai kelompok yang sama; beberapa kasus 
 | Editor (8) | edit di notasi mengubah TAB; edit di TAB mengubah pitch; fret tidak valid ditolak; tambah/hapus/geser; monofoni dipaksakan; aturan teknik; ganti tuning memetakan ulang; undo/redo |
 | Layout notasi (4) | setiap bar penuh & setiap not tampil dengan durasi benar; tie melewati barline; accidental & triplet; posisi playhead monoton |
 | Audio (3) | render offline semua voice terdengar & tanpa clipping/NaN; pitch not sintetis A3 = 220 Hz ±4; jadwal loop, count-in, hanya gitar (+ klik metronom opsional) |
+| Nada gitar (7) | overdrive & distortion benar-benar terdistorsi: crest factor > 5 dB di bawah clean, sustain (1,0–1,5 s) > 10 dB lebih panjang dari clean, distortion lebih jenuh dari overdrive; fundamental tidak hilang (relatif terhadap clean) dan harmonik atas ada; nada tinggi E6 turun < 45 dB dalam 0,9 s di semua voice; tidak ada alias di antara harmonik (< −40 dB dari nada); kenyaringan antar voice dalam 8 dB; limiter tidak pernah > 1,0 dan transparan di bawah 0,8; jenis gitar → voice (Overdrive Electric → overdrive, Classical Nylon → nylon, dst.) |
 | Ekspor (3) | MIDI round-trip (jumlah not, tempo, birama, program gitar); MusicXML well-formed, jumlah not dan total durasi per staff cocok; header & panjang WAV |
 | Kontrak AI (4) | round-trip lagu ↔ kontrak; contoh event dari spesifikasi; output AI buruk diperbaiki atau ditolak; request membawa rentang yang bisa dimainkan |
 | Impor partitur (12) | round-trip MusicXML ekspor → impor (4/4, 6/8, capo, Drop D, bend 1½) dengan pitch, waktu, durasi, teknik dan senar/fret identik; octave TAB vs notasi dikoreksi; fixture gaya MuseScore (pickup, triplet, tie, akor → nada teratas, rehearsal mark → section verse/chorus, DOCTYPE dengan DTD eksternal tidak diunduh); fixture TAB saja (senar/fret dipertahankan; H, P, bend, P.M., slide); `.mxl` (ZIP deflate) dan vektor uji dekoder inflate (stored, fixed, dynamic); lagu panjang 80 bar; round-trip MIDI; MIDI yang dimainkan langsung dikuantisasi ke 1/16; Drop D dari nada terendah; pesan jelas untuk Guitar Pro, PDF/foto, XML rusak, file tanpa not |
 | Edit fleksibel (12) | ketik fret di kursor (not baru, ganti not yang ada dengan panjang tetap, memotong not yang masih berbunyi, muat sebelum not berikut); tulis pitch dari paranada; durasi menimpa not berikut; hapus/transpose/langkah skala/geser banyak not (posisi fret dipertahankan bila masih valid); copy/paste not dan bar (bar baru ditambah otomatis), duplikat; sisip/hapus/duplikat bar (section ikut bergeser) sebagai satu langkah undo; ganti key dengan/tanpa transpose; ganti birama (not tetap di waktunya); ganti gitar (bend dibatasi); geometri ketukan: x ↔ tick (`tick(forX:)` kebalikan `x(forTick:)`), garis/spasi paranada → pitch sesuai key signature |
-| Transkripsi (12) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah; suara dipindah ke rentang gitar; diam & noise → tidak ada not (juga di mode full band); lead gitar diikuti di mix band sintetis (lead overdrive + bass + akor rhythm di-strum + drum, 4 tempo; rata-rata P > 0,85, R > 0,78; Swift 0,94/0,85, Kotlin 0,91/0,87); menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
+| Transkripsi (13) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah (petikan ulang yang sesaat terbaca oktaf lain tidak lagi digabung menjadi legato); suara dipindah ke rentang gitar; diam & noise → tidak ada not (juga di mode full band); lead gitar diikuti di mix band sintetis kering (lead + bass + akor rhythm di-strum + drum, 4 tempo; rata-rata P > 0,85, R > 0,75; Swift 0,92/0,78, Kotlin 0,97/0,84); lead overdrive sungguhan + reverb di mix yang sama (P > 0,6, R > 0,55; Swift 0,75/0,69, Kotlin 0,85/0,72); menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
 
 ## Tes aplikasi iPhone (12)
 
@@ -145,7 +154,7 @@ Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikode
 ## Belum dites
 
 1. **Perangkat fisik** — iPhone dites di simulator, Android di emulator. Belum ada yang memasang aplikasi di perangkat sungguhan.
-2. **Suara** — playback berjalan di simulator dan emulator (playhead bergerak), tetapi suaranya tidak didengar oleh manusia; latensi dan interupsi audio (telepon, headphone dicabut) belum dicoba.
+2. **Suara** — playback berjalan di simulator dan emulator (playhead bergerak), dan nada diukur oleh tes, tetapi suaranya belum dinilai oleh pendengar di perangkat sungguhan (speaker iPhone/HP, headphone); latensi dan interupsi audio (telepon, headphone dicabut) belum dicoba.
 7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51).
 8. **Link sungguhan** — endpoint oEmbed YouTube/TikTok/Spotify dll. hanya dites dengan jawaban tiruan.
 9. **Android: impor file dan share sheet** — pemilih file dan menu bagikan sistem tidak dikendalikan oleh tes; dekode MediaCodec belum dijalankan oleh tes.

@@ -116,7 +116,7 @@ struct EditInputPanel: View {
                 .disabled(maxFret < 10)
             key("20+", "Frets 20 to 24", selected: tens == 20) { tens = tens == 20 ? nil : 20 }
                 .disabled(maxFret < 20)
-            key(session.autoAdvance ? "Auto ▶" : "Stay", session.autoAdvance ? "Auto advance on" : "Auto advance off",
+            key(session.autoAdvance ? "Auto" : "Stay", session.autoAdvance ? "Auto advance on" : "Auto advance off",
                 selected: session.autoAdvance) { session.autoAdvance.toggle() }
         }
     }
@@ -132,6 +132,13 @@ struct EditInputPanel: View {
         let note = session.noteAtCursor
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
+                if session.clipboard != nil {
+                    key("Paste", "Paste at cursor") { paste() }
+                }
+                key("Select", "Select notes", selected: session.selectMode) {
+                    session.selectMode = true
+                    if let n = note { session.selectedIDs.insert(n.id) }
+                }
                 key("Rest", "Rest here") { session.restAtCursor() }
                 key("⌫", "Delete note") {
                     if let n = note { session.edit { try $0.delete(noteID: n.id) } }
@@ -140,14 +147,7 @@ struct EditInputPanel: View {
                 key("−½", "Semitone down") { transposeCursorNote(-1) }.disabled(note == nil)
                 key("+½", "Semitone up") { transposeCursorNote(1) }.disabled(note == nil)
                 techniqueMenu(note)
-                key("Select", "Select notes", selected: session.selectMode) {
-                    session.selectMode = true
-                    if let n = note { session.selectedIDs.insert(n.id) }
-                }
                 barMenu
-                if session.clipboard != nil {
-                    key("Paste", "Paste at cursor") { paste() }
-                }
             }
         }
         .scrollIndicators(.hidden)
@@ -218,6 +218,7 @@ struct EditInputPanel: View {
         let ids = session.actionIDs
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
+                key("Done", "Finish selecting", selected: true) { session.selectMode = false; session.selectedIDs = [] }
                 Text("\(session.selectedIDs.count) selected")
                     .font(.caption.weight(.bold)).foregroundStyle(Theme.accent)
                     .frame(minWidth: 70)
@@ -245,7 +246,6 @@ struct EditInputPanel: View {
                 key("◀", "Move selection earlier") { session.edit { try $0.move(noteIDs: ids, deltaTicks: -Ticks.sixteenth) } }
                 key("▶", "Move selection later") { session.edit { try $0.move(noteIDs: ids, deltaTicks: Ticks.sixteenth) } }
                 key("All", "Select all") { session.selectedIDs = Set(session.composition.notes.map(\.id)) }
-                key("Done", "Finish selecting", selected: true) { session.selectMode = false; session.selectedIDs = [] }
             }
         }
         .scrollIndicators(.hidden)
@@ -288,6 +288,7 @@ struct EditInputPanel: View {
         Text(label)
             .font(.system(size: accent ? 17 : 14, weight: .bold, design: accent ? .rounded : .default))
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .frame(minWidth: 40, maxWidth: accent ? .infinity : nil, minHeight: 36)
             .padding(.horizontal, accent ? 0 : 6)
             .background(selected ? Theme.accent : Theme.surfaceHigh, in: RoundedRectangle(cornerRadius: 9, style: .continuous))

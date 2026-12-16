@@ -56,11 +56,16 @@ struct SettingsView: View {
                     Text("Cloud AI runs on your own F WORD server (see docs/BACKEND.md). The Anthropic API key lives only on that server — never in this app. The optional access token is your server's own password, stored in the iOS Keychain.\n\nWhen Cloud AI is off, not configured or unreachable, F WORD uses its Local Generator: an offline, rule-based algorithm. Songs always show which one made them.")
                 }
 
-                Section("Playback defaults") {
-                    Picker("Guitar voice", selection: Binding(get: { settings.defaultVoice }, set: {
-                        settings.setDefaultVoice($0); model.playback.setVoice($0)
-                    })) {
-                        ForEach(GuitarVoice.allCases) { Text($0.displayName).tag($0) }
+                Section {
+                    Toggle("Match the song's guitar", isOn: Binding(get: { settings.voiceFollowsGuitar }, set: {
+                        settings.setVoiceFollowsGuitar($0); model.syncVoice()
+                    }))
+                    if !settings.voiceFollowsGuitar {
+                        Picker("Guitar voice", selection: Binding(get: { settings.defaultVoice }, set: {
+                            settings.setDefaultVoice($0); model.syncVoice()
+                        })) {
+                            ForEach(GuitarVoice.allCases) { Text($0.displayName).tag($0) }
+                        }
                     }
                     Picker("Count-in", selection: Binding(get: { settings.countInBars }, set: {
                         settings.setCountInBars($0); model.playback.setCountInBars($0)
@@ -73,6 +78,12 @@ struct SettingsView: View {
                         settings.setMetronomeVolume($0); model.playback.setMetronomeVolume($0)
                     }), range: 0...1, format: { "\(Int($0 * 100))%" })
                     Toggle("Auto-scroll with playhead", isOn: Binding(get: { settings.autoScroll }, set: { settings.setAutoScroll($0) }))
+                } header: {
+                    Text("Playback defaults")
+                } footer: {
+                    Text(settings.voiceFollowsGuitar
+                         ? "Each song plays with the sound of its guitar type: Overdrive Electric Guitar sounds overdriven, Classical Nylon sounds like nylon, and so on. Change a song's guitar in Song Settings, or try another sound for one song in the playback sheet (the slider button in the Studio)."
+                         : "Every song plays with the voice chosen here. A sound picked in the playback sheet applies to that song only.")
                 }
 
                 Section("Score") {

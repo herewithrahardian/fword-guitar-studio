@@ -12,14 +12,17 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
-import kotlin.math.tanh
 
 /** RBJ biquad filter (Direct Form I). */
 class Biquad {
     private var b0 = 1.0; private var b1 = 0.0; private var b2 = 0.0; private var a1 = 0.0; private var a2 = 0.0
     private var x1 = 0.0; private var x2 = 0.0; private var y1 = 0.0; private var y2 = 0.0
 
-    sealed class Kind { object Lowpass : Kind(); object Highpass : Kind(); object Bandpass : Kind(); data class Peak(val gainDB: Double) : Kind() }
+    sealed class Kind {
+        object Lowpass : Kind(); object Highpass : Kind(); object Bandpass : Kind(); data class Peak(val gainDB: Double) : Kind()
+        /** First-order (6 dB/octave) sections; q is not used. */
+        object Lowpass1 : Kind(); object Highpass1 : Kind()
+    }
 
     constructor()
     constructor(kind: Kind, frequency: Double, q: Double, sampleRate: Double) {
@@ -31,6 +34,11 @@ class Biquad {
             Kind.Lowpass -> { nb0 = (1 - cosw) / 2; nb1 = 1 - cosw; nb2 = (1 - cosw) / 2; a0 = 1 + alpha; na1 = -2 * cosw; na2 = 1 - alpha }
             Kind.Highpass -> { nb0 = (1 + cosw) / 2; nb1 = -(1 + cosw); nb2 = (1 + cosw) / 2; a0 = 1 + alpha; na1 = -2 * cosw; na2 = 1 - alpha }
             Kind.Bandpass -> { nb0 = alpha; nb1 = 0.0; nb2 = -alpha; a0 = 1 + alpha; na1 = -2 * cosw; na2 = 1 - alpha }
+            Kind.Lowpass1, Kind.Highpass1 -> {
+                val k = kotlin.math.tan(w0 / 2)
+                a0 = 1 + k; na1 = k - 1; na2 = 0.0; nb2 = 0.0
+                if (kind == Kind.Lowpass1) { nb0 = k; nb1 = k } else { nb0 = 1.0; nb1 = -1.0 }
+            }
             is Kind.Peak -> {
                 val a = 10.0.pow(kind.gainDB / 40)
                 nb0 = 1 + alpha * a; nb1 = -2 * cosw; nb2 = 1 - alpha * a; a0 = 1 + alpha / a; na1 = -2 * cosw; na2 = 1 - alpha / a
@@ -126,17 +134,15 @@ class PlaybackSchedule(c: Composition, options: PlaybackOptions, val sampleRate:
     val durationSeconds: Double get() = regionLengthSamples / sampleRate
 }
 
-private class VoiceModel(
-    val decaySeconds: Double, val stretch: Double, val pickBrightness: Double, val pickPosition: Double,
-    val drive: Double, val asymmetry: Double, val outputGain: Double, val cabinetCutoff: Double, val bodyMix: Double,
-) {
+/** String parameters for each guitar sound (the amp and room are in [AmpSettings]). */
+private class VoiceModel(val decaySeconds: Double, val stretch: Double, val pickBrightness: Double, val pickPosition: Double) {
     companion object {
         fun of(v: GuitarVoice) = when (v) {
-            GuitarVoice.CLEAN -> VoiceModel(3.6, 0.22, 0.72, 0.13, 0.0, 0.0, 0.55, 6500.0, 0.0)
-            GuitarVoice.ACOUSTIC -> VoiceModel(2.6, 0.16, 0.88, 0.11, 0.0, 0.0, 0.5, 11000.0, 0.35)
-            GuitarVoice.NYLON -> VoiceModel(2.1, 0.4, 0.38, 0.19, 0.0, 0.0, 0.62, 5000.0, 0.3)
-            GuitarVoice.OVERDRIVE -> VoiceModel(4.2, 0.2, 0.75, 0.12, 5.0, 0.1, 0.32, 4600.0, 0.0)
-            GuitarVoice.DISTORTION -> VoiceModel(5.0, 0.2, 0.8, 0.12, 20.0, 0.2, 0.22, 3900.0, 0.0)
+            GuitarVoice.CLEAN -> VoiceModel(3.6, 0.22, 0.72, 0.13)
+            GuitarVoice.ACOUSTIC -> VoiceModel(2.6, 0.16, 0.88, 0.11)
+            GuitarVoice.NYLON -> VoiceModel(2.6, 0.4, 0.38, 0.19)
+            GuitarVoice.OVERDRIVE -> VoiceModel(4.5, 0.22, 0.7, 0.12)
+            GuitarVoice.DISTORTION -> VoiceModel(5.0, 0.24, 0.62, 0.12)
         }
     }
 }
@@ -179,8 +185,8 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
     private var offIndex = 0
     private var noteOffOrder: IntArray = IntArray(0)
     private val rng = SeededRandom(7)
-    private var bodyLow = Biquad(); private var bodyMid = Biquad(); private var cabinet = Biquad()
-    private var cabinet2 = Biquad(); private var dcBlock = Biquad(); private var preHP = Biquad()
+    // Body or amp, cabinet and room.
+    private val amp = AmpChain(sampleRate, voice)
     private var clickPhase = 0.0; private var clickFreq = 1500.0; private var clickRemaining = 0; private var clickLength = 1
     private val lock = ReentrantLock()
 
@@ -190,27 +196,21 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         private set
     @Volatile var finished = false
         private set
+    /** The small room reverb after the amp. Tests that analyse the notes switch it off. */
+    internal var roomEnabled: Boolean
+        get() = amp.roomEnabled
+        set(value) = locked { amp.roomEnabled = value }
     @Volatile var guitarVolume = 0.9
     @Volatile var metronomeVolume = 0.6
 
-    init { configureFilters() }
-
-    private fun configureFilters() {
-        bodyLow = Biquad(Biquad.Kind.Bandpass, 110.0, 1.6, sampleRate)
-        bodyMid = Biquad(Biquad.Kind.Bandpass, 240.0, 1.4, sampleRate)
-        cabinet = Biquad(Biquad.Kind.Lowpass, model.cabinetCutoff, 0.75, sampleRate)
-        cabinet2 = Biquad(Biquad.Kind.Lowpass, model.cabinetCutoff * 1.3, 0.6, sampleRate)
-        dcBlock = Biquad(Biquad.Kind.Highpass, 70.0, 0.7, sampleRate)
-        preHP = Biquad(Biquad.Kind.Highpass, 140.0, 0.7, sampleRate)
-    }
-
     private inline fun <T> locked(block: () -> T): T { lock.lock(); try { return block() } finally { lock.unlock() } }
 
-    fun setVoice(v: GuitarVoice) = locked { voice = v; model = VoiceModel.of(v); configureFilters() }
+    fun setVoice(v: GuitarVoice) = locked { voice = v; model = VoiceModel.of(v); amp.setVoice(v) }
 
     fun load(s: PlaybackSchedule, startPosition: Int? = null) = locked {
         schedule = s
         strings.forEach { it.silence() }
+        amp.reset()
         noteOffOrder = s.notes.indices.sortedBy { s.notes[it].endSample }.toIntArray()
         seekLocked(startPosition ?: -s.countInSamples)
         finished = false
@@ -320,26 +320,28 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         clickPhase = 0.0
     }
 
-    private fun process(x: Double): Double {
-        var y = x
-        if (model.bodyMix > 0) y += (bodyLow.process(x) * 1.8 + bodyMid.process(x)) * model.bodyMix
-        if (model.drive > 0) {
-            val pre = preHP.process(y) * model.drive
-            y = tanh(pre + model.asymmetry) - tanh(model.asymmetry)
-            y = cabinet2.process(cabinet.process(y))
-        } else {
-            y = cabinet.process(y)
-        }
-        y = dcBlock.process(y)
-        return y * model.outputGain
-    }
+    private fun process(x: Double): Double = amp.process(x)
 
     private fun frequency(midi: Double) = 440 * 2.0.pow((midi - 69) / 12)
 
-    private fun loopGain(pitch: Double, seconds: Double): Double {
+    /**
+     * Feedback gain and loop-filter amount for a note. The fundamental dies away in `seconds`
+     * (shorter for higher notes, as on a real string). The loop lowpass loses a little on every
+     * round trip, which on high notes is many trips a second: there it is eased off so a high note
+     * sings as long as it should, and the rest of its loss is made up in the gain.
+     */
+    private fun stringLoop(pitch: Double, seconds: Double, stretch: Double): Pair<Double, Double> {
         val f = frequency(pitch)
         val t60 = seconds * (220 / f).pow(0.35)
-        return 0.001.pow(1 / (max(0.02, t60) * f))
+        val target = 0.001.pow(1 / (max(0.02, t60) * f))
+        val oneMinusCos = 1 - cos(2 * PI * f / sampleRate)
+        // Largest stretch whose loss at f stays under 70 % of the loss this note may have.
+        val allowed = 0.7 * (1 - target * target)
+        val k = allowed / (2 * max(1e-9, oneMinusCos))
+        val maxStretch = if (k >= 0.25) 0.5 else (1 - kotlin.math.sqrt(1 - 4 * k)) / 2
+        val st = min(stretch, maxStretch)
+        val filter = kotlin.math.sqrt(1 - 2 * st * (1 - st) * oneMinusCos)
+        return Pair(min(0.99995, target / filter), st)
     }
 
     private fun muteGain(v: StringVoice, seconds: Double): Double = 0.001.pow(1 / (max(0.005, seconds) * frequency(v.basePitch)))
@@ -353,8 +355,9 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         val v = strings[idx]
         val pitch = n.pitch.toDouble()
         val palm = n.technique == Technique.PALM_MUTE
-        v.stretch = if (palm) 0.45 else model.stretch
-        v.loopGain = loopGain(pitch, if (palm) 0.28 else model.decaySeconds)
+        val (gain, stretch) = stringLoop(pitch, if (palm) 0.28 else model.decaySeconds, if (palm) 0.45 else model.stretch)
+        v.stretch = stretch
+        v.loopGain = gain
         v.muting = false
         v.noteAge = 0
         v.noteID = n.noteID
@@ -428,13 +431,17 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         }
         v.noteAge++
         val period = sampleRate / frequency(pitch)
-        val delay = (period - v.stretch).coerceIn(2.0, (size - 2).toDouble())
+        val delay = (period - v.stretch).coerceIn(3.0, (size - 3).toDouble())
         val readPos = v.write - delay
         val base = floor(readPos).toInt()
-        val frac = readPos - base
-        val i0 = (base + size * 2) % size
-        val i1 = (i0 + 1) % size
-        val read = v.buffer[i0] * (1 - frac) + v.buffer[i1] * frac
+        val d = readPos - base
+        // Cubic Lagrange interpolation: an exact fractional delay that, unlike a straight line
+        // between two samples, does not dull the tone on every round trip.
+        val mask = size - 1
+        val i0 = (base + size * 2) and mask
+        val xm1 = v.buffer[(i0 - 1) and mask]; val x0 = v.buffer[i0]; val x1 = v.buffer[(i0 + 1) and mask]; val x2 = v.buffer[(i0 + 2) and mask]
+        val dm1 = d - 1; val dm2 = d - 2; val dp1 = d + 1
+        val read = -d * dm1 * dm2 / 6 * xm1 + dp1 * dm1 * dm2 / 2 * x0 - dp1 * d * dm2 / 2 * x1 + dp1 * d * dm1 / 6 * x2
         val filtered = (1 - v.stretch) * read + v.stretch * v.lastRead
         v.lastRead = read
         val y = filtered * (if (v.muting) v.muteGain else v.loopGain)

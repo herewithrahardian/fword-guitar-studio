@@ -210,7 +210,13 @@ fun SettingsScreen(vm: AppViewModel) {
         Footnote(vm.generationModeDescription)
         SectionHeader("Playback")
         Card {
-            Choice("Guitar voice", GuitarVoice.entries, s.defaultVoice, { it.displayName }) { s.updateDefaultVoice(it); vm.playback.setVoice(it) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Match the song's guitar", Modifier.weight(1f))
+                Switch(s.voiceFollowsGuitar, { s.updateVoiceFollowsGuitar(it); vm.syncVoice() }, Modifier.testTag("voiceFollowsGuitar"))
+            }
+            if (!s.voiceFollowsGuitar) Choice("Guitar voice", GuitarVoice.entries, s.defaultVoice, { it.displayName }) { s.updateDefaultVoice(it); vm.syncVoice() }
+            SmallLabel(if (s.voiceFollowsGuitar) "Each song plays with the sound of its guitar type: Overdrive Electric Guitar sounds overdriven, Classical Nylon sounds like nylon, and so on. Change a song's guitar in Song settings, or try another sound for one song in the playback sheet."
+                       else "Every song plays with the voice chosen here. A sound picked in the playback sheet applies to that song only.")
             Choice("Count-in", listOf(0, 1, 2), s.countInBars, { if (it == 0) "Off" else "$it bar${if (it > 1) "s" else ""}" }) { s.updateCountInBars(it); vm.playback.setCountInBars(it) }
             LabeledSlider("Metronome volume", s.metronomeVolume.toFloat(), 0f..1f, "${(s.metronomeVolume * 100).toInt()}%") { s.updateMetronomeVolume(it.toDouble()); vm.playback.setMetronomeVolume(it.toDouble()) }
             Row(verticalAlignment = Alignment.CenterVertically) { Text("Auto-scroll with playhead", Modifier.weight(1f)); Switch(s.autoScroll, { s.updateAutoScroll(it) }) }
