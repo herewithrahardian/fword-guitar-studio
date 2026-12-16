@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,7 @@ import app.fword.core.MelodyTranscriber
 import app.fword.core.Mood
 import app.fword.core.MusicKey
 import app.fword.core.PitchSpeller
+import app.fword.core.PlayerInfluence
 import app.fword.core.ScaleType
 import app.fword.core.TimeSignature
 import app.fword.core.TranscriptionOptions
@@ -92,6 +94,19 @@ private fun ParametersForm(vm: AppViewModel, inspiration: String?, clearInspirat
     Column {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             inspiration?.let { Notice("Settings suggested from $it. The melody you generate is new, not a copy.", FColors.mutedBlue, Icons.Filled.AutoAwesome) }
+            SectionHeader("Phrasing")
+            Card {
+                Choice("Player influence", listOf<PlayerInfluence?>(null) + PlayerInfluence.entries, r.influence,
+                    { it?.let { i -> "${i.displayName} · ${i.inspiredBy}" } ?: "None" }, tag = "influencePicker") { choice ->
+                    set(choice?.applySuggestions(r) ?: r.copy(influence = null))
+                }
+                r.influence?.let { i ->
+                    Text(i.traits, color = FColors.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("influenceTraits"))
+                    Text("Picking an influence also sets a matching genre, mood, style, scale, guitar and tempo; change any of them below. " +
+                        "It shapes note choice, rhythm and techniques of a new melody. It does not copy or imitate actual songs or solos, " +
+                        "and the players are not affiliated with F WORD.", color = FColors.textSecondary, style = MaterialTheme.typography.labelSmall)
+                }
+            }
             SectionHeader("Style")
             Card {
                 Choice("Genre", Genre.entries, r.genre, { it.displayName }) { set(r.copy(genre = it)) }

@@ -1,4 +1,4 @@
-import { beatsPerBar, maxBendFor, type GenerateRequest } from "./contract.js";
+import { beatsPerBar, maxBendFor, type GenerateRequest, INFLUENCES } from "./contract.js";
 
 const SCALE_NAMES: Record<string, string> = {
   major: "major (Ionian)", minor: "natural minor (Aeolian)", majorPentatonic: "major pentatonic", minorPentatonic: "minor pentatonic",
@@ -10,6 +10,23 @@ const DIFFICULTY_NOTES: Record<string, string> = {
   intermediate: "Intermediate: eighths with some sixteenths, a few slides, hammer-ons, pull-offs, vibrato and the odd bend; one or two position changes.",
   advanced: "Advanced: sixteenth-note phrases and triplets, expressive bends and vibrato, legato runs, wider range; still singable phrasing.",
   professional: "Professional: virtuosic but musical — fast legato and sixteenth/triplet runs where they fit the style, wide intervals, full bends, rhythmic variety.",
+};
+
+/**
+ * Phrasing traits for each preset the app offers. The app names the guitarist that inspired a
+ * preset, but only these generic traits reach the model, never a player's name, so it composes
+ * in a general style instead of recalling anyone's actual licks. Kept in sync with
+ * PlayerInfluence.traits in FWordCore.
+ */
+export const INFLUENCE_TRAITS: Record<(typeof INFLUENCES)[number], string> = {
+  bluesPopSoul: "Laid-back blues-pop phrasing: short vocal-like phrases with plenty of space, minor pentatonic mixed with the major third and sixth, half- and whole-step bends with wide vibrato, slides into notes.",
+  neoSoulLegato: "Neo-soul phrasing: syncopated sixteenths, hammer-on and pull-off flourishes, slides, chromatic approach notes and enclosures around chord tones, rests that let the groove breathe.",
+  cascadingPentatonic: "Fluid pentatonic cascades: fast sextuplet runs that tumble down across octaves in a smooth legato, singing sustained notes with vibrato between the runs.",
+  progShred: "Progressive-metal lead: alternate-picked sixteenth and sextuplet scale sequences in groups of four, harmonic or natural minor, wide range and leaps, long bent notes with vibrato at phrase ends.",
+  jazzGospel: "Smooth jazz-gospel lines: eighth-note triplets, chromatic enclosures (a note above, then a half step below the target), blue-note curls, warm sustained notes, few bends.",
+  psychedelicBlues: "Wild psychedelic blues: minor pentatonic with the flat fifth, big whole-step and step-and-a-half bends, wide vibrato, syncopated call-and-response phrases.",
+  modernBluesRock: "Modern blues-rock: fast repeating pentatonic patterns in sixteenths and sextuplets, the blue flat fifth, pull-offs, aggressive bends with vibrato.",
+  classicBluesRock: "Classic blues-rock: singing minor pentatonic phrases with the major third and sixth mixed in, eighth notes and triplets, bends to chord tones, steady vibrato, room between phrases.",
 };
 
 export const SYSTEM_PROMPT = `You are the composer inside F WORD, an iPhone app that writes single-line guitar melodies.
@@ -53,6 +70,9 @@ export function userPrompt(req: GenerateRequest): string {
     `- Guitar: ${req.guitarType}, tuning ${req.tuning.name} (open strings low to high, MIDI ${req.tuning.openStringsMidi.join(", ")}), ${capo}. Playable sounding range: MIDI ${req.playableRange.lowestMidi}-${req.playableRange.highestMidi}. Maximum bend on this guitar: ${maxBendFor(req.guitarType)} semitones.`,
     `- ${DIFFICULTY_NOTES[req.difficulty]}`,
     `- ${structure}`,
+    ...(req.influence
+      ? [`- Phrasing: ${INFLUENCE_TRAITS[req.influence]} Use these as general stylistic traits only; the melody itself must be new.`]
+      : []),
     "Give the melody a short, original title (no real song titles).",
   ].join("\n");
 }

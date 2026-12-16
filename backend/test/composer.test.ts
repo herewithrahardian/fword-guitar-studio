@@ -91,3 +91,31 @@ test("prompt carries every request parameter and the originality rule lives in t
   const { SYSTEM_PROMPT } = await import("../src/prompt.js");
   assert.match(SYSTEM_PROMPT, /Do not quote, reproduce or closely paraphrase any existing song/);
 });
+
+test("an influence adds its generic traits to the prompt, never a player's name", async () => {
+  const { INFLUENCE_TRAITS } = await import("../src/prompt.js");
+  const { GenerateRequestSchema, INFLUENCES } = await import("../src/contract.js");
+  assert.ok(!userPrompt(f.request).includes("Phrasing:"));
+  const names = ["Mayer", "Asato", "Johnson", "Petrucci", "Jezzro", "Hendrix", "Bonamassa", "Clapton"];
+  for (const influence of INFLUENCES) {
+    const req = GenerateRequestSchema.parse({ ...f.request, influence });
+    const p = userPrompt(req);
+    assert.ok(p.includes(INFLUENCE_TRAITS[influence]), influence);
+    for (const name of names) assert.ok(!p.includes(name), `${influence} prompt names ${name}`);
+  }
+  assert.throws(() => GenerateRequestSchema.parse({ ...f.request, influence: "someGuitarist" }));
+});
+
+test("influence traits match the ones the apps show (FWordCore PlayerInfluence)", async (t) => {
+  const { INFLUENCE_TRAITS } = await import("../src/prompt.js");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { join } = await import("node:path");
+  // Compiled tests run from backend/dist/test; the Swift core sits at the repository root.
+  const path = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..", "Packages", "FWordCore", "Sources", "FWordCore", "Generator", "PlayerInfluence.swift");
+  if (!existsSync(path)) return t.skip("FWordCore sources are not in this checkout");
+  const swift = readFileSync(path, "utf8");
+  const block = swift.split("public var traits")[1].split("public var suggested")[0];
+  const found = Object.fromEntries([...block.matchAll(/case \.(\w+):\n\s+"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(found, INFLUENCE_TRAITS);
+});

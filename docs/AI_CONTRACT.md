@@ -29,7 +29,8 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
   "guitarType": "overdriveElectric",
   "tuning": { "name": "Standard EADGBE", "openStringsMidi": [40, 45, 50, 55, 59, 64] },
   "capo": 0,
-  "playableRange": { "lowestMidi": 40, "highestMidi": 79 }
+  "playableRange": { "lowestMidi": 40, "highestMidi": 79 },
+  "influence": "classicBluesRock"
 }
 ```
 
@@ -49,6 +50,7 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
 | `tuning.openStringsMidi` | 6 nada senar lepas, rendah → tinggi |
 | `capo` | 0–12 |
 | `playableRange` | Rentang nada yang bisa dimainkan dengan tuning, capo dan tingkat kesulitan ini (dihitung aplikasi). |
+| `influence` | Opsional: bluesPopSoul, neoSoulLegato, cascadingPentatonic, progShred, jazzGospel, psychedelicBlues, modernBluesRock, classicBluesRock. Server menambahkan deskripsi ciri frasa umum ke prompt (`INFLUENCE_TRAITS`, sama dengan teks di aplikasi); nama pemain tidak pernah dikirim ke model. Nilai lain ditolak; server lama yang belum mengenal field ini mengabaikannya. |
 
 ## Response 200
 

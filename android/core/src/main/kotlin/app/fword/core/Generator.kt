@@ -183,6 +183,8 @@ internal object TitleMaker {
 internal data class Slot(val start: Int, val duration: Int, val isRest: Boolean, val strong: Boolean)
 
 internal class GenContext(val request: GenerationRequest) {
+    /** Phrasing knobs from the chosen player influence (neutral when none is chosen). */
+    val profile = InfluenceProfile.of(request.influence)
     /** The scale the user chose. Strong beats, long notes and phrase endings stay in it. */
     val scale = Scale(request.key.tonic, request.scale)
     /**
@@ -192,7 +194,7 @@ internal class GenContext(val request: GenerationRequest) {
      */
     val poolScale = Scale(request.key.tonic, when (request.scale) {
         ScaleType.MAJOR_PENTATONIC -> ScaleType.MAJOR
-        ScaleType.MINOR_PENTATONIC -> ScaleType.MINOR
+        ScaleType.MINOR_PENTATONIC -> profile.minorParent ?: ScaleType.MINOR
         else -> request.scale
     })
     val ts = request.timeSignature
@@ -221,6 +223,12 @@ internal class GenContext(val request: GenerationRequest) {
         if (hi - lo < 12) { hi = min(mapper.highestPitch, lo + 12); lo = max(mapper.lowestPitch, hi - 12) }
         var notes = poolScale.notes(lo..hi)
         if (notes.size < 5) notes = poolScale.notes(mapper.lowestPitch..mapper.highestPitch)
+        if (profile.colorTones.isNotEmpty() && notes.isNotEmpty()) {
+            // Colour tones (blue notes, the major third over minor, ...) join the walk as passing tones.
+            val colours = profile.colorTones.map { mod12(it + request.key.tonic) }.toSet()
+            val inPool = notes.toSet()
+            notes = (notes.first()..notes.last()).filter { it in inPool || mod12(it) in colours }
+        }
         pool = notes
 
         val target = lo + (hi - lo) * 2 / 5
@@ -245,6 +253,7 @@ internal class GenContext(val request: GenerationRequest) {
             Difficulty.PROFESSIONAL -> 0.6
         }
         d += (110 - request.tempo) / 120.0
+        d += profile.densityShift
         density = min(4.0, max(0.5, d))
     }
 
@@ -256,7 +265,7 @@ internal class GenContext(val request: GenerationRequest) {
 
     fun indexOfPitch(p: Int): Int = pool.indices.minByOrNull { abs(pool[it] - p) } ?: centerIndex
 
-    val hasPassingTones: Boolean get() = poolScale.type != scale.type
+    val hasPassingTones: Boolean get() = poolScale.type != scale.type || profile.colorTones.isNotEmpty()
 
     /** Whether a pool note belongs to the chosen scale (always true for seven-note scales). */
     fun isCore(idx: Int): Boolean = scale.contains(pool[idx])
@@ -304,7 +313,9 @@ internal class GenContext(val request: GenerationRequest) {
 
     fun makeRhythm(bars: Int, rng: SeededRandom): List<Slot> {
         val pulsesPerBar = max(1, ts.measureTicks / pulse)
-        val available = cells().filter { c ->
+        val extras = if (pulse == Ticks.QUARTER) profile.extraCells else emptyList()
+        val candidates = cells().map { it to 1.0 } + extras
+        val available = candidates.filter { (c, _) ->
             c.minDifficulty.rank <= request.difficulty.rank &&
                 (c.styles == null || request.style in c.styles) &&
                 (c.genres == null || request.genre in c.genres) &&
@@ -325,10 +336,11 @@ internal class GenContext(val request: GenerationRequest) {
                     }
                     t += pulse * 2; p += 2; continue
                 }
-                val cell = rng.weighted(available.map { c ->
-                    var w = exp(-abs(c.density - density) * 1.6)
-                    if ((c.durations.firstOrNull() ?: 0) < 0) w *= (if (request.style == MelodyStyle.GUITAR_HOOK) 1.6 else 0.6) * (if (strong) 0.4 else 1.0)
+                val cell = rng.weighted(available.map { (c, extra) ->
+                    var w = exp(-abs(c.density - density) * 1.6) * extra
+                    if ((c.durations.firstOrNull() ?: 0) < 0) w *= (if (request.style == MelodyStyle.GUITAR_HOOK) 1.6 else 0.6) * (if (strong) 0.4 else 1.0) * profile.space
                     if (request.style == MelodyStyle.MELODIC_RIFF && c.durations == listOf(12, 12, 24)) w *= 2
+                    if (c.durations.size >= 4 && c.durations.all { it in 1..Ticks.SIXTEENTH }) w *= profile.fastBoost
                     c to w
                 })
                 var ct = t
@@ -340,7 +352,7 @@ internal class GenContext(val request: GenerationRequest) {
             }
             if (endPulses > 0) {
                 val len = endPulses * pulse
-                val breathe = rng.chance(if (request.style == MelodyStyle.AMBIENT_LEAD) 0.2 else 0.35) && endPulses >= 2
+                val breathe = rng.chance(min(0.8, (if (request.style == MelodyStyle.AMBIENT_LEAD) 0.2 else 0.35) * profile.space)) && endPulses >= 2
                 if (breathe) {
                     out += Slot(t, len - pulse, false, true); out += Slot(t + len - pulse, pulse, true, false)
                 } else {
@@ -373,23 +385,28 @@ internal class GenContext(val request: GenerationRequest) {
             SectionKind.BRIDGE, SectionKind.PRE_CHORUS -> 2
             SectionKind.INTRO, SectionKind.OUTRO -> 0
             SectionKind.VERSE -> 1
-        }
-        val amplitude = (if (request.style == MelodyStyle.MELODIC_RIFF) 2 else if (request.style == MelodyStyle.GUITAR_SOLO) 6 else 4).toDouble()
+        } + profile.liftShift
+        val amplitude = (if (request.style == MelodyStyle.MELODIC_RIFF) 2 else if (request.style == MelodyStyle.GUITAR_SOLO) 6 else 4).toDouble() + profile.amplitudeShift
         val leapiness = when (request.difficulty) {
             Difficulty.BEGINNER -> 0.05
             Difficulty.INTERMEDIATE -> 0.12
             Difficulty.ADVANCED -> 0.2
             Difficulty.PROFESSIONAL -> 0.28
-        } + if (request.style == MelodyStyle.GUITAR_SOLO) 0.1 else 0.0
+        } + (if (request.style == MelodyStyle.GUITAR_SOLO) 0.1 else 0.0) + profile.leapShift
         val repeatProb = if (request.style == MelodyStyle.MELODIC_RIFF || request.style == MelodyStyle.GUITAR_HOOK) 0.3 else 0.12
         val pedal = nearest(chordIndices(setOf(request.key.tonic)), max(0, centerIndex - 4))
 
         val events = mutableListOf<PhraseEvent>()
         var k = 0
         var resolveDir: Int? = null // set after a passing tone: continue by step in that direction
+        // Run shaping (influences with a run pattern): consecutive sixteenths or faster follow the pattern.
+        var runStep = 0
+        var runSign = 1
+        var previousDuration = Int.MAX_VALUE
         for (slot in rhythm) {
             if (slot.isRest) {
                 events += PhraseEvent(slot.start, slot.duration, true, 0, slot.strong)
+                previousDuration = Int.MAX_VALUE
                 continue
             }
             val bar = min(chords.size - 1, slot.start / ts.measureTicks)
@@ -400,6 +417,11 @@ internal class GenContext(val request: GenerationRequest) {
             val isLastNote = k == noteCount - 1
             val prevIdx = idx
             val r = resolveDir
+            val runPattern = profile.runPattern?.takeIf { k > 0 && slot.duration <= Ticks.SIXTEENTH }
+            if (runPattern != null && previousDuration > Ticks.SIXTEENTH) {
+                runStep = 0
+                runSign = if (rng.chance(profile.runDownBias)) -1 else dir
+            }
 
             if (r != null && !isLastNote) {
                 idx = settle(idx + r, r)
@@ -407,6 +429,15 @@ internal class GenContext(val request: GenerationRequest) {
                 val targets = if (endsSong || (endsSection && rng.chance(0.6))) chordIndices(setOf(request.key.tonic)) else chord
                 val moving = targets.filter { it != idx && abs(it - idx) <= 4 }
                 idx = if (moving.isEmpty()) nearest(targets, idx) else nearest(moving, idx + dir)
+            } else if (runPattern != null) {
+                var next = idx + runPattern[runStep % runPattern.size] * runSign
+                if (next !in pool.indices) {
+                    runSign = -runSign
+                    next = idx + runPattern[runStep % runPattern.size] * runSign
+                }
+                // Runs stay inside the chosen scale (no passing tones mid-run).
+                idx = settle(next, if (next >= idx) 1 else -1)
+                runStep++
             } else if (request.style == MelodyStyle.MELODIC_RIFF && !slot.strong && rng.chance(0.4)) {
                 idx = pedal
             } else if (slot.strong && rng.chance(0.75)) {
@@ -429,6 +460,7 @@ internal class GenContext(val request: GenerationRequest) {
                 if (passing) resolveDir = idx - prevIdx else idx = settle(idx, dir)
             }
             events += PhraseEvent(slot.start, slot.duration, false, fit(pool[idx], chords[bar]), slot.strong)
+            previousDuration = slot.duration
             k++
         }
         return Phrase(bars, events)
@@ -469,7 +501,8 @@ internal class GenContext(val request: GenerationRequest) {
      */
     fun applyApproachTones(notes: MutableList<NoteEvent>, chords: List<Set<Int>>, rng: SeededRandom) {
         if (request.difficulty == Difficulty.BEGINNER || notes.size < 2 || chords.isEmpty()) return
-        val p = when (request.genre) {
+        if (profile.enclosure > 0) applyEnclosures(notes, chords, rng)
+        val p = profile.approach ?: when (request.genre) {
             Genre.JAZZ, Genre.BLUES -> 0.3
             Genre.POP, Genre.ROCK, Genre.ALTERNATIVE_ROCK, Genre.INDIE, Genre.METAL -> 0.1
             else -> 0.05
@@ -485,6 +518,24 @@ internal class GenContext(val request: GenerationRequest) {
         }
     }
 
+    /**
+     * Enclosure: two short off-beat notes before a chord tone on the beat become the scale note above
+     * the target and then the semitone below it (a jazz / gospel / neo-soul device).
+     */
+    fun applyEnclosures(notes: MutableList<NoteEvent>, chords: List<Set<Int>>, rng: SeededRandom) {
+        if (notes.size <= 2) return
+        for (i in 2 until notes.size) {
+            val a = notes[i - 2]; val b = notes[i - 1]; val cur = notes[i]
+            if (cur.start % ts.pulseTicks != 0 || b.start % ts.pulseTicks == 0 || a.end != b.start || b.end != cur.start ||
+                a.duration > Ticks.EIGHTH || b.duration > Ticks.EIGHTH || a.technique != Technique.NORMAL || b.technique != Technique.NORMAL) continue
+            val chord = chords[min(chords.size - 1, cur.start / ts.measureTicks)]
+            if (mod12(cur.pitch) !in chord || !rng.chance(profile.enclosure)) continue
+            val above = listOf(cur.pitch + 1, cur.pitch + 2).firstOrNull { scale.contains(it) } ?: continue
+            notes[i - 2] = a.copy(pitch = above)
+            notes[i - 1] = b.copy(pitch = cur.pitch - 1)
+        }
+    }
+
     fun applyTechniques(notes: MutableList<NoteEvent>, rng: SeededRandom) {
         val electric = request.guitarType in listOf(GuitarType.CLEAN_ELECTRIC, GuitarType.OVERDRIVE_ELECTRIC, GuitarType.DISTORTION_ELECTRIC)
         val leadStyle = request.style in listOf(MelodyStyle.GUITAR_SOLO, MelodyStyle.BLUES_LICKS, MelodyStyle.EMOTIONAL_LEAD)
@@ -494,13 +545,13 @@ internal class GenContext(val request: GenerationRequest) {
             Difficulty.ADVANCED -> 1.0
             Difficulty.PROFESSIONAL -> 1.2
         }
-        val legatoP = (if (leadStyle) 0.35 else 0.15) * diffScale
-        val slideP = (if (leadStyle) 0.22 else 0.1) * diffScale
+        val legatoP = min(0.9, (if (leadStyle) 0.35 else 0.15) * diffScale * profile.legato)
+        val slideP = min(0.9, (if (leadStyle) 0.22 else 0.1) * diffScale * profile.slide)
         val bendP = if (request.guitarType == GuitarType.CLASSICAL_NYLON || request.difficulty == Difficulty.BEGINNER) 0.0
-        else (if (electric) (if (leadStyle || request.genre in listOf(Genre.ROCK, Genre.BLUES, Genre.METAL, Genre.ALTERNATIVE_ROCK)) 0.3 else 0.12) else 0.08) * diffScale
-        val vibratoP = (if (electric) 0.6 else 0.35) * (if (request.difficulty == Difficulty.BEGINNER) 0.4 else 1.0)
+        else min(0.9, (if (electric) (if (leadStyle || request.genre in listOf(Genre.ROCK, Genre.BLUES, Genre.METAL, Genre.ALTERNATIVE_ROCK)) 0.3 else 0.12) else 0.08) * diffScale * profile.bend)
+        val vibratoP = min(0.95, (if (electric) 0.6 else 0.35) * (if (request.difficulty == Difficulty.BEGINNER) 0.4 else 1.0) * profile.vibrato)
         val pmP = if (request.style == MelodyStyle.MELODIC_RIFF || request.genre == Genre.METAL) 0.75 else if (request.genre == Genre.ROCK) 0.2 else 0.0
-        val bendAmounts = if (electric) listOf(2.0, 2.0, 1.0) else listOf(1.0)
+        val bendAmounts = if (electric) (profile.bendAmounts ?: listOf(2.0, 2.0, 1.0)).filter { it <= request.guitarType.maxBend } else listOf(1.0)
 
         for (i in notes.indices) {
             val n = notes[i]

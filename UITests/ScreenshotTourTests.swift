@@ -115,6 +115,24 @@ final class ScreenshotTourTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Picking a player influence shows its traits and still generates a melody on the device.
+    func testPlayerInfluence() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        tab("Generate")
+        let picker = app.buttons["influencePicker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), "influence picker missing")
+        picker.tap()
+        let option = app.buttons["Prog Shred · John Petrucci"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "influence options missing")
+        option.tap()
+        XCTAssertTrue(app.staticTexts["influenceTraits"].waitForExistence(timeout: 5), "traits not shown")
+        shot("17-generate-influence")
+        let generate = app.buttons["GENERATE MELODY"]
+        XCTAssertTrue(generate.waitForExistence(timeout: 10))
+        generate.tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 60), "Studio did not open after generating with an influence")
+    }
+
     /// The Generate page's other modes: audio → melody and link inspiration.
     func testGenerateModes() throws {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))

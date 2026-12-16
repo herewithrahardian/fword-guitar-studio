@@ -21,6 +21,9 @@ public enum AIContract {
         public var capo: Int
         /// Lowest and highest sounding MIDI pitch playable with this tuning, capo and difficulty.
         public var playableRange: RangeDTO
+        /// Optional phrasing preset id (PlayerInfluence raw value). The server keeps its own
+        /// description of each preset; no player name is sent to the model.
+        public var influence: String?
 
         public init(_ r: GenerationRequest) {
             contractVersion = AIContract.version
@@ -38,6 +41,7 @@ public enum AIContract {
             capo = r.capo
             let m = FretboardMapper(tuning: r.tuning, capo: r.capo, maxFret: min(r.guitarType.fretCount, r.difficulty.maxFret), difficulty: r.difficulty)
             playableRange = RangeDTO(lowestMidi: m.lowestPitch, highestMidi: m.highestPitch)
+            influence = r.influence?.rawValue
         }
     }
 

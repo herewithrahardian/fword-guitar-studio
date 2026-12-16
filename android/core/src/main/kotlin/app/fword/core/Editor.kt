@@ -253,13 +253,15 @@ object AIContract {
         val contractVersion: Int, val genre: String, val mood: String, val style: String, val key: KeyDTO, val scale: String,
         val bpm: Int, val timeSignature: TimeSignatureDTO, val bars: Int, val difficulty: String, val guitarType: String,
         val tuning: TuningDTO, val capo: Int, val playableRange: RangeDTO,
+        /** Optional phrasing preset id. The server keeps its own description; no player name is sent. */
+        val influence: String? = null,
     ) {
         companion object {
             fun from(r: GenerationRequest): Request {
                 val m = FretboardMapper(r.tuning, r.capo, min(r.guitarType.fretCount, r.difficulty.maxFret), r.difficulty)
                 return Request(VERSION, r.genre.raw, r.mood.raw, r.style.raw, KeyDTO(r.key.tonicName, r.key.mode.raw), r.scale.raw,
                     r.tempo, TimeSignatureDTO(r.timeSignature.beats, r.timeSignature.beatUnit), r.bars, r.difficulty.raw, r.guitarType.raw,
-                    TuningDTO(r.tuning.name, r.tuning.openStrings), r.capo, RangeDTO(m.lowestPitch, m.highestPitch))
+                    TuningDTO(r.tuning.name, r.tuning.openStrings), r.capo, RangeDTO(m.lowestPitch, m.highestPitch), r.influence?.raw)
             }
         }
     }

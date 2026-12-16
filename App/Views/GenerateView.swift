@@ -67,6 +67,28 @@ struct GenerateView: View {
                             .font(.footnote)
                     }
                 }
+                Section {
+                    Picker("Player Influence", selection: influenceBinding) {
+                        Text("None").tag(PlayerInfluence?.none)
+                        ForEach(PlayerInfluence.allCases) { inf in
+                            Text("\(inf.displayName) · \(inf.inspiredBy)").tag(Optional(inf))
+                        }
+                    }
+                    .accessibilityIdentifier("influencePicker")
+                    if let influence = request.influence {
+                        Text(influence.traits)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.textSecondary)
+                            .accessibilityIdentifier("influenceTraits")
+                    }
+                } header: {
+                    Text("Phrasing")
+                } footer: {
+                    if request.influence != nil {
+                        Text("Picking an influence also sets a matching genre, mood, style, scale, guitar and tempo; change any of them below. It shapes note choice, rhythm and techniques of a new melody. It does not copy or imitate actual songs or solos, and the players are not affiliated with F WORD.")
+                    }
+                }
+
                 Section("Style") {
                     Picker("Genre", selection: $request.genre) {
                         ForEach(Genre.allCases) { Text($0.displayName).tag($0) }
@@ -216,6 +238,14 @@ struct GenerateView: View {
 
     private var tempoBinding: Binding<Double> {
         Binding(get: { Double(request.tempo) }, set: { request.tempo = Int($0.rounded()) })
+    }
+
+    private var influenceBinding: Binding<PlayerInfluence?> {
+        Binding(get: { request.influence }, set: { influence in
+            guard let influence else { request.influence = nil; return }
+            request = influence.applySuggestions(to: request)
+            keyKind = MusicKey.majorPresets.contains(request.key) ? .major : (MusicKey.minorPresets.contains(request.key) ? .minor : .custom)
+        })
     }
 
     private var keyBinding: Binding<MusicKey> {

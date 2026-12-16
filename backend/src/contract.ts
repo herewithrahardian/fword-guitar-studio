@@ -13,6 +13,8 @@ export const GUITAR_TYPES = ["cleanElectric", "overdriveElectric", "distortionEl
 export const TECHNIQUES = ["normal", "hammerOn", "pullOff", "slide", "bend", "vibrato", "palmMute"] as const;
 export const SECTION_NAMES = ["intro", "verse", "preChorus", "chorus", "bridge", "guitarSolo", "outro"] as const;
 export const KEY_MODES = ["major", "minor"] as const;
+/** Phrasing presets the app can send (PlayerInfluence in FWordCore). */
+export const INFLUENCES = ["bluesPopSoul", "neoSoulLegato", "cascadingPentatonic", "progShred", "jazzGospel", "psychedelicBlues", "modernBluesRock", "classicBluesRock"] as const;
 export const NOTE_NAMES = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"] as const;
 
 /** Rhythmic grid: 1/24 of a quarter note (32nd notes and triplets fit exactly). */
@@ -36,6 +38,7 @@ export const GenerateRequestSchema = z.object({
   tuning: z.object({ name: z.string().max(60), openStringsMidi: z.array(int().min(24).max(76)).length(6) }),
   capo: int().min(0).max(12),
   playableRange: z.object({ lowestMidi: int().min(20).max(100), highestMidi: int().min(30).max(110) }),
+  influence: z.enum(INFLUENCES).optional(),
 });
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>;
 

@@ -439,6 +439,8 @@ data class GenerationRequest(
     val tuning: Tuning = Tuning.STANDARD,
     val capo: Int = 0,
     val seed: Long? = null,
+    /** Optional phrasing preset (null = the generator's own phrasing). */
+    val influence: PlayerInfluence? = null,
 ) {
     companion object {
         val tempoRange = 40..220

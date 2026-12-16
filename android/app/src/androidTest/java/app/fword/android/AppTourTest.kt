@@ -165,5 +165,17 @@ class AppTourTest {
         shot("14-home-recent")
         assertNotNull(vm.session)
         assertNotEquals(0, vm.library.size)
+
+        // A player influence shows its traits and still generates on the phone.
+        compose.onNodeWithTag("tab_Generate").performClick()
+        compose.onNodeWithTag("seg_Parameters").performClick()
+        compose.onNodeWithTag("influencePicker").performClick()
+        compose.onNodeWithText("Prog Shred · John Petrucci").performClick()
+        waitForTag("influenceTraits")
+        shot("15-influence")
+        compose.onNodeWithTag("generateButton").performClick()
+        compose.waitUntil(30_000) { vm.tab == AppTab.STUDIO && vm.session != null && vm.lastRequest.influence == app.fword.core.PlayerInfluence.PROG_SHRED }
+        waitForTag("score")
+        assertTrue(vm.session!!.composition.notes.isNotEmpty())
     }
 }

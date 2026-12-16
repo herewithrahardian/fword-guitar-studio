@@ -92,10 +92,10 @@ fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, modifier:
 
 /** A labelled row that opens a menu of choices. */
 @Composable
-fun <T> Choice(title: String, options: List<T>, selected: T, label: (T) -> String, enabled: (T) -> Boolean = { true }, onSelect: (T) -> Unit) {
+fun <T> Choice(title: String, options: List<T>, selected: T, label: (T) -> String, enabled: (T) -> Boolean = { true }, tag: String? = null, onSelect: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Row(Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().let { if (tag != null) it.testTag(tag) else it }.clickable { open = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = FColors.text, modifier = Modifier.weight(1f))
             Text(label(selected), color = FColors.accent, fontWeight = FontWeight.SemiBold)
             Icon(Icons.Filled.ArrowDropDown, null, tint = FColors.accent)

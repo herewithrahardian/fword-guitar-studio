@@ -14,6 +14,8 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
     public var guitarType: GuitarType
     public var tuning: Tuning
     public var capo: Int
+    /// Optional phrasing preset (nil = the generator's own phrasing).
+    public var influence: PlayerInfluence?
     /// Optional seed for reproducible local generation.
     public var seed: UInt64?
 
@@ -21,7 +23,7 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
                 key: MusicKey = MusicKey(tonic: 4, mode: .minor), scale: ScaleType = .minor,
                 tempo: Int = 96, timeSignature: TimeSignature = .fourFour, bars: Int = 8,
                 difficulty: Difficulty = .intermediate, guitarType: GuitarType = .cleanElectric,
-                tuning: Tuning = .standard, capo: Int = 0, seed: UInt64? = nil) {
+                tuning: Tuning = .standard, capo: Int = 0, influence: PlayerInfluence? = nil, seed: UInt64? = nil) {
         self.genre = genre
         self.mood = mood
         self.style = style
@@ -34,6 +36,7 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
         self.guitarType = guitarType
         self.tuning = tuning
         self.capo = capo
+        self.influence = influence
         self.seed = seed
     }
 

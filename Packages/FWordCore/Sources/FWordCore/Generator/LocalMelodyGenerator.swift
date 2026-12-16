@@ -222,13 +222,16 @@ struct Context {
     let ts: TimeSignature
     let pulse: Int
     let density: Double
+    /// Phrasing knobs from the chosen player influence (neutral when none is chosen).
+    let profile: InfluenceProfile
 
     init(request: GenerationRequest) {
         self.request = request
+        profile = InfluenceProfile.of(request.influence)
         scale = Scale(tonic: request.key.tonic, type: request.scale)
         let parent: ScaleType = switch request.scale {
         case .majorPentatonic: .major
-        case .minorPentatonic: .minor
+        case .minorPentatonic: profile.minorParent ?? .minor
         default: request.scale
         }
         poolScale = Scale(tonic: request.key.tonic, type: parent)
@@ -256,6 +259,11 @@ struct Context {
         if hi - lo < 12 { hi = min(mapper.highestPitch, lo + 12); lo = max(mapper.lowestPitch, hi - 12) }
         var notes = poolScale.notes(in: lo...hi)
         if notes.count < 5 { notes = poolScale.notes(in: mapper.lowestPitch...mapper.highestPitch) }
+        if !profile.colorTones.isEmpty, let first = notes.first, let last = notes.last {
+            // Colour tones (blue notes, the major third over minor, ...) join the walk as passing tones.
+            let colours = Set(profile.colorTones.map { (($0 + request.key.tonic) % 12 + 12) % 12 })
+            notes = (first...last).filter { notes.contains($0) || colours.contains((($0 % 12) + 12) % 12) }
+        }
         pool = notes
 
         // Start near the tonic in the lower-middle part of the range.
@@ -281,6 +289,7 @@ struct Context {
         case .professional: d += 0.6
         }
         d += Double(110 - request.tempo) / 120.0
+        d += profile.densityShift
         density = min(4.0, max(0.5, d))
     }
 
@@ -296,7 +305,7 @@ struct Context {
         pool.indices.min { abs(pool[$0] - p) < abs(pool[$1] - p) } ?? centerIndex
     }
 
-    var hasPassingTones: Bool { poolScale.type != scale.type }
+    var hasPassingTones: Bool { poolScale.type != scale.type || !profile.colorTones.isEmpty }
 
     /// Whether a pool note belongs to the chosen scale (always true for seven-note scales).
     func isCore(_ idx: Int) -> Bool { scale.contains(pool[idx]) }
@@ -356,7 +365,9 @@ struct Context {
     /// Rhythm for a phrase of `bars` bars: returns (start, duration, isRest, strong).
     func makeRhythm(bars: Int, rng: inout SeededRandom) -> [(Int, Int, Bool, Bool)] {
         let pulsesPerBar = max(1, ts.measureTicks / pulse)
-        let available = cells().filter { c in
+        let extras = pulse == Ticks.quarter ? profile.extraCells : []
+        let candidates = cells().map { ($0, 1.0) } + extras.map { ($0.cell, $0.weight) }
+        let available = candidates.filter { c, _ in
             c.minDifficulty <= request.difficulty
                 && (c.styles == nil || c.styles!.contains(request.style))
                 && (c.genres == nil || c.genres!.contains(request.genre))
@@ -378,10 +389,11 @@ struct Context {
                     }
                     t += pulse * 2; p += 2; continue
                 }
-                let cell = rng.weighted(available.map { c -> (Cell, Double) in
-                    var w = exp(-abs(c.density - density) * 1.6)
-                    if c.durations.first ?? 0 < 0 { w *= (request.style == .guitarHook ? 1.6 : 0.6) * (strong ? 0.4 : 1) }
+                let cell = rng.weighted(available.map { c, extra -> (Cell, Double) in
+                    var w = exp(-abs(c.density - density) * 1.6) * extra
+                    if c.durations.first ?? 0 < 0 { w *= (request.style == .guitarHook ? 1.6 : 0.6) * (strong ? 0.4 : 1) * profile.space }
                     if request.style == .melodicRiff && c.durations == [12, 12, 24] { w *= 2 }
+                    if c.durations.count >= 4 && c.durations.allSatisfy({ $0 > 0 && $0 <= Ticks.sixteenth }) { w *= profile.fastBoost }
                     return (c, w)
                 })
                 var ct = t
@@ -393,7 +405,7 @@ struct Context {
             }
             if endPulses > 0 {
                 let len = endPulses * pulse
-                let breathe = rng.chance(request.style == .ambientLead ? 0.2 : 0.35) && endPulses >= 2
+                let breathe = rng.chance(min(0.8, (request.style == .ambientLead ? 0.2 : 0.35) * profile.space)) && endPulses >= 2
                 if breathe {
                     out.append((t, len - pulse, false, true)); out.append((t + len - pulse, pulse, true, false))
                 } else {
@@ -435,7 +447,8 @@ struct Context {
         case .intro, .outro: lift = 0
         case .verse: lift = 1
         }
-        let amplitude = Double(request.style == .melodicRiff ? 2 : (request.style == .guitarSolo ? 6 : 4))
+        let lifted = lift + profile.liftShift
+        let amplitude = Double(request.style == .melodicRiff ? 2 : (request.style == .guitarSolo ? 6 : 4)) + profile.amplitudeShift
         let leapiness: Double = {
             switch request.difficulty {
             case .beginner: 0.05
@@ -443,25 +456,34 @@ struct Context {
             case .advanced: 0.2
             case .professional: 0.28
             }
-        }() + (request.style == .guitarSolo ? 0.1 : 0)
+        }() + (request.style == .guitarSolo ? 0.1 : 0) + profile.leapShift
         let repeatProb = request.style == .melodicRiff || request.style == .guitarHook ? 0.3 : 0.12
         let pedal = nearest(chordIndices([request.key.tonic]), to: max(0, centerIndex - 4))
 
         var events: [PhraseEvent] = []
         var k = 0
         var resolveDir: Int? = nil // set after a passing tone: continue by step in that direction
+        // Run shaping (influences with a run pattern): consecutive sixteenths or faster follow the pattern.
+        var runStep = 0, runSign = 1, previousDuration = Int.max
         for (start, dur, isRest, strong) in rhythm {
             if isRest {
                 events.append(PhraseEvent(start: start, duration: dur, isRest: true, pitch: 0, strong: strong))
+                previousDuration = Int.max
                 continue
             }
+            defer { previousDuration = dur }
             let bar = min(chords.count - 1, start / ts.measureTicks)
             let chord = chordIndices(chords[bar])
             let progress = noteCount > 1 ? Double(k) / Double(noteCount - 1) : 0
-            let desired = Double(centerIndex + lift) + amplitude * sin(Double.pi * progress)
+            let desired = Double(centerIndex + lifted) + amplitude * sin(Double.pi * progress)
             let dir = Double(idx) < desired ? 1 : -1
             let isLastNote = k == noteCount - 1
             let prevIdx = idx
+            let runPattern = profile.runPattern.flatMap { k > 0 && dur <= Ticks.sixteenth ? $0 : nil }
+            if runPattern != nil && previousDuration > Ticks.sixteenth {
+                runStep = 0
+                runSign = rng.chance(profile.runDownBias) ? -1 : Int(dir)
+            }
 
             if let r = resolveDir, !isLastNote {
                 idx = settle(idx + r, dir: r)
@@ -470,6 +492,15 @@ struct Context {
                 let targets = (endsSong || (endsSection && rng.chance(0.6))) ? chordIndices([request.key.tonic]) : chord
                 let moving = targets.filter { $0 != idx && abs($0 - idx) <= 4 }
                 idx = moving.isEmpty ? nearest(targets, to: idx) : nearest(moving, to: idx + Int(dir))
+            } else if let pattern = runPattern {
+                var next = idx + pattern[runStep % pattern.count] * runSign
+                if !pool.indices.contains(next) {
+                    runSign = -runSign
+                    next = idx + pattern[runStep % pattern.count] * runSign
+                }
+                // Runs stay inside the chosen scale (no passing tones mid-run).
+                idx = settle(next, dir: next >= idx ? 1 : -1)
+                runStep += 1
             } else if request.style == .melodicRiff && !strong && rng.chance(0.4) {
                 idx = pedal
             } else if strong && rng.chance(0.75) {
@@ -547,11 +578,13 @@ struct Context {
     /// the next beat becomes the semitone below it (a common pop/rock/jazz/blues lead device).
     func applyApproachTones(_ notes: inout [NoteEvent], chords: [Set<Int>], rng: inout SeededRandom) {
         guard request.difficulty != .beginner, notes.count > 1, !chords.isEmpty else { return }
-        let p: Double = switch request.genre {
+        if profile.enclosure > 0 { applyEnclosures(&notes, chords: chords, rng: &rng) }
+        let genreP: Double = switch request.genre {
         case .jazz, .blues: 0.3
         case .pop, .rock, .alternativeRock, .indie, .metal: 0.1
         default: 0.05
         }
+        let p = profile.approach ?? genreP
         for i in 1..<notes.count {
             let prev = notes[i - 1], cur = notes[i]
             guard cur.start % ts.pulseTicks == 0, prev.start % ts.pulseTicks != 0, prev.end == cur.start,
@@ -559,6 +592,22 @@ struct Context {
             let chord = chords[min(chords.count - 1, cur.start / ts.measureTicks)]
             guard chord.contains(((cur.pitch % 12) + 12) % 12), rng.chance(p) else { continue }
             if i >= 2 && notes[i - 2].pitch == cur.pitch - 1 { continue }
+            notes[i - 1].pitch = cur.pitch - 1
+        }
+    }
+
+    /// Enclosure: two short off-beat notes before a chord tone on the beat become the scale note
+    /// above the target and then the semitone below it (a jazz / gospel / neo-soul device).
+    func applyEnclosures(_ notes: inout [NoteEvent], chords: [Set<Int>], rng: inout SeededRandom) {
+        guard notes.count > 2 else { return }
+        for i in 2..<notes.count {
+            let a = notes[i - 2], b = notes[i - 1], cur = notes[i]
+            guard cur.start % ts.pulseTicks == 0, b.start % ts.pulseTicks != 0, a.end == b.start, b.end == cur.start,
+                  a.duration <= Ticks.eighth, b.duration <= Ticks.eighth, a.technique == .normal, b.technique == .normal else { continue }
+            let chord = chords[min(chords.count - 1, cur.start / ts.measureTicks)]
+            guard chord.contains(((cur.pitch % 12) + 12) % 12), rng.chance(profile.enclosure) else { continue }
+            guard let above = [cur.pitch + 1, cur.pitch + 2].first(where: scale.contains) else { continue }
+            notes[i - 2].pitch = above
             notes[i - 1].pitch = cur.pitch - 1
         }
     }
@@ -574,13 +623,13 @@ struct Context {
             case .professional: 1.2
             }
         }()
-        let legatoP = (leadStyle ? 0.35 : 0.15) * diffScale
-        let slideP = (leadStyle ? 0.22 : 0.1) * diffScale
+        let legatoP = min(0.9, (leadStyle ? 0.35 : 0.15) * diffScale * profile.legato)
+        let slideP = min(0.9, (leadStyle ? 0.22 : 0.1) * diffScale * profile.slide)
         let bendP: Double = request.guitarType == .classicalNylon || request.difficulty == .beginner ? 0
-            : (electric ? (leadStyle || [.rock, .blues, .metal, .alternativeRock].contains(request.genre) ? 0.3 : 0.12) : 0.08) * diffScale
-        let vibratoP = (electric ? 0.6 : 0.35) * (request.difficulty == .beginner ? 0.4 : 1)
+            : min(0.9, (electric ? (leadStyle || [.rock, .blues, .metal, .alternativeRock].contains(request.genre) ? 0.3 : 0.12) : 0.08) * diffScale * profile.bend)
+        let vibratoP = min(0.95, (electric ? 0.6 : 0.35) * (request.difficulty == .beginner ? 0.4 : 1) * profile.vibrato)
         let pmP = (request.style == .melodicRiff || request.genre == .metal) ? 0.75 : (request.genre == .rock ? 0.2 : 0)
-        let bendAmounts: [Double] = electric ? [2, 2, 1] : [1]
+        let bendAmounts: [Double] = electric ? (profile.bendAmounts ?? [2, 2, 1]).filter { $0 <= request.guitarType.maxBend } : [1]
 
         for i in notes.indices {
             let n = notes[i]
