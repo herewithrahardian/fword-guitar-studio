@@ -11,7 +11,13 @@ enum ScoreSelection: Equatable {
     case rest(start: Int, duration: Int, itemID: Int)
 }
 
-/// The song open in the Studio, with its edit history.
+/// Edit mode: where the next fret or note is written.
+struct EditCursor: Equatable {
+    var tick: Int
+    /// TAB string, 1 = high E.
+    var string: Int
+}
+
 /// User-facing text for an error: the core's own descriptions where it has them.
 func describeError(_ error: Error) -> String {
     if let e = error as? LocalizedError, let text = e.errorDescription { return text }
@@ -33,6 +39,18 @@ final class StudioSession {
     /// Increments on every change; used to cache layouts.
     private(set) var revision = 0
 
+    // Edit mode (writing with a cursor, like a TAB editor).
+    private(set) var editMode = false
+    var cursor: EditCursor?
+    /// Length of notes written with the keypad or by tapping the staff (ticks).
+    var inputDuration = Ticks.eighth
+    /// After a fret is typed the cursor moves on to the next note.
+    var autoAdvance = true
+    /// Taps pick notes (for copy, transpose, delete…) instead of moving the cursor.
+    var selectMode = false
+    var selectedIDs: Set<UUID> = []
+    var clipboard: NoteClip?
+
     var composition: Composition { editor.composition }
 
     init(composition: Composition, recordID: UUID?, warnings: [String] = [], localReason: String? = nil, unsaved: Bool) {
@@ -51,14 +69,22 @@ final class StudioSession {
     /// Runs an edit; on failure the composition is unchanged and the reason is shown.
     @discardableResult
     func edit(_ change: (inout CompositionEditor) throws -> Void) -> Bool {
+        let before = editor.composition
         do {
             try change(&editor)
             revision += 1
             hasUnsavedChanges = true
             lastError = nil
             if case .note(let id) = selection, composition.index(of: id) == nil { selection = nil }
+            validateEditState()
             return true
         } catch {
+            // A grouped edit can fail after some of its steps were applied: redraw then too.
+            if editor.composition != before {
+                revision += 1
+                hasUnsavedChanges = true
+                validateEditState()
+            }
             lastError = describeError(error)
             return false
         }
@@ -70,7 +96,105 @@ final class StudioSession {
     private func validateSelection() {
         if case .note(let id) = selection, composition.index(of: id) == nil { selection = nil }
         if case .rest = selection { selection = nil }
+        validateEditState()
     }
+
+    private func validateEditState() {
+        let ids = Set(composition.notes.map(\.id))
+        selectedIDs.formIntersection(ids)
+        if var c = cursor {
+            c.tick = min(max(0, c.tick), composition.totalTicks - CompositionValidator.gridTicks)
+            c.string = min(max(1, c.string), composition.tuning.stringCount)
+            cursor = c
+        }
+    }
+
+    // MARK: Edit mode
+
+    func setEditMode(_ on: Bool) {
+        editMode = on
+        selection = nil
+        selectMode = false
+        selectedIDs = []
+        if on, cursor == nil {
+            let first = composition.sortedNotes().first
+            cursor = EditCursor(tick: first?.start ?? 0, string: first?.position?.string ?? 3)
+        }
+    }
+
+    /// The note that starts at the cursor, if any.
+    var noteAtCursor: NoteEvent? {
+        guard let c = cursor else { return nil }
+        return composition.notes.first { $0.start == c.tick }
+    }
+
+    /// Moves the cursor to the next slot: the end of the note under it, else one input length on
+    /// (stopping at the next note). At the end of the song a bar is added so writing can go on.
+    func cursorForward() {
+        guard var c = cursor else { return }
+        let song = composition
+        let next: Int
+        if let n = song.notes.first(where: { $0.start <= c.tick && c.tick < $0.end }) {
+            next = n.end
+        } else {
+            let following = song.notes.filter { $0.start > c.tick }.map(\.start).min() ?? Int.max
+            next = min(c.tick + inputDuration, following)
+        }
+        if next >= song.totalTicks {
+            guard song.barCount < Composition.barLimit.upperBound else { return }
+            guard edit({ try $0.insertBars(at: song.barCount, count: 1) }) else { return }
+        }
+        c.tick = next
+        cursor = c
+    }
+
+    /// Moves the cursor back to the previous note's start, or one input length back over a rest.
+    func cursorBack() {
+        guard var c = cursor, c.tick > 0 else { return }
+        let g = CompositionValidator.gridTicks
+        if let n = composition.sortedNotes().last(where: { $0.start < c.tick }) {
+            c.tick = n.end >= c.tick ? n.start : max(n.end, (c.tick - inputDuration) / g * g)
+        } else {
+            c.tick = max(0, (c.tick - inputDuration) / g * g)
+        }
+        cursor = c
+    }
+
+    func moveCursorString(by delta: Int) {
+        guard var c = cursor else { return }
+        c.string = min(max(1, c.string + delta), composition.tuning.stringCount)
+        cursor = c
+    }
+
+    /// Writes a fret at the cursor. Returns the note written.
+    @discardableResult
+    func enterFret(_ fret: Int) -> NoteEvent? {
+        guard let c = cursor else { return nil }
+        var id: UUID?
+        guard edit({ id = try $0.enterFret(tick: c.tick, string: c.string, fret: fret, duration: inputDuration) }), let id else { return nil }
+        let note = composition.notes.first { $0.id == id }
+        if autoAdvance { cursorForward() }
+        return note
+    }
+
+    /// Turns the note at the cursor into a rest and moves on.
+    func restAtCursor() {
+        if let n = noteAtCursor { edit { try $0.delete(noteID: n.id) } }
+        cursorForward()
+    }
+
+    func toggleSelected(_ id: UUID) {
+        if selectedIDs.contains(id) { selectedIDs.remove(id) } else { selectedIDs.insert(id) }
+    }
+
+    /// The notes the selection actions work on: the picked notes, else the note at the cursor.
+    var actionIDs: [UUID] {
+        if !selectedIDs.isEmpty { return composition.sortedNotes().map(\.id).filter { selectedIDs.contains($0) } }
+        return noteAtCursor.map { [$0.id] } ?? []
+    }
+
+    /// The bar the cursor is in (0-based).
+    var cursorBar: Int { composition.bar(ofTick: cursor?.tick ?? 0) }
 
     /// The library copy was deleted: the open song becomes a new, unsaved song.
     func detachFromLibrary() {
@@ -154,6 +278,12 @@ final class AppModel {
         session = StudioSession(composition: composition, recordID: recordID, warnings: warnings, localReason: localReason, unsaved: unsaved)
         playback.load(composition)
         selectedTab = .studio
+    }
+
+    /// Opens an empty sheet in the Studio, in edit mode, to write a melody by hand.
+    func openBlankSheet() {
+        open(Composition.blank(title: "Untitled sheet"), recordID: nil, unsaved: true)
+        session?.setEditMode(true)
     }
 
     /// Opens a transcription in the Studio as a new, unsaved song.

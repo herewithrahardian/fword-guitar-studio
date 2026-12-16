@@ -22,6 +22,10 @@ public struct CompositionEditor: Sendable {
     public private(set) var composition: Composition
     private var undoStack: [Composition] = []
     private var redoStack: [Composition] = []
+    /// While a gesture group is open (a drag), every change after the first replaces the
+    /// previous one instead of adding another undo step.
+    private var groupDepth = 0
+    private var groupHasUndoStep = false
     public static let historyLimit = 200
 
     public init(composition: Composition) {
@@ -30,6 +34,16 @@ public struct CompositionEditor: Sendable {
 
     public var canUndo: Bool { !undoStack.isEmpty }
     public var canRedo: Bool { !redoStack.isEmpty }
+
+    /// Starts a group of edits that undo as one step (for example every move of a drag).
+    public mutating func beginGroup() {
+        if groupDepth == 0 { groupHasUndoStep = false }
+        groupDepth += 1
+    }
+
+    public mutating func endGroup() {
+        groupDepth = max(0, groupDepth - 1)
+    }
 
     public mutating func undo() {
         guard let previous = undoStack.popLast() else { return }
@@ -43,17 +57,20 @@ public struct CompositionEditor: Sendable {
         composition = next
     }
 
-    private mutating func commit(_ change: (inout Composition) throws -> Void) throws {
+    mutating func commit(_ change: (inout Composition) throws -> Void) throws {
         var draft = composition
         try change(&draft)
         draft.notes.sort { $0.start < $1.start }
-        undoStack.append(composition)
-        if undoStack.count > Self.historyLimit { undoStack.removeFirst() }
+        if groupDepth == 0 || !groupHasUndoStep {
+            undoStack.append(composition)
+            if undoStack.count > Self.historyLimit { undoStack.removeFirst() }
+            if groupDepth > 0 { groupHasUndoStep = true }
+        }
         redoStack.removeAll()
         composition = draft
     }
 
-    private var mapper: FretboardMapper { FretboardMapper(composition: composition) }
+    var mapper: FretboardMapper { FretboardMapper(composition: composition) }
 
     // MARK: Metadata
 
@@ -123,12 +140,28 @@ public struct CompositionEditor: Sendable {
 
     // MARK: Rhythm edits
 
-    public mutating func setDuration(noteID: UUID, ticks: Int) throws {
+    /// Changes a note's length. With `overwrite`, a longer note writes over the notes after it
+    /// (as in notation software): notes it covers are removed and one it reaches into starts later.
+    public mutating func setDuration(noteID: UUID, ticks: Int, overwrite: Bool = false) throws {
         guard ticks > 0 else { throw EditError.noRoom }
         try commit { c in
             guard let i = c.index(of: noteID) else { throw EditError.noteNotFound }
+            let newEnd = c.notes[i].start + ticks
+            guard newEnd <= c.totalTicks else { throw EditError.outOfSong }
+            if overwrite {
+                var k = i + 1
+                while k < c.notes.count, c.notes[k].start < newEnd {
+                    if c.notes[k].end <= newEnd || c.notes[k].end - newEnd < CompositionValidator.gridTicks {
+                        c.notes.remove(at: k)
+                    } else {
+                        c.notes[k].duration = c.notes[k].end - newEnd
+                        c.notes[k].start = newEnd
+                        k += 1
+                    }
+                }
+            }
             let limit = i + 1 < c.notes.count ? c.notes[i + 1].start : c.totalTicks
-            guard c.notes[i].start + ticks <= limit else { throw EditError.noRoom }
+            guard newEnd <= limit else { throw EditError.noRoom }
             c.notes[i].duration = ticks
             Self.sanitizeTechnique(&c.notes, at: i + 1 < c.notes.count ? i + 1 : i)
         }

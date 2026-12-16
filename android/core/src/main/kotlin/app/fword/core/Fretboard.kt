@@ -33,6 +33,10 @@ class FretboardMapper(val tuning: Tuning, capo: Int, val maxFret: Int, val diffi
 
     fun isPlayable(pitch: Int) = candidates(pitch).isNotEmpty()
 
+    /** True when the position exists on this guitar and produces the pitch. */
+    fun isValid(position: FretPosition, pitch: Int): Boolean =
+        position.string in 1..tuning.stringCount && position.fret in 0..maxRelativeFret && pitchOf(position) == pitch
+
     fun foldIntoRange(pitch: Int): Int {
         var p = pitch
         while (p < lowestPitch) p += 12
@@ -44,7 +48,11 @@ class FretboardMapper(val tuning: Tuning, capo: Int, val maxFret: Int, val diffi
 
     private data class State(val pos: FretPosition, val anchor: Int)
 
-    fun map(input: List<NoteEvent>, secondsPerTick: Double): Result {
+    /**
+     * Assigns positions to all notes. With [keepingValidPositions], a note whose position already
+     * produces its pitch keeps it (a fingering from a TAB file or chosen by the user).
+     */
+    fun map(input: List<NoteEvent>, secondsPerTick: Double, keepingValidPositions: Boolean = false): Result {
         val notes = input.sortedBy { it.start }.toMutableList()
         val warnings = mutableListOf<MappingWarning>()
         for (i in notes.indices) {
@@ -62,9 +70,13 @@ class FretboardMapper(val tuning: Tuning, capo: Int, val maxFret: Int, val diffi
         notes.removeAll { !isPlayable(it.pitch) }
         if (notes.isEmpty()) return Result(emptyList(), warnings)
 
+        fun fixedOrCandidates(i: Int): List<FretPosition> {
+            val p = notes[i].position
+            return if (keepingValidPositions && p != null && isValid(p, notes[i].pitch)) listOf(p) else candidates(notes[i].pitch)
+        }
         fun states(i: Int, previous: List<State>?): List<State> {
             val out = mutableListOf<State>()
-            for (c in candidates(notes[i].pitch)) {
+            for (c in fixedOrCandidates(i)) {
                 if (c.fret == 0) {
                     val anchors = (previous ?: emptyList()).map { it.anchor }.toSortedSet()
                     for (a in if (anchors.isEmpty()) listOf(1) else anchors.toList()) out += State(c, a)
@@ -249,7 +261,9 @@ class CompositionValidator {
 
         if (c.tempo !in GenerationRequest.tempoRange) err("tempo", "Tempo ${c.tempo} BPM is outside 40–220 BPM.")
         if (!c.timeSignature.isValid) err("timeSignature", "Unsupported time signature ${c.timeSignature.displayName}.")
-        if (c.barCount !in GenerationRequest.barRange) err("bars", "Bar count ${c.barCount} is outside 1–64.")
+        // Generators keep to GenerationRequest.barRange themselves; edited and imported songs may be longer.
+        val bars = Composition.BAR_LIMIT
+        if (c.barCount !in bars) err("bars", "Bar count ${c.barCount} is outside ${bars.first}–${bars.last}.")
         if (!c.tuning.isValid) err("tuning", "Invalid tuning.")
         if (c.capo !in 0..12) err("capo", "Capo ${c.capo} is outside 0–12.")
         if (issues.isNotEmpty()) return ValidationReport(issues)

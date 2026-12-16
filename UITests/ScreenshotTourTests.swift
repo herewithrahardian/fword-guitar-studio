@@ -163,4 +163,69 @@ final class ScreenshotTourTests: XCTestCase {
         modes.buttons["Parameters"].tap()
         XCTAssertTrue(app.buttons["GENERATE MELODY"].waitForExistence(timeout: 5))
     }
+
+    /// Writing a sheet by hand: new blank sheet → type frets at the TAB cursor → undo →
+    /// write on the staff → select and copy → song settings.
+    func testSheetEditor() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        tab("Library")
+        let add = app.buttons["Add song"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "Library + menu missing")
+        press(add)
+        XCTAssertTrue(app.buttons["Import Sheet (MusicXML / MIDI)…"].waitForExistence(timeout: 5), "import item missing")
+        let blank = app.buttons["New Blank Sheet"]
+        XCTAssertTrue(blank.waitForExistence(timeout: 5), "New Blank Sheet missing")
+        press(blank)
+
+        // The blank sheet opens in the Studio with edit mode on and the fret keypad showing.
+        let fret5 = app.buttons["Fret 5"]
+        XCTAssertTrue(fret5.waitForExistence(timeout: 10), "fret keypad missing")
+        let info = app.descendants(matching: .any)["cursorInfo"].firstMatch
+        XCTAssertTrue(info.exists, "cursor info missing")
+        fret5.tap()
+        app.buttons["Fret 7"].tap()
+        app.buttons["Cursor back"].tap()
+        XCTAssertTrue(info.label.contains("fret 7"), "typed fret not at the cursor: \(info.label)")
+        app.buttons["Cursor back"].tap()
+        XCTAssertTrue(info.label.contains("fret 5"), "first fret not written: \(info.label)")
+        shot("18-editor-typed")
+
+        // Two-digit fret: 10+ then 2 replaces the note at the cursor with fret 12.
+        app.buttons["Frets 10 to 19"].tap()
+        app.buttons["Fret 12"].tap()
+        app.buttons["Cursor back"].tap()
+        XCTAssertTrue(info.label.contains("fret 12"), "fret 12 not written: \(info.label)")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(info.label.contains("fret 5"), "undo did not restore fret 5: \(info.label)")
+
+        // Tap the staff above the notes to write a pitch there.
+        let score = app.descendants(matching: .any)["Score and guitar tab"].firstMatch
+        if score.exists {
+            score.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.12)).tap()
+            sleep(1)
+            shot("19-editor-staff-tap")
+        }
+
+        // Select, copy and finish.
+        app.buttons["Select notes"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["selectionCount"].waitForExistence(timeout: 5), "selection bar missing")
+        app.buttons["Copy selection"].tap()
+        app.buttons["Finish selecting"].tap()
+        XCTAssertTrue(app.buttons["Paste at cursor"].waitForExistence(timeout: 5), "paste not offered after copying")
+
+        // Song settings sheet.
+        let menu = app.buttons["Song menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        press(menu)
+        let settings = app.buttons["Song Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Song Settings missing")
+        press(settings)
+        XCTAssertTrue(app.navigationBars["Song Settings"].waitForExistence(timeout: 5), "song settings did not open")
+        shot("20-song-settings")
+        app.buttons["Cancel"].tap()
+
+        // Leaving edit mode shows the normal read view again.
+        app.buttons["Edit mode"].tap()
+        XCTAssertFalse(app.buttons["Fret 5"].waitForExistence(timeout: 2), "keypad still shown after leaving edit mode")
+    }
 }

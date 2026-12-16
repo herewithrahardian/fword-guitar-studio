@@ -24,6 +24,9 @@ class CompositionEditor(composition: Composition) {
         private set
     private val undoStack = ArrayDeque<Composition>()
     private val redoStack = ArrayDeque<Composition>()
+    // While a group is open (a drag), every change after the first replaces the previous one.
+    private var groupDepth = 0
+    private var groupHasUndoStep = false
 
     companion object {
         const val HISTORY_LIMIT = 200
@@ -54,6 +57,14 @@ class CompositionEditor(composition: Composition) {
     val canUndo get() = undoStack.isNotEmpty()
     val canRedo get() = redoStack.isNotEmpty()
 
+    /** Starts a group of edits that undo as one step (for example every move of a drag). */
+    fun beginGroup() {
+        if (groupDepth == 0) groupHasUndoStep = false
+        groupDepth++
+    }
+
+    fun endGroup() { groupDepth = max(0, groupDepth - 1) }
+
     fun undo() {
         val previous = undoStack.removeLastOrNull() ?: return
         redoStack.addLast(composition)
@@ -67,23 +78,26 @@ class CompositionEditor(composition: Composition) {
     }
 
     /** A mutable working copy for one edit. */
-    private class Draft(c: Composition) {
+    internal class Draft(c: Composition) {
         var c = c
         val notes = c.notes.toMutableList()
         fun index(id: String) = notes.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: throw EditError.noteNotFound
     }
 
-    private fun commit(change: (Draft) -> Unit) {
+    internal fun commit(change: (Draft) -> Unit) {
         val d = Draft(composition)
         change(d)
         val draft = d.c.copy(notes = d.notes.sortedBy { it.start })
-        undoStack.addLast(composition)
-        if (undoStack.size > HISTORY_LIMIT) undoStack.removeFirst()
+        if (groupDepth == 0 || !groupHasUndoStep) {
+            undoStack.addLast(composition)
+            if (undoStack.size > HISTORY_LIMIT) undoStack.removeFirst()
+            if (groupDepth > 0) groupHasUndoStep = true
+        }
         redoStack.clear()
         composition = draft
     }
 
-    private val mapper get() = FretboardMapper(composition)
+    internal val mapper get() = FretboardMapper(composition)
 
     fun setTitle(title: String) {
         val t = title.trim()
@@ -134,12 +148,26 @@ class CompositionEditor(composition: Composition) {
         setPitch(noteID, p)
     }
 
-    fun setDuration(noteID: String, ticks: Int) {
+    /**
+     * Changes a note's length. With [overwrite], a longer note writes over the notes after it (as in
+     * notation software): notes it covers are removed and one it reaches into starts later.
+     */
+    fun setDuration(noteID: String, ticks: Int, overwrite: Boolean = false) {
         if (ticks <= 0) throw EditError.noRoom
         commit { d ->
             val i = d.index(noteID)
+            val newEnd = d.notes[i].start + ticks
+            if (newEnd > d.c.totalTicks) throw EditError.outOfSong
+            if (overwrite) {
+                var k = i + 1
+                while (k < d.notes.size && d.notes[k].start < newEnd) {
+                    val n = d.notes[k]
+                    if (n.end <= newEnd || n.end - newEnd < CompositionValidator.GRID_TICKS) d.notes.removeAt(k)
+                    else { d.notes[k] = n.copy(start = newEnd, duration = n.end - newEnd); k++ }
+                }
+            }
             val limit = if (i + 1 < d.notes.size) d.notes[i + 1].start else d.c.totalTicks
-            if (d.notes[i].start + ticks > limit) throw EditError.noRoom
+            if (newEnd > limit) throw EditError.noRoom
             d.notes[i] = d.notes[i].copy(duration = ticks)
             sanitizeTechnique(d.notes, if (i + 1 < d.notes.size) i + 1 else i)
         }

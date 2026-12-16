@@ -72,6 +72,28 @@ class LayoutSystem(val index: Int, val measures: List<LayoutMeasure>, var width:
         val endX = m.x + m.width - 4
         return x1 + (endX - x1) * (tick - t1) / max(1, m.endTick - t1)
     }
+
+    /** The inverse of [xForTick]: the tick under a horizontal position, snapped to [grid] ticks from the bar start. */
+    fun tickForX(x: Double, grid: Int = Ticks.SIXTEENTH): Int {
+        val m = measures.firstOrNull { x < it.x + it.width } ?: measures.lastOrNull() ?: return 0
+        val content0 = m.x + m.headerWidth + NotationLayout.MEASURE_PADDING
+        val anchors = mutableListOf(m.startTick to content0)
+        for (it in m.items) if (it.x > anchors.last().second && it.start >= anchors.last().first) anchors += it.start to it.x
+        anchors += m.endTick to maxOf(m.x + m.width - 4, anchors.last().second + 1)
+        var raw = m.startTick.toDouble()
+        if (x > content0) {
+            raw = m.endTick.toDouble()
+            for (k in 1 until anchors.size) if (x <= anchors[k].second) {
+                val (t1, x1) = anchors[k - 1]
+                val (t2, x2) = anchors[k]
+                raw = t1 + (t2 - t1) * (x - x1) / maxOf(1.0, x2 - x1)
+                break
+            }
+        }
+        val g = maxOf(CompositionValidator.GRID_TICKS, grid)
+        val snapped = m.startTick + Math.floor((raw - m.startTick) / g).toInt() * g
+        return snapped.coerceIn(m.startTick, m.endTick - CompositionValidator.GRID_TICKS)
+    }
 }
 
 /** Computes the layout of standard notation + TAB. Pure data, also used for hit testing. */

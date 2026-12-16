@@ -120,8 +120,13 @@ fun SongRow(title: String, source: GenerationSource, subtitle: String, trailing:
 fun LibraryScreen(vm: AppViewModel) {
     var renaming by remember { mutableStateOf<SongRecord?>(null) }
     var deleting by remember { mutableStateOf<SongRecord?>(null) }
+    val pickSheet = rememberSheetPicker(vm)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenTitle("My Library")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            Pill("Import sheet (MusicXML / MIDI)", Modifier.testTag("importSheet")) { pickSheet() }
+            Pill("New blank sheet", Modifier.testTag("newBlankSheet")) { vm.openBlankSheet() }
+        }
         if (vm.store.unreadable > 0) Notice("${vm.store.unreadable} saved file(s) could not be read and are not shown.")
         if (vm.library.isEmpty()) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {

@@ -54,6 +54,12 @@ public struct FretboardMapper: Sendable {
 
     public func isPlayable(_ pitch: Int) -> Bool { !candidates(for: pitch).isEmpty }
 
+    /// True when the position exists on this guitar and produces the pitch.
+    public func isValid(_ position: FretPosition, for pitch: Int) -> Bool {
+        (1...tuning.stringCount).contains(position.string) && (0...maxRelativeFret).contains(position.fret)
+            && self.pitch(of: position) == pitch
+    }
+
     /// Moves a pitch by whole octaves into the playable range, preserving its pitch class
     /// (and therefore the key and scale of the melody).
     public func foldIntoRange(_ pitch: Int) -> Int {
@@ -70,7 +76,9 @@ public struct FretboardMapper: Sendable {
 
     /// Assigns positions to all notes. Unplayable pitches are folded by octaves and reported.
     /// `secondsPerTick` lets the cost of a hand shift depend on how fast it must happen.
-    public func map(_ input: [NoteEvent], secondsPerTick: Double) -> Result {
+    /// With `keepingValidPositions`, a note whose position already produces its pitch keeps it
+    /// (a fingering read from a TAB file or chosen by the user), and only the others are searched.
+    public func map(_ input: [NoteEvent], secondsPerTick: Double, keepingValidPositions: Bool = false) -> Result {
         var notes = input.sorted { $0.start < $1.start }
         var warnings: [MappingWarning] = []
 
@@ -93,9 +101,13 @@ public struct FretboardMapper: Sendable {
         // index finger; a fretted note at fret f can be played with the anchor at f-3...f.
         // Moving the anchor is a hand shift, so drifting up one string costs what it costs a player.
         struct State { var pos: FretPosition; var anchor: Int }
+        func fixedOrCandidates(_ i: Int) -> [FretPosition] {
+            if keepingValidPositions, let p = notes[i].position, isValid(p, for: notes[i].pitch) { return [p] }
+            return candidates(for: notes[i].pitch)
+        }
         func states(_ i: Int, previous: [State]?) -> [State] {
             var out: [State] = []
-            for c in candidates(for: notes[i].pitch) {
+            for c in fixedOrCandidates(i) {
                 if c.fret == 0 {
                     let anchors = Set((previous ?? []).map(\.anchor))
                     for a in (anchors.isEmpty ? [1] : anchors.sorted()) { out.append(State(pos: c, anchor: a)) }

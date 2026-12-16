@@ -83,6 +83,28 @@ public struct LayoutSystem: Sendable, Identifiable {
         let endX = m.x + m.width - 4
         return x1 + (endX - x1) * Double(tick - t1) / Double(max(1, m.endTick - t1))
     }
+
+    /// The inverse of `x(forTick:)`: the tick under a horizontal position, for placing the edit
+    /// cursor where the user taps. Snapped to `grid` ticks from the start of the bar.
+    public func tick(forX x: Double, grid: Int = Ticks.sixteenth) -> Int {
+        guard let m = measures.first(where: { x < $0.x + $0.width }) ?? measures.last else { return 0 }
+        let content0 = m.x + m.headerWidth + NotationLayout.measurePadding
+        var anchors: [(Int, Double)] = [(m.startTick, content0)]
+        for it in m.items where it.x > (anchors.last?.1 ?? 0) && it.start >= (anchors.last?.0 ?? 0) { anchors.append((it.start, it.x)) }
+        anchors.append((m.endTick, max(m.x + m.width - 4, (anchors.last?.1 ?? 0) + 1)))
+        var raw = Double(m.startTick)
+        if x > content0 {
+            raw = Double(m.endTick)
+            for k in 1..<anchors.count where x <= anchors[k].1 {
+                let (t1, x1) = anchors[k - 1], (t2, x2) = anchors[k]
+                raw = Double(t1) + Double(t2 - t1) * (x - x1) / max(1, x2 - x1)
+                break
+            }
+        }
+        let g = max(CompositionValidator.gridTicks, grid)
+        let snapped = m.startTick + Int(((raw - Double(m.startTick)) / Double(g)).rounded(.down)) * g
+        return min(max(snapped, m.startTick), m.endTick - CompositionValidator.gridTicks)
+    }
 }
 
 /// Computes the layout of standard notation + TAB from a Composition.

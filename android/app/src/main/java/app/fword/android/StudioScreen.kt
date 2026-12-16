@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
@@ -46,6 +48,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +68,8 @@ import app.fword.core.Composition
 import app.fword.core.CompositionEditor
 import app.fword.core.FretboardMapper
 import app.fword.core.GuitarVoice
+import app.fword.core.PitchSpeller
+import app.fword.core.enterPitch
 import app.fword.core.Technique
 import app.fword.core.Ticks
 import kotlinx.coroutines.Dispatchers
@@ -82,13 +87,19 @@ fun durationLabel(ticks: Int): String {
 @Composable
 fun StudioScreen(vm: AppViewModel) {
     val session = vm.session
+    val pickSheet = rememberSheetPicker(vm)
     if (session == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text("No song open", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Text("Generate a melody, transcribe audio, or open one from My Library.", color = FColors.textSecondary)
+            Text("Generate a melody, transcribe audio, open sheet music, or write one yourself.", color = FColors.textSecondary)
             Spacer(Modifier.height(20.dp))
             PrimaryButton("Generate a melody") { vm.tab = AppTab.GENERATE }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Pill("Import sheet", Modifier.testTag("importSheet")) { pickSheet() }
+                Pill("New blank sheet", Modifier.testTag("newBlankSheet")) { vm.openBlankSheet() }
+            }
         }
         return
     }
@@ -97,17 +108,25 @@ fun StudioScreen(vm: AppViewModel) {
     var renaming by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     var practicing by remember { mutableStateOf(false) }
+    var songSettings by remember { mutableStateOf(false) }
     val p = vm.playback
+    // Playback follows every change, including cursor edits that add bars.
+    LaunchedEffect(session, session.revision) { vm.compositionDidChange() }
 
     fun edited(ok: Boolean) { if (ok) vm.compositionDidChange() }
 
     Column(Modifier.fillMaxSize()) {
-        StudioTopBar(vm, session, onRename = { renaming = true }, onInfo = { showInfo = true }, onPractice = { practicing = true }, edited = ::edited)
+        StudioTopBar(vm, session, onRename = { renaming = true }, onInfo = { showInfo = true }, onPractice = { practicing = true },
+            onSongSettings = { songSettings = true }, onImport = pickSheet, edited = ::edited)
         session.lastError?.let { Box(Modifier.padding(horizontal = 12.dp)) { Notice(it, FColors.danger) } }
         val rest = session.selection as? ScoreSelection.Rest
-        ScoreView(c, session.revision, vm.settings.scoreZoom.toFloat(),
-            ScoreHighlight(p.playingNoteID, rest?.itemID, (session.selection as? ScoreSelection.Note)?.id, p.tick),
-            vm.settings.autoScroll, Modifier.weight(1f)) { item ->
+        val editing = session.editMode
+        val highlight = ScoreHighlight(p.playingNoteID, rest?.itemID, (session.selection as? ScoreSelection.Note)?.id, p.tick,
+            cursorTick = if (editing) session.cursor?.tick else null, cursorString = if (editing) session.cursor?.string else null,
+            selectedNoteIDs = if (editing) session.selectedIDs else emptySet())
+        val grid = listOf(Ticks.SIXTEENTH, 16, 8, Ticks.THIRTY_SECOND).firstOrNull { session.inputDuration % it == 0 } ?: 2
+        ScoreView(c, session.revision, vm.settings.scoreZoom.toFloat(), highlight, vm.settings.autoScroll && !editing, Modifier.weight(1f),
+            editGrid = grid, onEditTap = if (editing) { tap -> editTap(vm, session, tap) } else null) { item ->
             session.selection = when {
                 item == null -> null
                 item.isRest -> ScoreSelection.Rest(item.start, item.duration, item.id)
@@ -115,8 +134,12 @@ fun StudioScreen(vm: AppViewModel) {
             }
             session.selectedNote?.let { n -> p.audition(n, session.composition) }
         }
-        if (session.selection != null) NoteEditorPanel(vm, session, ::edited) else TransportBar(vm, session, ::edited)
+        if (editing) {
+            EditInputPanel(vm, session)
+            TransportBar(vm, session, ::edited)
+        } else if (session.selection != null) NoteEditorPanel(vm, session, ::edited) else TransportBar(vm, session, ::edited)
     }
+    if (songSettings) SongSettingsDialog(session) { songSettings = false }
 
     if (renaming) {
         var title by remember { mutableStateOf(c.title) }
@@ -140,8 +163,42 @@ fun StudioScreen(vm: AppViewModel) {
     if (practicing) PracticeScreen(vm, session) { practicing = false }
 }
 
+/**
+ * Edit mode: a TAB tap moves the cursor (string and time); a staff tap writes the tapped line or
+ * space at that time, or changes the pitch of the note there. In select mode taps pick notes.
+ */
+private fun editTap(vm: AppViewModel, session: StudioSession, tap: ScoreTap) {
+    val c = session.composition
+    val p = vm.playback
+    val noteThere = c.notes.firstOrNull { it.start == tap.tick }
+    val string = session.cursor?.string ?: 3
+    if (session.selectMode) {
+        noteThere?.let { session.toggleSelected(it.id) }
+        session.cursor = EditCursor(tap.tick, string)
+        return
+    }
+    when (val r = tap.region) {
+        is ScoreTap.Region.Tab -> { session.cursor = EditCursor(tap.tick, r.string); noteThere?.let { p.audition(it, c) } }
+        ScoreTap.Region.Rhythm -> session.cursor = EditCursor(tap.tick, string)
+        is ScoreTap.Region.Staff -> {
+            val pitch = PitchSpeller.soundingPitch(r.step, c.key.fifths)
+            if (noteThere != null && noteThere.pitch == pitch) {
+                session.cursor = EditCursor(tap.tick, noteThere.position?.string ?: string)
+                p.audition(noteThere, c)
+                return
+            }
+            var id: String? = null
+            if (!session.edit { id = it.enterPitch(tap.tick, pitch, session.inputDuration) }) return
+            val note = session.composition.notes.firstOrNull { it.id == id } ?: return
+            session.cursor = EditCursor(note.start, note.position?.string ?: string)
+            p.audition(note, session.composition)
+        }
+    }
+}
+
 @Composable
-private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () -> Unit, onInfo: () -> Unit, onPractice: () -> Unit, edited: (Boolean) -> Unit) {
+private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () -> Unit, onInfo: () -> Unit, onPractice: () -> Unit,
+                         onSongSettings: () -> Unit, onImport: () -> Unit, edited: (Boolean) -> Unit) {
     val c = session.composition
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -153,12 +210,18 @@ private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () 
             modifier = Modifier.weight(1f).clickable(onClick = onRename).testTag("songTitle"))
         IconButton({ session.undo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
         IconButton({ session.redo(); vm.compositionDidChange() }, Modifier.size(40.dp), enabled = session.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
+        IconButton({ session.switchEditMode(!session.editMode) }, Modifier.size(40.dp).testTag("editMode")) {
+            Icon(if (session.editMode) Icons.Filled.EditNote else Icons.Filled.Edit, "Edit mode", tint = if (session.editMode) FColors.accent else FColors.text)
+        }
         IconButton(onPractice, Modifier.size(40.dp)) { Icon(Icons.Filled.SelfImprovement, "Practice mode") }
         Box {
             IconButton({ menu = true }, Modifier.size(40.dp).testTag("songMenu")) { Icon(Icons.Filled.MoreVert, "Song menu") }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(if (session.recordID == null) "Save to Library" else "Save") }, { menu = false; vm.save() }, Modifier.testTag("saveSong"))
                 DropdownMenuItem({ Text("Rename") }, { menu = false; onRename() })
+                DropdownMenuItem({ Text("Song settings") }, { menu = false; onSongSettings() }, Modifier.testTag("songSettingsItem"))
+                DropdownMenuItem({ Text("Import sheet…") }, { menu = false; onImport() })
+                DropdownMenuItem({ Text("New blank sheet") }, { menu = false; vm.openBlankSheet() })
                 HorizontalDivider()
                 ExportFormat.entries.forEach { f ->
                     DropdownMenuItem({ Text("Export ${f.title}") }, {

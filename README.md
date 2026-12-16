@@ -16,6 +16,8 @@ Transkripsi dari rekaman atau lagu ditujukan untuk latihan pribadi, dan hasilnya
 ## Fitur
 
 - **Studio**: notasi balok + TAB dari satu sumber data, selalu sinkron. Ketuk not untuk mengubah pitch, senar/fret, durasi, teknik (hammer-on, pull-off, slide, bend, vibrato, palm mute); tambah, hapus, geser; undo/redo.
+- **Mode Edit** (ikon pensil): menulis seperti editor TAB. Ketuk senar di TAB → kursor; pilih durasi (1/32 … 1, titik, triplet); ketik fret 0–24 dengan keypad. Ketuk garis/spasi paranada untuk menulis nada itu. Pilih banyak not → copy/cut/paste, transpose, geser, duplikat; sisip/hapus/duplikat bar; **Song Settings** (key + transpose, birama, tempo, tuning, capo, gitar, panjang). **New Blank Sheet** untuk menulis dari nol.
+- **Sheet reader**: buka partitur **MusicXML** (`.musicxml`, `.xml`, `.mxl`) atau **MIDI** (`.mid`) dari Files, termasuk staff TAB dari Guitar Pro/MuseScore/TuxGuitar yang diekspor ke MusicXML. Hasilnya bisa diedit, diputar, dilatih dan diekspor. Tidak membaca file Guitar Pro langsung, PDF atau foto partitur (aplikasi menjelaskan cara ekspor ke MusicXML).
 - **Virtual guitar**: synthesizer gitar physical-model sendiri (Clean, Acoustic, Nylon, Overdrive, Distortion), tanpa sampel rekaman. Highlight not yang berbunyi, auto-scroll, loop, count-in, metronom opsional.
 - **Practice**: layar penuh, kecepatan 50–150 %, loop bagian atau bar.
 - **My Library**: offline (SwiftData di iPhone, file JSON di Android).
@@ -48,12 +50,12 @@ Semua tes berjalan otomatis di GitHub Actions pada setiap push. Rinciannya ada d
 
 | Bagian | Tes |
 |---|---|
-| Core Swift (macOS + simulator iOS) | 55 |
-| Aplikasi iPhone (simulator) | 12 tes app + 2 tur UI |
-| Core Kotlin (JVM) | 51 |
-| Aplikasi Android | 11 tes JVM + 1 tur UI di emulator Pixel 6 + smoke test build release |
-| Backend Node | 44 |
-| Transcriber Python | 11 + 1 tes end-to-end (MP3 → server → Demucs → nada) |
+| Core Swift (Linux; macOS + simulator iOS di CI) | 92 |
+| Aplikasi iPhone (simulator) | 12 tes app + 4 tur UI |
+| Core Kotlin (JVM) | 87 |
+| Aplikasi Android | 11 tes JVM + 2 tur UI di emulator Pixel 6 + smoke test build release |
+| Backend Node | 46 |
+| Transcriber Python | 13 + 1 tes end-to-end (MP3 → server → Demucs → nada) |
 
 > Catatan jujur: aplikasi iPhone baru dijalankan di **simulator**, dan aplikasi Android di **emulator**; belum ada yang diuji di perangkat fisik. Panggilan Claude sungguhan belum pernah dijalankan karena butuh kredensial Anthropic di server Anda. Detailnya ada di [docs/FEATURES.md](docs/FEATURES.md).
 

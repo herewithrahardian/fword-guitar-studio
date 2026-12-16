@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A3F107698EF2B856DC950362 /* SheetImportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */; };
+		AD0F7EAD1D537E986F6F1545 /* SongSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220271CB78765635E2101564 /* SongSettingsSheet.swift */; };
+		7E6E35807F0F2DE72E5A9C07 /* EditInputPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A43C8C8B14B98F6CC3FECF /* EditInputPanel.swift */; };
 		0104045CA587AEE388F7ABC6 /* StudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7275CA4DF89EA1B478645B /* StudioView.swift */; };
 		11C9465FA64569AD65387D79 /* NoteEditorPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24288EC26A923FD032058103 /* NoteEditorPanel.swift */; };
 		12764B5387805E7D26E9DD11 /* Bravura.otf in Resources */ = {isa = PBXBuildFile; fileRef = 555F4631C7213382C7CA9300 /* Bravura.otf */; };
@@ -58,6 +61,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetImportFlow.swift; sourceTree = "<group>"; };
+		220271CB78765635E2101564 /* SongSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongSettingsSheet.swift; sourceTree = "<group>"; };
+		50A43C8C8B14B98F6CC3FECF /* EditInputPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditInputPanel.swift; sourceTree = "<group>"; };
 		04929D0A079BEE1B9EA3EA85 /* ScoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreView.swift; sourceTree = "<group>"; };
 		0C407AEAC8EB79A0E9C31FBC /* TranscriptionAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionAppTests.swift; sourceTree = "<group>"; };
 		16BE20C2D1651A0D926EE3F9 /* LinkInspirationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkInspirationView.swift; sourceTree = "<group>"; };
@@ -226,6 +232,9 @@
 		C7912B10E69C4C325E96542A /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */,
+				220271CB78765635E2101564 /* SongSettingsSheet.swift */,
+				50A43C8C8B14B98F6CC3FECF /* EditInputPanel.swift */,
 				EFFEB1F7CEF6FF75F959F5A9 /* AudioTranscribeView.swift */,
 				214968588ED226A03EDCFFCC /* GenerateView.swift */,
 				84D1D3765AC064E3EA2F2302 /* HomeView.swift */,
@@ -366,6 +375,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A3F107698EF2B856DC950362 /* SheetImportFlow.swift in Sources */,
+				AD0F7EAD1D537E986F6F1545 /* SongSettingsSheet.swift in Sources */,
+				7E6E35807F0F2DE72E5A9C07 /* EditInputPanel.swift in Sources */,
 				7600A094FA290F2FDD9C3A8F /* AppModel.swift in Sources */,
 				A404385C4E58EAE4C730BB39 /* AppSettings.swift in Sources */,
 				C7551FECD98CF9F961FE621F /* AudioInput.swift in Sources */,

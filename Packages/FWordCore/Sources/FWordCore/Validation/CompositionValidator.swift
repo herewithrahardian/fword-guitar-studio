@@ -35,7 +35,9 @@ public struct CompositionValidator: Sendable {
 
         if !GenerationRequest.tempoRange.contains(c.tempo) { err("tempo", "Tempo \(c.tempo) BPM is outside 40–220 BPM.") }
         if !c.timeSignature.isValid { err("timeSignature", "Unsupported time signature \(c.timeSignature.displayName).") }
-        if !GenerationRequest.barRange.contains(c.barCount) { err("bars", "Bar count \(c.barCount) is outside 1–64.") }
+        // Generators keep to GenerationRequest.barRange themselves; edited and imported songs may be longer.
+        let bars = Composition.barLimit
+        if !bars.contains(c.barCount) { err("bars", "Bar count \(c.barCount) is outside \(bars.lowerBound)–\(bars.upperBound).") }
         if !c.tuning.isValid { err("tuning", "Invalid tuning.") }
         if !(0...12).contains(c.capo) { err("capo", "Capo \(c.capo) is outside 0–12.") }
         guard issues.isEmpty else { return ValidationReport(issues: issues) }

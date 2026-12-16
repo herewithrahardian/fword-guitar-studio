@@ -167,6 +167,16 @@ public enum PitchSpeller {
         return 0
     }
 
+    /// Sounding pitch of a line or space on the guitar staff, which is written an octave above
+    /// where it sounds. Step 0 is the bottom line (written E4); the key signature is applied.
+    public static func soundingPitch(staffStep: Int, fifths: Int) -> Int {
+        let index = 30 + staffStep
+        let octave = Int((Double(index) / 7).rounded(.down))
+        let step = ((index % 7) + 7) % 7
+        let natural = [0, 2, 4, 5, 7, 9, 11][step]
+        return (octave + 1) * 12 + natural + keySignatureAlterations(fifths: fifths)[step] - 12
+    }
+
     /// Alteration per diatonic step (C...B) for a key signature.
     public static func keySignatureAlterations(fifths: Int) -> [Int] {
         var alters = [0, 0, 0, 0, 0, 0, 0]

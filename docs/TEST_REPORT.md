@@ -1,6 +1,6 @@
 # Laporan tes
 
-Tanggal: 15 Desember 2026.
+Tanggal: 16 Desember 2026.
 
 Lingkungan:
 
@@ -13,10 +13,10 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test` di Linux dan macOS (CI), plus di simulator iOS | **68 tes, 0 gagal** (Linux; CI belum berjalan untuk versi ini, lihat riwayat) |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Build berhasil · **12 tes app + 2 tur UI, 0 gagal** · IPA dibuat |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **64 tes, 0 gagal** (Linux) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** · **tur UI lolos** · **smoke test release lolos** · tidak ada crash di logcat |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS | **92 tes, 0 gagal** (Linux; CI belum berjalan untuk versi ini, lihat riwayat) |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `98b854f`: build berhasil · 12 tes app + 3 tur UI, 0 gagal · IPA dibuat. **Versi ini (mode Edit, sheet reader, tur UI `testSheetEditor`) belum dikompilasi untuk iOS**: Xcode hanya ada di CI, dan CI belum berjalan. |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **87 tes, 0 gagal** (Linux) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux) · aplikasi + tes instrumentasi dikompilasi di Linux · versi `98b854f`: tur UI dan smoke test lolos. Tur UI baru `sheetEditor` **belum dijalankan** (butuh emulator di CI). |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **46 tes, 0 gagal** (Linux) |
 | Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** tanpa Demucs (Linux dan CI `98b854f`). Tes Demucs sungguhan dengan model 6 sumber **gagal** di `98b854f` (recall 0,55 < 0,6 pada lagu sintetis + strum, stem `other`); tes diubah di `54e1d16` tetapi CI tidak berjalan (jatah GitHub Actions habis), jadi tes Demucs dan end-to-end untuk model `htdemucs_6s` **belum terverifikasi**. |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
@@ -75,6 +75,8 @@ Aplikasi debug sungguhan, dengan izin mikrofon diberikan:
 7. Generate → Audio → Voice → **Record** 2,5 detik dari mikrofon emulator → **Stop** → **Transcribe** → proses selesai (melodi atau pesan "tidak ada not").
 8. Panel Full song dan Link tanpa server; Settings; Home menampilkan lagu terakhir.
 
+Tur kedua `sheetEditor` (baru, belum dijalankan di CI): Library → **New blank sheet** → mode Edit → ketik fret 5 dan 7 di senar 3 (dua not 1/8 di tick 0 dan 24, kursor pindah ke 48) → mundur dua kali → **10+ 2** menulis fret 12 → **Undo** kembali ke fret 5 → ketuk garis tengah paranada di ketukan 2 → not B3 (MIDI 59) tertulis di tick 48 → Select + Copy + Done → **Paste** muncul → Song settings → Apply → keluar mode Edit (panel hilang) → MusicXML hasil ekspor lagu ini diimpor lewat ViewModel → lagu baru berlabel *Imported* dengan pitch yang sama. Pemilih file sistem (SAF) tidak dikendalikan tes.
+
 ### Smoke test build release (`android/ci/emulator-tests.sh`)
 
 APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan dengan UiAutomator: Generate → Play → Save → aplikasi dimatikan paksa dan dibuka lagi → lagu masih ada di Library → dibuka lagi di Studio. Ini memeriksa bahwa R8 tidak merusak serialisasi library. Logcat diperiksa: tidak boleh ada `FATAL EXCEPTION`.
@@ -91,9 +93,9 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `9165b60` | 54 + 11 tes JVM dan tur UI lolos; smoke test release gagal di langkah pertama | Tab Generate tidak ditemukan dalam 30 detik setelah aplikasi dibuka; tidak ada crash di logcat. Run berikutnya dengan kode yang sama ditambah perubahan baru lolos, jadi ini dianggap emulator yang lambat/flaky. |
 | `98b854f` | **Semua lolos**: 55 + 11 tes JVM, tur UI (termasuk Full band tanpa server), smoke test release, logcat bersih | Sertifikat tetap `76fc6f2b…`. |
 
-## Tes mesin inti Swift (68)
+## Tes mesin inti Swift (92)
 
-Port Kotlin (`android/core`, 64 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 87 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
@@ -106,6 +108,8 @@ Port Kotlin (`android/core`, 64 tes) memakai kelompok yang sama; beberapa kasus 
 | Audio (3) | render offline semua voice terdengar & tanpa clipping/NaN; pitch not sintetis A3 = 220 Hz ±4; jadwal loop, count-in, hanya gitar (+ klik metronom opsional) |
 | Ekspor (3) | MIDI round-trip (jumlah not, tempo, birama, program gitar); MusicXML well-formed, jumlah not dan total durasi per staff cocok; header & panjang WAV |
 | Kontrak AI (4) | round-trip lagu ↔ kontrak; contoh event dari spesifikasi; output AI buruk diperbaiki atau ditolak; request membawa rentang yang bisa dimainkan |
+| Impor partitur (12) | round-trip MusicXML ekspor → impor (4/4, 6/8, capo, Drop D, bend 1½) dengan pitch, waktu, durasi, teknik dan senar/fret identik; octave TAB vs notasi dikoreksi; fixture gaya MuseScore (pickup, triplet, tie, akor → nada teratas, rehearsal mark → section verse/chorus, DOCTYPE dengan DTD eksternal tidak diunduh); fixture TAB saja (senar/fret dipertahankan; H, P, bend, P.M., slide); `.mxl` (ZIP deflate) dan vektor uji dekoder inflate (stored, fixed, dynamic); lagu panjang 80 bar; round-trip MIDI; MIDI yang dimainkan langsung dikuantisasi ke 1/16; Drop D dari nada terendah; pesan jelas untuk Guitar Pro, PDF/foto, XML rusak, file tanpa not |
+| Edit fleksibel (12) | ketik fret di kursor (not baru, ganti not yang ada dengan panjang tetap, memotong not yang masih berbunyi, muat sebelum not berikut); tulis pitch dari paranada; durasi menimpa not berikut; hapus/transpose/langkah skala/geser banyak not (posisi fret dipertahankan bila masih valid); copy/paste not dan bar (bar baru ditambah otomatis), duplikat; sisip/hapus/duplikat bar (section ikut bergeser) sebagai satu langkah undo; ganti key dengan/tanpa transpose; ganti birama (not tetap di waktunya); ganti gitar (bend dibatasi); geometri ketukan: x ↔ tick (`tick(forX:)` kebalikan `x(forTick:)`), garis/spasi paranada → pitch sesuai key signature |
 | Transkripsi (12) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah; suara dipindah ke rentang gitar; diam & noise → tidak ada not (juga di mode full band); lead gitar diikuti di mix band sintetis (lead overdrive + bass + akor rhythm di-strum + drum, 4 tempo; rata-rata P > 0,85, R > 0,78; Swift 0,94/0,85, Kotlin 0,91/0,87); menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
 
 ## Tes aplikasi iPhone (12)
@@ -114,6 +118,8 @@ Port Kotlin (`android/core`, 64 tes) memakai kelompok yang sama; beberapa kasus 
 - **Audio & link (6)**: file WAV diimpor dan ditranskripsi di perangkat; file rusak memberi pesan jelas; lagu penuh mengunggah file lalu menyusun not dari server; error transkripsi server ditampilkan; saran dari link mengisi setting; nilai saran tak dikenal mempertahankan setting.
 
 Tur UI `testPlayerInfluence` memilih **Prog Shred** di picker, memeriksa teks ciri tampil, lalu generate di perangkat sampai Studio terbuka (Android: langkah yang sama di akhir `AppTourTest`).
+
+Tur UI `testSheetEditor` (baru, belum dijalankan di CI): Library → **+** → **New Blank Sheet** → mode Edit terbuka → ketik fret **5**, **7** → kursor mundur dua kali (info kursor harus menunjukkan fret 7 lalu fret 5) → **10+** **2** menulis fret 12 → **Undo** mengembalikan fret 5 → ketuk paranada → **Select** → **Copy** → **Done** → **Paste** muncul → menu lagu → **Song Settings** terbuka → **Cancel** → mode Edit dimatikan dan keypad hilang.
 
 Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Full band (tanpa server: rekam & impor aktif di iPhone; mode server: unggah dinonaktifkan) dan Link.
 
@@ -147,3 +153,4 @@ Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikode
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
 6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.
+10. **Mode Edit & sheet reader di iPhone** — kode ditulis tanpa Xcode (container Linux); belum dikompilasi untuk iOS sampai CI berjalan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.

@@ -50,5 +50,6 @@ fun sourceColor(s: GenerationSource): Color = when (s) {
     is GenerationSource.CloudAI -> FColors.accent
     is GenerationSource.LocalAlgorithmic -> FColors.warning
     is GenerationSource.Transcription -> FColors.mutedBlue
+    is GenerationSource.Imported -> FColors.mutedBlue
     GenerationSource.Manual -> FColors.textSecondary
 }

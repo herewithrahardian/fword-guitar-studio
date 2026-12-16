@@ -178,4 +178,86 @@ class AppTourTest {
         waitForTag("score")
         assertTrue(vm.session!!.composition.notes.isNotEmpty())
     }
+
+    /**
+     * Writing a sheet by hand: new blank sheet → type frets at the TAB cursor → undo → write on the
+     * staff → select and copy → song settings; then a MusicXML file opens as an editable song.
+     */
+    @Test fun sheetEditor() {
+        compose.onNodeWithTag("tab_Library").performClick()
+        compose.onNodeWithTag("newBlankSheet").performClick()
+        compose.waitUntil(10_000) { vm.session?.editMode == true }
+        waitForTag("editPanel")
+        val session = vm.session!!
+        assertTrue(session.composition.notes.isEmpty())
+
+        // Type 5 then 7 on string 3: two eighth notes, the cursor moves on after each.
+        compose.onNodeWithTag("fretKey5").performClick()
+        compose.onNodeWithTag("fretKey7").performClick()
+        compose.waitForIdle()
+        var notes = session.composition.sortedNotes()
+        assertEquals(listOf(0, 24), notes.map { it.start })
+        assertEquals(listOf(5, 7), notes.map { it.position?.fret })
+        assertEquals(listOf(3, 3), notes.map { it.position?.string })
+        assertEquals(48, session.cursor?.tick)
+        shot("20-editor-typed")
+
+        // Back to the first note; 10+ then 2 writes fret 12 there; undo restores fret 5.
+        compose.onNodeWithContentDescription("Cursor back").performClick()
+        compose.onNodeWithContentDescription("Cursor back").performClick()
+        assertEquals(0, session.cursor?.tick)
+        compose.onNodeWithTag("tens10").performClick()
+        compose.onNodeWithTag("fretKey12").performClick()
+        compose.waitForIdle()
+        assertEquals(12, session.composition.notes.first { it.start == 0 }.position?.fret)
+        compose.onNodeWithContentDescription("Undo").performClick()
+        compose.waitForIdle()
+        assertEquals(5, session.composition.notes.first { it.start == 0 }.position?.fret)
+
+        // Tap the middle staff line at beat 2: writes that pitch (B in E minor) there.
+        val c = session.composition
+        val bounds = compose.onNodeWithTag("score").fetchSemanticsNode().boundsInRoot
+        val density = compose.activity.resources.displayMetrics.density
+        val width = bounds.width / density - 24
+        val zoom = vm.settings.scoreZoom.toFloat()
+        val system = NotationLayout(c, maxOf(200.0, width.toDouble()), zoom.toDouble()).systems.first()
+        val m = ScoreMetrics.forSystem(system, zoom)
+        val x = system.xForTick(48)
+        compose.onNodeWithTag("score").performTouchInput {
+            click(Offset(((12 + x) * density).toFloat(), ((8 + m.y(4)) * density).toFloat()))
+        }
+        compose.waitForIdle()
+        val written = session.composition.notes.firstOrNull { it.start == 48 }
+        assertNotNull("tapping the staff did not write a note", written)
+        assertEquals(59, written!!.pitch)
+        shot("21-editor-staff")
+
+        // Select the note at the cursor, copy it, finish: paste is offered.
+        compose.onNodeWithTag("selectNotes").performClick()
+        waitForTag("selectionCount")
+        compose.onNodeWithTag("copySelection").performClick()
+        compose.onNodeWithTag("finishSelecting").performClick()
+        waitForTag("paste")
+        assertNotNull(session.clipboard)
+
+        // Song settings: change the tempo and apply as one undo step.
+        compose.onNodeWithTag("songMenu").performClick()
+        compose.onNodeWithTag("songSettingsItem").performClick()
+        waitForTag("songSettings")
+        shot("22-song-settings")
+        compose.onNodeWithTag("applySongSettings").performClick()
+        compose.waitForIdle()
+
+        // Leaving edit mode hides the keypad.
+        compose.onNodeWithTag("editMode").performClick()
+        compose.waitForIdle()
+        assertTrue(compose.onAllNodes(hasTestTag("editPanel")).fetchSemanticsNodes().isEmpty())
+
+        // A MusicXML file (here F WORD's own export of this sheet) opens as a new, editable song.
+        val xml = app.fword.core.MusicXMLExporter.export(session.composition).toByteArray()
+        compose.runOnUiThread { vm.importSheet(xml, "sheet.musicxml", null) }
+        compose.waitUntil(10_000) { vm.session !== session && vm.session?.composition?.source is app.fword.core.GenerationSource.Imported }
+        assertEquals(session.composition.sortedNotes().map { it.pitch }, vm.session!!.composition.sortedNotes().map { it.pitch })
+        shot("23-imported")
+    }
 }

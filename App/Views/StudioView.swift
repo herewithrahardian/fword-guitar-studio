@@ -13,6 +13,8 @@ struct StudioView: View {
     @State private var exportError: String?
     @State private var practicing = false
     @State private var showPlaybackSettings = false
+    @State private var showSongSettings = false
+    @State private var importingSheet = false
 
     var body: some View {
         NavigationStack {
@@ -25,16 +27,24 @@ struct StudioView: View {
             }
             .background(Theme.background.ignoresSafeArea())
         }
+        .sheetImporter(isPresented: $importingSheet)
     }
 
     private var empty: some View {
         VStack(spacing: 16) {
             Image(systemName: "guitars").font(.system(size: 56)).foregroundStyle(Theme.accent)
             Text("No melody open").font(.title3.weight(.bold))
-            Text("Generate a new melody or open one from My Library.").font(.footnote).foregroundStyle(Theme.textSecondary)
+            Text("Generate a new melody, open sheet music, or write one yourself.").font(.footnote).foregroundStyle(Theme.textSecondary)
+                .multilineTextAlignment(.center)
             Button("Generate a melody") { model.selectedTab = .generate }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: 260)
+            HStack(spacing: 12) {
+                Button { importingSheet = true } label: { Label("Import sheet", systemImage: "doc.badge.plus") }
+                Button { model.openBlankSheet() } label: { Label("New blank sheet", systemImage: "square.and.pencil") }
+            }
+            .buttonStyle(.bordered)
+            .tint(Theme.accent)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,10 +54,12 @@ struct StudioView: View {
     @ViewBuilder
     private func content(_ session: StudioSession) -> some View {
         let c = session.composition
+        let onEditTap: ((ScoreTap) -> Void)? = session.editMode ? { tap in editTap(tap, in: session) } : nil
         VStack(spacing: 0) {
             infoBar(session)
             ScoreView(composition: c, revision: session.revision, zoom: CGFloat(model.settings.scoreZoom),
-                      highlight: highlight(session), autoScroll: model.settings.autoScroll) { item in
+                      highlight: highlight(session), autoScroll: model.settings.autoScroll && !session.editMode,
+                      editGrid: editGrid(session.inputDuration), onEditTap: onEditTap) { item in
                 select(item, in: session)
             }
             if let err = session.lastError {
@@ -58,13 +70,17 @@ struct StudioView: View {
                     .background(Theme.warning.opacity(0.1))
                     .onTapGesture { session.lastError = nil }
             }
-            if session.selection != nil {
+            if session.editMode {
+                EditInputPanel(session: session)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if session.selection != nil {
                 NoteEditorPanel(session: session)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             TransportBar(showSettings: $showPlaybackSettings)
         }
         .animation(.spring(duration: 0.3), value: session.selection)
+        .animation(.spring(duration: 0.3), value: session.editMode)
         .navigationTitle(c.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(session) }
@@ -75,6 +91,7 @@ struct StudioView: View {
             Button("Save") { session.edit { try $0.setTitle(newTitle) } }
         }
         .sheet(isPresented: $showWarnings) { WarningsSheet(session: session) }
+        .sheet(isPresented: $showSongSettings) { SongSettingsSheet(session: session) }
         .sheet(isPresented: $showPlaybackSettings) { PlaybackSettingsSheet().presentationDetents([.medium, .large]) }
         .sheet(item: $exportedFile) { file in ShareSheet(url: file.url) }
         .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
@@ -130,11 +147,20 @@ struct StudioView: View {
                 .disabled(!session.editor.canRedo).accessibilityLabel("Redo")
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { session.setEditMode(!session.editMode) } label: {
+                Image(systemName: session.editMode ? "pencil.circle.fill" : "pencil.circle")
+                    .foregroundStyle(session.editMode ? Theme.accent : Color.primary)
+            }
+            .accessibilityLabel("Edit mode")
+            .accessibilityValue(session.editMode ? "On" : "Off")
             Button { practicing = true } label: { Image(systemName: "figure.mind.and.body") }
                 .accessibilityLabel("Practice mode")
             Menu {
                 Button { model.save(in: context) } label: { Label(session.recordID == nil ? "Save to Library" : "Save", systemImage: "square.and.arrow.down") }
                 Button { newTitle = session.composition.title; renaming = true } label: { Label("Rename", systemImage: "pencil") }
+                Button { showSongSettings = true } label: { Label("Song Settings", systemImage: "slider.horizontal.3") }
+                Button { importingSheet = true } label: { Label("Import Sheet…", systemImage: "doc.badge.plus") }
+                Button { model.openBlankSheet() } label: { Label("New Blank Sheet", systemImage: "square.and.pencil") }
                 Menu {
                     ForEach(ExportFormat.allCases) { f in
                         Button { export(f, session) } label: { Label(f.title, systemImage: f.systemImage) }
@@ -160,7 +186,49 @@ struct StudioView: View {
         case .rest(_, _, let itemID): h.selectedItemID = itemID
         case nil: break
         }
+        if session.editMode {
+            h.cursorTick = session.cursor?.tick
+            h.cursorString = session.cursor?.string
+            h.selectedNoteIDs = session.selectedIDs
+        }
         return h
+    }
+
+    /// Taps that miss a note snap to the length being written (triplets to their own grid).
+    private func editGrid(_ duration: Int) -> Int {
+        [Ticks.sixteenth, Ticks.eighthTriplet, 8, Ticks.thirtySecond].first { duration % $0 == 0 } ?? CompositionValidator.gridTicks
+    }
+
+    /// Edit mode: a TAB tap moves the cursor (string and time); a staff tap writes the tapped
+    /// line or space at that time, or changes the pitch of the note there. In select mode
+    /// taps pick notes instead.
+    private func editTap(_ tap: ScoreTap, in session: StudioSession) {
+        let c = session.composition
+        let noteThere = c.notes.first { $0.start == tap.tick }
+        if session.selectMode {
+            if let n = noteThere { session.toggleSelected(n.id) }
+            session.cursor = EditCursor(tick: tap.tick, string: session.cursor?.string ?? 3)
+            return
+        }
+        switch tap.region {
+        case .tab(let string):
+            session.cursor = EditCursor(tick: tap.tick, string: string)
+            if let n = noteThere { model.playback.audition(n, in: c) }
+        case .rhythm:
+            session.cursor = EditCursor(tick: tap.tick, string: session.cursor?.string ?? 3)
+        case .staff(let step):
+            let pitch = PitchSpeller.soundingPitch(staffStep: step, fifths: c.key.fifths)
+            if let n = noteThere, n.pitch == pitch {
+                session.cursor = EditCursor(tick: tap.tick, string: n.position?.string ?? session.cursor?.string ?? 3)
+                model.playback.audition(n, in: c)
+                return
+            }
+            var id: UUID?
+            guard session.edit({ id = try $0.enterPitch(tick: tap.tick, pitch: pitch, duration: session.inputDuration) }),
+                  let note = session.composition.notes.first(where: { $0.id == id }) else { return }
+            session.cursor = EditCursor(tick: note.start, string: note.position?.string ?? session.cursor?.string ?? 3)
+            model.playback.audition(note, in: session.composition)
+        }
     }
 
     private func select(_ item: LayoutItem?, in session: StudioSession) {

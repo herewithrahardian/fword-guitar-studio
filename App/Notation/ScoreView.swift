@@ -17,14 +17,34 @@ final class LayoutCache {
     }
 }
 
+/// Where the user tapped in edit mode: the time under the finger and which part of the system.
+struct ScoreTap {
+    enum Region: Equatable {
+        /// A line or space of the standard staff (0 = bottom line, 2 per staff space).
+        case staff(step: Int)
+        /// A TAB string (1 = high E).
+        case tab(string: Int)
+        /// The rhythm row under the TAB.
+        case rhythm
+    }
+    var tick: Int
+    var region: Region
+    /// The note or rest the tap landed on, if any (its start is `tick`).
+    var item: LayoutItem?
+}
+
 /// Standard notation + TAB, drawn from the composition. Both staves come from the same
 /// layout items, so they are always in sync. Tap a note (in either staff) to select it.
+/// With `onEditTap` set (edit mode) a tap reports the time, staff line or TAB string instead.
 struct ScoreView: View {
     let composition: Composition
     let revision: Int
     var zoom: CGFloat = 1
     var highlight: ScoreHighlight
     var autoScroll: Bool
+    /// Snap for edit taps that do not land on a note (ticks).
+    var editGrid: Int = Ticks.sixteenth
+    var onEditTap: ((ScoreTap) -> Void)? = nil
     var onSelect: (LayoutItem?) -> Void
 
     @State private var cache = LayoutCache()
@@ -41,7 +61,8 @@ struct ScoreView: View {
                         ForEach(layout.systems) { system in
                             let metrics = ScoreMetrics.forSystem(system, zoom: zoom)
                             SystemCanvas(system: system, metrics: metrics, info: info, highlight: highlight,
-                                         isFirst: system.index == 0, songEndTick: composition.totalTicks, onSelect: onSelect)
+                                         isFirst: system.index == 0, songEndTick: composition.totalTicks,
+                                         editGrid: editGrid, onEditTap: onEditTap, onSelect: onSelect)
                                 .frame(width: width, height: metrics.height)
                                 .id(system.index)
                         }
@@ -68,6 +89,8 @@ private struct SystemCanvas: View {
     let highlight: ScoreHighlight
     let isFirst: Bool
     let songEndTick: Int
+    let editGrid: Int
+    let onEditTap: ((ScoreTap) -> Void)?
     let onSelect: (LayoutItem?) -> Void
 
     var body: some View {
@@ -77,8 +100,33 @@ private struct SystemCanvas: View {
         }
         .contentShape(Rectangle())
         .gesture(SpatialTapGesture().onEnded { value in
-            onSelect(hitTest(value.location))
+            if let onEditTap {
+                if let tap = editTap(value.location) { onEditTap(tap) }
+            } else {
+                onSelect(hitTest(value.location))
+            }
         })
+    }
+
+    /// Edit mode: the time under the finger (snapped to a note that starts nearby, else to the
+    /// grid) and the staff line/space or TAB string that was tapped.
+    private func editTap(_ p: CGPoint) -> ScoreTap? {
+        guard p.y >= 0, p.y <= metrics.height else { return nil }
+        let items = system.measures.flatMap(\.items).filter { !$0.isTieContinuation }
+        let near = items.filter { abs($0.x - p.x) <= 11 * metrics.zoom }
+            .min { (a: LayoutItem, b: LayoutItem) in (a.isRest ? 1 : 0, abs(a.x - p.x)) < (b.isRest ? 1 : 0, abs(b.x - p.x)) }
+        let tick = near?.start ?? system.tick(forX: p.x, grid: editGrid)
+        let region: ScoreTap.Region
+        if p.y < (metrics.staffBottom + metrics.tabTop) / 2 {
+            let step = Int(((metrics.staffBottom - p.y) / (metrics.space / 2)).rounded())
+            region = .staff(step: min(max(step, -9), 22))
+        } else if p.y <= metrics.tabBottom + metrics.tabSpace / 2 {
+            let s = Int(((p.y - metrics.tabTop) / metrics.tabSpace).rounded()) + 1
+            region = .tab(string: min(max(s, 1), 6))
+        } else {
+            region = .rhythm
+        }
+        return ScoreTap(tick: tick, region: region, item: near)
     }
 
     private func hitTest(_ p: CGPoint) -> LayoutItem? {

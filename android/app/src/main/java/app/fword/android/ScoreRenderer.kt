@@ -75,7 +75,14 @@ class ScoreHeaderInfo(c: Composition) {
     val stringLabels = c.tuning.stringLabelsHighToLow
 }
 
-data class ScoreHighlight(val playingNoteID: String? = null, val selectedItemID: Int? = null, val selectedNoteID: String? = null, val playheadTick: Double? = null)
+/**
+ * What the score marks: the note playing, the selection, the playhead and, in edit mode, the
+ * cursor (tick and TAB string) and the notes picked for copy, transpose and so on.
+ */
+data class ScoreHighlight(
+    val playingNoteID: String? = null, val selectedItemID: Int? = null, val selectedNoteID: String? = null, val playheadTick: Double? = null,
+    val cursorTick: Int? = null, val cursorString: Int? = null, val selectedNoteIDs: Set<String> = emptySet(),
+)
 
 private fun withAlpha(color: Int, a: Float): Int = (((color ushr 24) * a).toInt().coerceIn(0, 255) shl 24) or (color and 0xFFFFFF)
 
@@ -133,6 +140,14 @@ class ScoreRenderer(private val glyphs: MusicGlyphs) {
             stroke.color = withAlpha(p.selection, 0.7f); stroke.strokeWidth = 1.2f; stroke.pathEffect = null
             c.drawRoundRect(r, 6 * m.zoom, 6 * m.zoom, stroke)
         }
+        if (h.selectedNoteIDs.isNotEmpty()) {
+            fill.color = withAlpha(p.highlight, 0.18f)
+            for (it in items) {
+                if (it.isRest || it.isTieContinuation || it.noteID !in h.selectedNoteIDs) continue
+                val r = RectF(it.x.toFloat() - 9 * m.zoom, m.staffTop - 14 * m.zoom, it.x.toFloat() + 9 * m.zoom, m.tabBottom + 6 * m.zoom)
+                c.drawRoundRect(r, 5 * m.zoom, 5 * m.zoom, fill)
+            }
+        }
         h.playheadTick?.let { t ->
             if (t.toInt() >= system.startTick && t.toInt() < system.endTick) {
                 val x = system.xForTick(t.toInt()).toFloat()
@@ -141,6 +156,22 @@ class ScoreRenderer(private val glyphs: MusicGlyphs) {
         }
         drawStandard(c, items, system, m, p, h)
         drawTab(c, items, m, p, h)
+
+        // Edit cursor: a dashed line through both staves and a box on the TAB string being written.
+        h.cursorTick?.let { t ->
+            if (t < system.startTick || t >= system.endTick) return@let
+            val x = system.xForTick(t).toFloat()
+            stroke.color = withAlpha(p.selection, 0.6f); stroke.strokeWidth = 1.5f
+            stroke.pathEffect = DashPathEffect(floatArrayOf(4f, 3f), 0f)
+            c.drawLine(x, m.staffTop - 10 * m.zoom, x, m.tabBottom + 4 * m.zoom, stroke)
+            stroke.pathEffect = null
+            h.cursorString?.let { s ->
+                val r = RectF(x - 9 * m.zoom, m.tabY(s) - 7 * m.zoom, x + 9 * m.zoom, m.tabY(s) + 7 * m.zoom)
+                fill.color = withAlpha(p.selection, 0.25f); c.drawRoundRect(r, 3 * m.zoom, 3 * m.zoom, fill)
+                stroke.color = p.selection; stroke.strokeWidth = 1.5f
+                c.drawRoundRect(r, 3 * m.zoom, 3 * m.zoom, stroke)
+            }
+        }
     }
 
     private fun drawTempo(c: Canvas, m: ScoreMetrics, info: ScoreHeaderInfo, p: ScorePalette) {

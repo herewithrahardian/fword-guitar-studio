@@ -79,6 +79,7 @@ fun AppRoot(vm: AppViewModel) {
                 AppTab.LIBRARY -> LibraryScreen(vm)
                 AppTab.SETTINGS -> SettingsScreen(vm)
             }
+            SheetImportDialogs(vm)
         }
     }
 }

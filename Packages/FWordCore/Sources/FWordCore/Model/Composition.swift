@@ -108,6 +108,8 @@ public enum GenerationSource: Codable, Hashable, Sendable {
     case manual
     /// Read from a recording or audio file (pitch detection), on the device or by the server.
     case transcription(onDevice: Bool, input: AudioSourceKind)
+    /// Opened from a sheet-music file (MusicXML or MIDI).
+    case imported(format: SheetFormat)
 
     public var label: String {
         switch self {
@@ -115,6 +117,7 @@ public enum GenerationSource: Codable, Hashable, Sendable {
         case .localAlgorithmic: "Local Generator (offline, rule-based)"
         case .manual: "Manual"
         case .transcription(let onDevice, _): onDevice ? "Transcribed from audio (on-device)" : "Transcribed from audio (server)"
+        case .imported(let format): "Imported sheet (\(format.displayName))"
         }
     }
     /// Short badge text.
@@ -124,6 +127,7 @@ public enum GenerationSource: Codable, Hashable, Sendable {
         case .localAlgorithmic: "Local Generator"
         case .manual: "Manual"
         case .transcription: "Transcribed"
+        case .imported: "Imported"
         }
     }
     public var isTranscription: Bool { if case .transcription = self { return true } else { return false } }
@@ -180,6 +184,10 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
         self.sourceDetail = sourceDetail
         self.createdAt = createdAt
     }
+
+    /// Bars a song may have. Generators are limited to `GenerationRequest.barRange`; imported,
+    /// transcribed, hand-written and edited songs may be longer.
+    public static let barLimit = 1...512
 
     public var totalTicks: Int { barCount * timeSignature.measureTicks }
     public var maxFret: Int { min(guitarType.fretCount, difficulty.maxFret + 3) }

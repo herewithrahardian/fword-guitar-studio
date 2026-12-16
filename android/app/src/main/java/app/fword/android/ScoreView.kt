@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -40,9 +42,26 @@ fun rememberScoreRenderer(): ScoreRenderer {
  * Standard notation + TAB drawn from the composition. Both staves come from the same layout items,
  * so they always agree. Tap a note in either staff to select it.
  */
+/** Where the user tapped in edit mode: the time under the finger and which part of the system. */
+data class ScoreTap(val tick: Int, val region: Region, val item: LayoutItem?) {
+    sealed class Region {
+        /** A line or space of the standard staff (0 = bottom line, 2 per staff space). */
+        data class Staff(val step: Int) : Region()
+        /** A TAB string (1 = high E). */
+        data class Tab(val string: Int) : Region()
+        data object Rhythm : Region()
+    }
+}
+
+/**
+ * Standard notation + TAB drawn from the composition. Both staves come from the same layout items,
+ * so they always agree. Tap a note in either staff to select it. With [onEditTap] set (edit mode) a
+ * tap reports the time, staff line or TAB string instead.
+ */
 @Composable
 fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighlight, autoScroll: Boolean,
-              modifier: Modifier = Modifier, onSelect: (LayoutItem?) -> Unit) {
+              modifier: Modifier = Modifier, editGrid: Int = 12, onEditTap: ((ScoreTap) -> Unit)? = null,
+              onSelect: (LayoutItem?) -> Unit) {
     val renderer = rememberScoreRenderer()
     BoxWithConstraints(modifier.fillMaxSize().testTag("score").semantics { contentDescription = "Score and guitar tab" }) {
         val width = maxWidth.value - 24
@@ -54,7 +73,7 @@ fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighli
         LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), modifier = Modifier.testTag("scoreList")) {
             itemsIndexed(layout.systems, key = { i, _ -> "$revision-$i" }) { _, system ->
                 val m = ScoreMetrics.forSystem(system, zoom)
-                SystemCanvas(system, m, info, highlight, renderer, system.index == 0, c.totalTicks, width, onSelect)
+                SystemCanvas(system, m, info, highlight, renderer, system.index == 0, c.totalTicks, width, editGrid, onEditTap, onSelect)
             }
         }
     }
@@ -62,16 +81,23 @@ fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighli
 
 @Composable
 private fun SystemCanvas(system: LayoutSystem, m: ScoreMetrics, info: ScoreHeaderInfo, highlight: ScoreHighlight, renderer: ScoreRenderer,
-                         isFirst: Boolean, songEnd: Int, width: Float, onSelect: (LayoutItem?) -> Unit) {
-    Canvas(Modifier.width(width.dp).height(m.height.dp).padding(bottom = 0.dp).pointerInput(system, m) {
+                         isFirst: Boolean, songEnd: Int, width: Float, editGrid: Int, onEditTap: ((ScoreTap) -> Unit)?,
+                         onSelect: (LayoutItem?) -> Unit) {
+    // The latest callbacks, without restarting tap detection on every recomposition.
+    val editHandler by rememberUpdatedState(onEditTap)
+    val selectHandler by rememberUpdatedState(onSelect)
+    Canvas(Modifier.width(width.dp).height(m.height.dp).padding(bottom = 0.dp).pointerInput(system, m, onEditTap != null, editGrid) {
         detectTapGestures { o ->
             val x = o.x / density; val y = o.y / density
-            if (y < 0 || y > m.rhythmBottom + 6) { onSelect(null); return@detectTapGestures }
+            val edit = editHandler
+            if (edit != null) { editTap(system, m, x, y, editGrid)?.let(edit); return@detectTapGestures }
+            val select = selectHandler
+            if (y < 0 || y > m.rhythmBottom + 6) { select(null); return@detectTapGestures }
             val threshold = 16 * m.zoom
             // Prefer notes over rests, then the closest; a tied piece selects its note.
             val best = system.measures.flatMap { it.items }.filter { abs(it.x - x) <= threshold }
                 .minWithOrNull(compareBy<LayoutItem>({ if (it.isRest) 1 else 0 }, { abs(it.x - x) }))
-            onSelect(best)
+            select(best)
         }
     }) {
         drawIntoCanvas { canvas ->
@@ -81,4 +107,23 @@ private fun SystemCanvas(system: LayoutSystem, m: ScoreMetrics, info: ScoreHeade
             nc.restore()
         }
     }
+}
+
+/**
+ * Edit mode: the time under the finger (snapped to a note that starts nearby, else to the grid)
+ * and the staff line/space or TAB string that was tapped.
+ */
+private fun editTap(system: LayoutSystem, m: ScoreMetrics, x: Float, y: Float, grid: Int): ScoreTap? {
+    if (y < 0 || y > m.height) return null
+    val near = system.measures.flatMap { it.items }.filter { !it.isTieContinuation && abs(it.x - x) <= 11 * m.zoom }
+        .minWithOrNull(compareBy<LayoutItem>({ if (it.isRest) 1 else 0 }, { abs(it.x - x) }))
+    val tick = near?.start ?: system.tickForX(x.toDouble(), grid)
+    val region = when {
+        y < (m.staffBottom + m.tabTop) / 2 ->
+            ScoreTap.Region.Staff(Math.round((m.staffBottom - y) / (m.space / 2)).coerceIn(-9, 22))
+        y <= m.tabBottom + m.tabSpace / 2 ->
+            ScoreTap.Region.Tab((Math.round((y - m.tabTop) / m.tabSpace) + 1).coerceIn(1, 6))
+        else -> ScoreTap.Region.Rhythm
+    }
+    return ScoreTap(tick, region, near)
 }

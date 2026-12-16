@@ -95,6 +95,8 @@ struct GenerationSourceDisplay {
         case .transcription(let onDevice, _):
             symbol = "waveform"; color = Theme.mutedBlue
             accessibility = onDevice ? "Transcribed from audio on this device" : "Transcribed from audio by the server"
+        case .imported:
+            symbol = "doc.text"; color = Theme.mutedBlue; accessibility = source.label
         default:
             symbol = "pencil"; color = Theme.textSecondary; accessibility = source.label
         }

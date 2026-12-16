@@ -13,7 +13,15 @@ import app.fword.core.CompositionEditor
 import app.fword.core.GenerationRequest
 import app.fword.core.GenerationResult
 import app.fword.core.LocalMelodyGenerator
+import app.fword.core.CompositionValidator
+import app.fword.core.NoteClip
 import app.fword.core.NoteEvent
+import app.fword.core.SheetDocument
+import app.fword.core.SheetImporter
+import app.fword.core.Ticks
+import app.fword.core.delete
+import app.fword.core.enterFret
+import app.fword.core.insertBars
 import app.fword.core.TranscriptionResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,14 +37,33 @@ sealed class ScoreSelection {
 
 fun describeError(e: Throwable): String = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
 
+/** A sheet file with several parts, waiting for the user to choose which one to open. */
+class PendingSheet(val data: ByteArray, val fileName: String?, val document: SheetDocument)
+
+/** Edit mode: where the next fret or note is written (tick, and TAB string 1 = high E). */
+data class EditCursor(val tick: Int, val string: Int)
+
 /** The song open in the Studio, with its edit history. */
-class StudioSession(composition: Composition, recordID: String?, val warnings: List<String>, val localReason: String?, unsaved: Boolean) {
+class StudioSession(composition: Composition, recordID: String?, warnings: List<String>, val localReason: String?, unsaved: Boolean) {
     val editor = CompositionEditor(composition)
+    var warnings by mutableStateOf(warnings)
     var selection by mutableStateOf<ScoreSelection?>(null)
     var recordID by mutableStateOf(recordID); private set
     var hasUnsavedChanges by mutableStateOf(unsaved); private set
     var lastError by mutableStateOf<String?>(null)
     var revision by mutableIntStateOf(0); private set
+
+    // Edit mode (writing with a cursor, like a TAB editor).
+    var editMode by mutableStateOf(false); private set
+    var cursor by mutableStateOf<EditCursor?>(null)
+    /** Length of notes written with the keypad or by tapping the staff (ticks). */
+    var inputDuration by mutableIntStateOf(Ticks.EIGHTH)
+    /** After a fret is typed the cursor moves on to the next note. */
+    var autoAdvance by mutableStateOf(true)
+    /** Taps pick notes (for copy, transpose, delete…) instead of moving the cursor. */
+    var selectMode by mutableStateOf(false)
+    var selectedIDs by mutableStateOf<Set<String>>(emptySet())
+    var clipboard by mutableStateOf<NoteClip?>(null)
 
     // Reading `revision` (Compose state) makes every reader recompose after an edit, undo or redo;
     // the editor's own fields are plain values Compose cannot observe.
@@ -46,16 +73,107 @@ class StudioSession(composition: Composition, recordID: String?, val warnings: L
     val selectedNote: NoteEvent? get() = (selection as? ScoreSelection.Note)?.let { s -> composition.notes.firstOrNull { it.id == s.id } }
 
     /** Runs an edit; on failure the song is unchanged and the reason is shown. */
-    fun edit(change: (CompositionEditor) -> Unit): Boolean = try {
-        change(editor)
-        revision++; hasUnsavedChanges = true; lastError = null
-        validateSelection()
-        true
-    } catch (e: Exception) { lastError = describeError(e); false }
+    fun edit(change: (CompositionEditor) -> Unit): Boolean {
+        val before = editor.composition
+        return try {
+            change(editor)
+            revision++; hasUnsavedChanges = true; lastError = null
+            validateSelection()
+            true
+        } catch (e: Exception) {
+            // A grouped edit can fail after some of its steps were applied: redraw then too.
+            if (editor.composition !== before) { revision++; hasUnsavedChanges = true; validateSelection() }
+            lastError = describeError(e); false
+        }
+    }
 
     fun undo() { editor.undo(); revision++; hasUnsavedChanges = true; validateSelection(); if (selection is ScoreSelection.Rest) selection = null }
     fun redo() { editor.redo(); revision++; hasUnsavedChanges = true; validateSelection(); if (selection is ScoreSelection.Rest) selection = null }
-    private fun validateSelection() { (selection as? ScoreSelection.Note)?.let { s -> if (composition.indexOf(s.id) == null) selection = null } }
+    private fun validateSelection() {
+        (selection as? ScoreSelection.Note)?.let { s -> if (composition.indexOf(s.id) == null) selection = null }
+        val c = editor.composition
+        if (selectedIDs.isNotEmpty()) { val ids = c.notes.map { it.id }.toSet(); selectedIDs = selectedIDs.filter { it in ids }.toSet() }
+        cursor?.let { cur ->
+            cursor = EditCursor(cur.tick.coerceIn(0, c.totalTicks - CompositionValidator.GRID_TICKS), cur.string.coerceIn(1, c.tuning.stringCount))
+        }
+    }
+
+    // Edit mode
+
+    fun switchEditMode(on: Boolean) {
+        editMode = on
+        selection = null
+        selectMode = false
+        selectedIDs = emptySet()
+        if (on && cursor == null) {
+            val first = composition.sortedNotes().firstOrNull()
+            cursor = EditCursor(first?.start ?: 0, first?.position?.string ?: 3)
+        }
+    }
+
+    /** The note that starts at the cursor, if any. */
+    val noteAtCursor: NoteEvent? get() = cursor?.let { cur -> composition.notes.firstOrNull { it.start == cur.tick } }
+
+    /** The bar the cursor is in (0-based). */
+    val cursorBar: Int get() = composition.bar(cursor?.tick ?: 0)
+
+    /**
+     * Moves the cursor to the next slot: the end of the note under it, else one input length on
+     * (stopping at the next note). At the end of the song a bar is added so writing can go on.
+     */
+    fun cursorForward() {
+        val cur = cursor ?: return
+        val song = composition
+        val under = song.notes.firstOrNull { it.start <= cur.tick && cur.tick < it.end }
+        val next = under?.end ?: minOf(cur.tick + inputDuration, song.notes.filter { it.start > cur.tick }.minOfOrNull { it.start } ?: Int.MAX_VALUE)
+        if (next >= song.totalTicks) {
+            if (song.barCount >= Composition.BAR_LIMIT.last) return
+            if (!edit { it.insertBars(song.barCount, 1) }) return
+        }
+        cursor = cur.copy(tick = next)
+    }
+
+    /** Moves the cursor back to the previous note's start, or one input length back over a rest. */
+    fun cursorBack() {
+        val cur = cursor ?: return
+        if (cur.tick <= 0) return
+        val g = CompositionValidator.GRID_TICKS
+        val prev = composition.sortedNotes().lastOrNull { it.start < cur.tick }
+        val tick = when {
+            prev == null -> maxOf(0, (cur.tick - inputDuration) / g * g)
+            prev.end >= cur.tick -> prev.start
+            else -> maxOf(prev.end, (cur.tick - inputDuration) / g * g)
+        }
+        cursor = cur.copy(tick = tick)
+    }
+
+    fun moveCursorString(delta: Int) {
+        val cur = cursor ?: return
+        cursor = cur.copy(string = (cur.string + delta).coerceIn(1, composition.tuning.stringCount))
+    }
+
+    /** Writes a fret at the cursor. Returns the note written. */
+    fun enterFret(fret: Int): NoteEvent? {
+        val cur = cursor ?: return null
+        var id: String? = null
+        if (!edit { id = it.enterFret(cur.tick, cur.string, fret, inputDuration) }) return null
+        val note = composition.notes.firstOrNull { it.id == id }
+        if (autoAdvance) cursorForward()
+        return note
+    }
+
+    /** Turns the note at the cursor into a rest and moves on. */
+    fun restAtCursor() {
+        noteAtCursor?.let { n -> edit { it.delete(n.id) } }
+        cursorForward()
+    }
+
+    fun toggleSelected(id: String) { selectedIDs = if (id in selectedIDs) selectedIDs - id else selectedIDs + id }
+
+    /** The notes the selection actions work on: the picked notes, else the note at the cursor. */
+    val actionIDs: List<String>
+        get() = if (selectedIDs.isNotEmpty()) composition.sortedNotes().map { it.id }.filter { it in selectedIDs }
+        else listOfNotNull(noteAtCursor?.id)
     fun markSaved(id: String) { recordID = id; hasUnsavedChanges = false }
     fun detach() { recordID = null; hasUnsavedChanges = true }
 }
@@ -130,6 +248,70 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         session = StudioSession(c, recordID, warnings, localReason, unsaved)
         playback.load(c)
         tab = AppTab.STUDIO
+    }
+
+    /** Opens an empty sheet in the Studio, in edit mode, to write a melody by hand. */
+    fun openBlankSheet() {
+        open(Composition.blank(title = "Untitled sheet"), null, unsaved = true)
+        session?.switchEditMode(true)
+    }
+
+    /** A sheet file with several parts, waiting for the user to choose one. */
+    var pendingSheet by mutableStateOf<PendingSheet?>(null)
+    var sheetError by mutableStateOf<String?>(null)
+    var readingSheet by mutableStateOf(false); private set
+
+    /** Reads a picked sheet file (MusicXML, .mxl or MIDI); several parts → [pendingSheet]. */
+    fun readSheet(context: android.content.Context, uri: android.net.Uri) {
+        if (readingSheet) return
+        readingSheet = true
+        viewModelScope.launch {
+            try {
+                val (name, data) = withContext(Dispatchers.IO) { readSmallFile(context, uri) }
+                val doc = withContext(Dispatchers.Default) { SheetImporter.inspect(data, name) }
+                if (doc.parts.count { it.noteCount > 0 } > 1) pendingSheet = PendingSheet(data, name, doc)
+                else openSheet(data, name, null)
+            } catch (e: Exception) { sheetError = describeError(e) } finally { readingSheet = false }
+        }
+    }
+
+    /** Opens one part of a sheet file in the Studio as a new, unsaved song. */
+    fun importSheet(data: ByteArray, fileName: String?, partID: String?) {
+        pendingSheet = null
+        readingSheet = true
+        viewModelScope.launch {
+            try { openSheet(data, fileName, partID) } catch (e: Exception) { sheetError = describeError(e) } finally { readingSheet = false }
+        }
+    }
+
+    private suspend fun openSheet(data: ByteArray, fileName: String?, partID: String?) {
+        val r = withContext(Dispatchers.Default) { SheetImporter.importSheet(data, fileName, partID) }
+        val detail = "Imported from ${fileName ?: "a file"} (${r.format.displayName}, part “${r.partName}”)."
+        open(r.composition.copy(sourceDetail = detail), null, r.warnings, unsaved = true)
+    }
+
+    private fun readSmallFile(context: android.content.Context, uri: android.net.Uri): Pair<String?, ByteArray> {
+        val resolver = context.contentResolver
+        var name: String? = null
+        var size = -1L
+        resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst()) { name = c.getString(0); if (!c.isNull(1)) size = c.getLong(1) }
+        }
+        val limit = 20L * 1024 * 1024
+        if (size > limit) throw java.io.IOException("“${name ?: "This file"}” is ${size / 1_048_576} MB. Sheet files are much smaller; is it an audio or video file?")
+        val bytes = resolver.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(64 * 1024)
+            var total = 0L
+            while (true) {
+                val n = input.read(buf); if (n < 0) break
+                total += n
+                if (total > limit) throw java.io.IOException("This file is over 20 MB; sheet files are much smaller.")
+                out.write(buf, 0, n)
+            }
+            out.toByteArray()
+        } ?: throw java.io.IOException("The file could not be opened.")
+        return name to bytes
     }
 
     fun openTranscription(r: TranscriptionResult, detail: String) =

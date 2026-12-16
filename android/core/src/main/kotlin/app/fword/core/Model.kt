@@ -155,6 +155,17 @@ object PitchSpeller {
         else -> 0
     }
 
+    /**
+     * Sounding pitch of a line or space on the guitar staff, which is written an octave above where
+     * it sounds. Step 0 is the bottom line (written E4); the key signature is applied.
+     */
+    fun soundingPitch(staffStep: Int, fifths: Int): Int {
+        val index = 30 + staffStep
+        val octave = Math.floorDiv(index, 7)
+        val step = Math.floorMod(index, 7)
+        return (octave + 1) * 12 + intArrayOf(0, 2, 4, 5, 7, 9, 11)[step] + keySignatureAlterations(fifths)[step] - 12
+    }
+
     fun keySignatureAlterations(fifths: Int): IntArray {
         val alters = IntArray(7)
         val sharpOrder = intArrayOf(3, 0, 4, 1, 5, 2, 6)
@@ -350,6 +361,8 @@ sealed class GenerationSource {
     @Serializable @SerialName("localAlgorithmic") data class LocalAlgorithmic(val seed: Long) : GenerationSource()
     @Serializable @SerialName("manual") data object Manual : GenerationSource()
     @Serializable @SerialName("transcription") data class Transcription(val onDevice: Boolean, val input: AudioSourceKind) : GenerationSource()
+    /** Opened from a sheet-music file (MusicXML or MIDI). */
+    @Serializable @SerialName("imported") data class Imported(val format: SheetFormat) : GenerationSource()
 
     val label: String
         get() = when (this) {
@@ -357,6 +370,7 @@ sealed class GenerationSource {
             is LocalAlgorithmic -> "Local Generator (offline, rule-based)"
             Manual -> "Manual"
             is Transcription -> if (onDevice) "Transcribed from audio (on-device)" else "Transcribed from audio (server)"
+            is Imported -> "Imported sheet (${format.displayName})"
         }
     val shortLabel: String
         get() = when (this) {
@@ -364,6 +378,7 @@ sealed class GenerationSource {
             is LocalAlgorithmic -> "Local Generator"
             Manual -> "Manual"
             is Transcription -> "Transcribed"
+            is Imported -> "Imported"
         }
     val isCloudAI: Boolean get() = this is CloudAI
     val isTranscription: Boolean get() = this is Transcription
@@ -411,8 +426,34 @@ data class Composition(
 
     fun toJson(): String = FWordJson.encodeToString(serializer(), this)
 
+    /** The note sounding at a tick, if any. */
+    fun noteAt(tick: Int): NoteEvent? = notes.firstOrNull { it.start <= tick && tick < it.end }
+
+    /** Notes that start inside the given bars (0-based, inclusive). */
+    fun noteIDs(inBars: IntRange): List<String> {
+        val a = inBars.first * timeSignature.measureTicks
+        val b = (inBars.last + 1) * timeSignature.measureTicks
+        return sortedNotes().filter { it.start in a until b }.map { it.id }
+    }
+
     companion object {
+        /** Bars a song may have. Generators keep to GenerationRequest.barRange; imported and edited songs may be longer. */
+        val BAR_LIMIT = 1..512
+
         fun fromJson(s: String): Composition = FWordJson.decodeFromString(serializer(), s)
+
+        /** An empty sheet to write in by hand, with the whole fretboard available. */
+        fun blank(
+            title: String = "Untitled", key: MusicKey = MusicKey(4, KeyMode.MINOR), scale: ScaleType? = null,
+            tempo: Int = 100, timeSignature: TimeSignature = TimeSignature.FOUR_FOUR, bars: Int = 8,
+            guitarType: GuitarType = GuitarType.CLEAN_ELECTRIC, tuning: Tuning = Tuning.STANDARD, capo: Int = 0,
+        ) = Composition(
+            title = title, genre = Genre.ROCK, mood = Mood.EMOTIONAL, style = MelodyStyle.MAIN_MELODY, key = key,
+            scale = scale ?: if (key.mode == KeyMode.MINOR) ScaleType.MINOR else ScaleType.MAJOR,
+            tempo = tempo.coerceIn(GenerationRequest.tempoRange), timeSignature = timeSignature,
+            barCount = bars.coerceIn(1, BAR_LIMIT.last), difficulty = Difficulty.PROFESSIONAL, guitarType = guitarType,
+            tuning = tuning, capo = capo, sections = emptyList(), notes = emptyList(), source = GenerationSource.Manual,
+        )
     }
 }
 

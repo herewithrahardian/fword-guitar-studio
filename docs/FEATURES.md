@@ -53,16 +53,44 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 
 ## Editor
 
+Dua cara mengedit di Studio:
+
+- **Mode baca** (default): ketuk not → panel not (pitch, senar/fret, durasi, teknik, tambah, hapus, geser).
+- **Mode Edit** (ikon pensil di toolbar): seperti editor TAB. Ketuk senar di TAB untuk menaruh kursor, pilih durasi, lalu ketik fret dengan keypad. Ketuk garis/spasi paranada untuk menulis nada itu.
+
 | Fitur | Status |
 |---|---|
-| Ubah pitch (semitone / langkah skala), senar, fret, durasi (+ titik), teknik, bend | ✅ core · 🟢 panel terbuka · 🟡 tombolnya belum diketuk oleh tes |
-| Tambah (setelah not / di rest), hapus, geser (per 1/16) | ✅ core · 🟡 panel |
-| Undo / redo (200 langkah) | ✅ |
-| Edit di notasi ↔ TAB selalu sinkron | ✅ |
-| Peringatan / penolakan posisi yang mustahil | ✅ |
-| Ganti nama, tempo | ✅ core · 🟡 UI |
-| Ubah tuning/capo, key, birama, velocity setelah generate | ❌ di UI (core punya `setTuning` dan `setVelocity`, belum ada tombol) |
-| Drag-and-drop not | ❌ (geser memakai tombol ◀ ▶) |
+| Kursor edit: ketuk TAB → waktu + senar; ◀ ▶ (ke not berikut/sebelumnya), ▲ ▼ (senar) | ✅ geometri ketukan (core) · 🟡 iPhone · 🟩 Android (tur UI) |
+| Keypad fret 0–24 (0–9, tombol **10+** / **20+**), auto-advance, akhir lagu → bar baru otomatis | ✅ core · 🟡 iPhone · 🟩 Android |
+| Ketuk paranada → tulis nada di garis/spasi itu (mengikuti key signature), atau ganti pitch not di posisi itu | ✅ core · 🟡 iPhone · 🟩 Android (tur UI menulis B3 di garis tengah) |
+| Palet durasi 1/32 … 1, titik, triplet; mengubah not di kursor (menimpa not berikutnya bila perlu) | ✅ core |
+| Rest, hapus, ±½ semitone, teknik untuk not di kursor | ✅ core · 🟡 UI |
+| Pilih banyak not (mode Select, satu bar, semua) → copy, cut, paste di kursor, hapus, duplikat, transpose (½, oktaf, langkah skala), geser 1/16 | ✅ core · 🟩 Android: pilih + copy · 🟡 sisanya |
+| Bar: sisipkan sebelum/sesudah, duplikat, hapus, copy bar | ✅ core · 🟡 UI |
+| **Song Settings**: judul, tempo, panjang (bar), key + scale (opsi transpose semua not), birama, jenis gitar, tuning, capo — diterapkan sebagai satu langkah undo | ✅ core · 🟡 iPhone (sheet dibuka & ditutup oleh tes UI) · 🟩 Android (dialog dibuka & Apply) |
+| Lembar kosong (**New Blank Sheet**) untuk menulis dari nol | 🟡 iPhone · 🟩 Android |
+| Ubah pitch / senar / fret / durasi / teknik dari panel not (mode baca) | ✅ core · 🟢 panel terbuka |
+| Undo / redo (200 langkah); edit di notasi ↔ TAB selalu sinkron; posisi mustahil ditolak | ✅ |
+| Drag-and-drop not (geser dengan jari) | ❌ belum ada: bentrok dengan scroll. Ganti pitch dengan mengetuk paranada atau tombol ±½, geser waktu dengan ◀ ▶ |
+| Velocity per not | ❌ di UI (core punya `setVelocity`) |
+
+## Sheet reader (impor partitur)
+
+Membuka partitur sebagai lagu yang bisa diedit, diputar dan diekspor lagi. Tombol: **My Library → + → Import Sheet** (iPhone) / **Import sheet** (Android), atau menu lagu di Studio.
+
+| Format | Status |
+|---|---|
+| MusicXML `.musicxml` / `.xml` (partwise), termasuk staff TAB (senar/fret dipakai), tuning dari staff TAB, capo, transpose, tie, triplet, pickup, tempo, key, birama, rehearsal mark → section, hammer-on/pull-off/slide/bend/vibrato/P.M. | ✅ core (Swift + Kotlin, fixture gaya MuseScore & TAB) |
+| MusicXML terkompresi `.mxl` (ZIP, dekoder deflate sendiri) | ✅ core |
+| MIDI `.mid` (format 0/1/2): pilih track/channel, drum dilewati, kuantisasi rekaman yang dimainkan langsung | ✅ core |
+| Pilih part bila file punya beberapa instrumen (gitar / TAB disarankan) | ✅ core · 🟡 dialog UI |
+| Akor → nada teratas saja; suara bawah yang berbunyi di bawah melodi dibuang; grace note dilewati. Semua perubahan ditulis di **Generation notes** | ✅ core |
+| Impor dari UI Android (MusicXML hasil ekspor → lagu baru berlabel "Imported") | 🟩 tur UI (lewat ViewModel; pemilih file sistem tidak bisa dikendalikan tes) |
+| Pemilih file iPhone (`fileImporter`) | 🟡 |
+| Guitar Pro (`.gp`, `.gp5`, `.gpx` …), MuseScore (`.mscz`) | ❌ tidak dibaca; aplikasi menjelaskan cara ekspor ke MusicXML |
+| PDF / foto partitur (OMR) | ❌ tidak ada; aplikasi menjelaskan bahwa perlu MusicXML |
+| Repeat / volta dibuka menjadi bar berulang | ❌ dibaca linear (peringatan ditampilkan) |
+| Partwise multi-suara: akor/polifoni dipertahankan | ❌ aplikasi ini hanya menyunting satu garis melodi |
 
 ## Playback
 
@@ -111,7 +139,8 @@ Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port da
 
 | Fitur | Status |
 |---|---|
-| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI | ✅ 55 tes |
+| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI, impor partitur, edit fleksibel | ✅ 87 tes |
+| Mode Edit: lembar kosong → ketik fret 5, 7 → kursor mundur → 10+ 2 = fret 12 → undo → ketuk paranada → pilih + copy → Song Settings → keluar mode Edit → impor MusicXML | 🟩 tur UI `sheetEditor` (belum dijalankan di CI, lihat laporan tes) |
 | Generate dari parameter (Local Generator; Cloud AI lewat server) | 🟩 lokal · ✅ klien server (server tiruan) |
 | Studio: notasi + TAB, play/pause, playhead | 🟩 |
 | Ketuk not di TAB → editor; ubah pitch; undo | 🟩 |

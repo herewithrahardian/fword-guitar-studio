@@ -50,6 +50,11 @@ struct ScoreHighlight {
     var selectedItemID: Int?
     var selectedNoteID: UUID?
     var playheadTick: Double?
+    /// Edit mode: where the next fret or note is written (tick and TAB string).
+    var cursorTick: Int?
+    var cursorString: Int?
+    /// Edit mode: notes picked for copy, transpose, delete and so on.
+    var selectedNoteIDs: Set<UUID> = []
 }
 
 enum ScoreRenderer {
@@ -114,6 +119,15 @@ enum ScoreRenderer {
             ctx.stroke(Path(roundedRect: r, cornerRadius: 6 * m.zoom), with: .color(palette.selection.opacity(0.7)), lineWidth: 1.2)
         }
 
+        // Notes picked in edit mode.
+        if !highlight.selectedNoteIDs.isEmpty {
+            for it in allItems where !it.isRest && !it.isTieContinuation {
+                guard let id = it.noteID, highlight.selectedNoteIDs.contains(id) else { continue }
+                let r = CGRect(x: it.x - 9 * m.zoom, y: m.staffTop - 14 * m.zoom, width: 18 * m.zoom, height: m.tabBottom - m.staffTop + 20 * m.zoom)
+                ctx.fill(Path(roundedRect: r, cornerRadius: 5 * m.zoom), with: .color(palette.highlight.opacity(0.18)))
+            }
+        }
+
         // Playhead.
         if let tick = highlight.playheadTick, Int(tick) >= system.startTick, Int(tick) < system.endTick {
             let x = system.x(forTick: Int(tick))
@@ -124,6 +138,19 @@ enum ScoreRenderer {
 
         drawStandardNotation(ctx, items: allItems, system: system, m: m, palette: palette, highlight: highlight, glyphs: glyphs)
         drawTab(ctx, items: allItems, system: system, m: m, palette: palette, highlight: highlight)
+
+        // Edit cursor: a line through both staves and a box on the TAB string being written.
+        if let tick = highlight.cursorTick, tick >= system.startTick, tick < system.endTick {
+            let x = system.x(forTick: tick)
+            var line = Path()
+            line.move(to: CGPoint(x: x, y: m.staffTop - 10 * m.zoom)); line.addLine(to: CGPoint(x: x, y: m.tabBottom + 4 * m.zoom))
+            ctx.stroke(line, with: .color(palette.selection.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            if let s = highlight.cursorString {
+                let box = CGRect(x: x - 9 * m.zoom, y: m.tabY(string: s) - 7 * m.zoom, width: 18 * m.zoom, height: 14 * m.zoom)
+                ctx.fill(Path(roundedRect: box, cornerRadius: 3 * m.zoom), with: .color(palette.selection.opacity(0.25)))
+                ctx.stroke(Path(roundedRect: box, cornerRadius: 3 * m.zoom), with: .color(palette.selection), lineWidth: 1.5)
+            }
+        }
     }
 
     // MARK: Header

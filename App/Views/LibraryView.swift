@@ -13,6 +13,7 @@ struct LibraryView: View {
     @State private var newTitle = ""
     @State private var deleting: SongRecord?
     @State private var errorMessage: String?
+    @State private var importingSheet = false
 
     private var filtered: [SongRecord] {
         let q = search.trimmingCharacters(in: .whitespaces)
@@ -30,11 +31,13 @@ struct LibraryView: View {
                     ContentUnavailableView {
                         Label("No saved melodies", systemImage: "music.note.list")
                     } description: {
-                        Text("Generate a melody, then tap Save in the Studio. Saved songs stay on this iPhone and work offline.")
+                        Text("Generate a melody, import sheet music (MusicXML or MIDI) or write one yourself, then tap Save in the Studio. Saved songs stay on this iPhone and work offline.")
                     } actions: {
                         Button("Generate a melody") { model.selectedTab = .generate }
                             .buttonStyle(PrimaryButtonStyle())
                             .frame(maxWidth: 260)
+                        Button { importingSheet = true } label: { Label("Import sheet", systemImage: "doc.badge.plus") }
+                            .buttonStyle(.bordered).tint(Theme.accent)
                     }
                 } else {
                     list
@@ -43,6 +46,18 @@ struct LibraryView: View {
             .background(Theme.background)
             .navigationTitle("My Library")
             .searchable(text: $search, prompt: "Title, genre or key")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button { importingSheet = true } label: {
+                            Label("Import Sheet (MusicXML / MIDI)…", systemImage: "doc.badge.plus")
+                        }
+                        Button { model.openBlankSheet() } label: { Label("New Blank Sheet", systemImage: "square.and.pencil") }
+                    } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("Add song")
+                }
+            }
+            .sheetImporter(isPresented: $importingSheet)
             .alert("Rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $newTitle)
                 Button("Cancel", role: .cancel) { renaming = nil }
