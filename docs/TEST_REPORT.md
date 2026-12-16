@@ -18,7 +18,7 @@ Lingkungan:
 | Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **55 tes, 0 gagal** |
 | Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** · **tur UI lolos** · **smoke test release lolos** · tidak ada crash di logcat |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **44 tes, 0 gagal** |
-| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** + end-to-end lolos |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** tanpa Demucs (Linux dan CI `98b854f`). Tes Demucs sungguhan dengan model 6 sumber **gagal** di `98b854f` (recall 0,55 < 0,6 pada lagu sintetis + strum, stem `other`); tes diubah di `54e1d16` tetapi CI tidak berjalan (jatah GitHub Actions habis), jadi tes Demucs dan end-to-end untuk model `htdemucs_6s` **belum terverifikasi**. |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
 ## Riwayat build CI
@@ -30,6 +30,8 @@ Lingkungan:
 | `a854c33` | **Lolos** (50 tes) | — |
 | `1ba7e17` | Tes UI gagal di langkah menu | XCUITest di iOS 26 tidak bisa "scroll to visible" ke menu toolbar; sekarang diketuk lewat koordinat. Screenshot pertama menunjukkan 3 bug tampilan (di bawah). |
 | `6b4b61c` | **Lolos** (51 tes) | Bug tampilan diperbaiki. |
+| `98b854f` | **Lolos**: 59 tes core (macOS), tes app + tur UI di simulator, IPA dibuat | Generator lokal yang lebih "Barat" (dari `9165b60`) dan mode Full band di perangkat. Tur UI memeriksa Full band tanpa server (rekam & impor aktif; unggah server nonaktif). Tes core di macOS berjalan dalam mode debug (suite transkripsi ±10 menit); sejak `54e1d16` memakai `-c release`. |
+| `54e1d16` | **Tidak berjalan** | GitHub tidak memulai job: *"recent account payments have failed or your spending limit needs to be increased"* (jatah Actions akun habis). Perubahan: hanya workflow CI dan tes transcriber. |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -86,6 +88,8 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `653965c` | Smoke test release **lolos** (generate → play → save → restart → lagu masih ada → dibuka lagi); tur UI gagal di langkah ketuk not | Saat diputar, notasi auto-scroll ke sistem kedua, sehingga ketukan tes mengenai not lain. Tes sekarang menggulir notasi ke atas dulu. Kunci tanda tangan APK ternyata dibuat ulang setiap run yang gagal (cache hanya disimpan bila job sukses); sekarang disimpan segera setelah dibuat. |
 | `05418f5` | Smoke test release lolos; tur UI menemukan **bug aplikasi**: setelah not diedit, tombol **Undo** tetap nonaktif | Tombol membaca `editor.canUndo`, nilai biasa yang tidak diamati Compose; lagu yang baru dibuat sudah berstatus "belum disimpan", jadi bar atas tidak pernah digambar ulang. Sekarang `canUndo`/`canRedo`/`composition` dibaca lewat penghitung revisi (state Compose). Versi iPhone tidak terkena: di sana editor adalah nilai di dalam kelas `@Observable`. |
 | `34807b8` | **Semua lolos**: 51 + 11 tes JVM, tur UI, smoke test release, logcat bersih | Sertifikat tanda tangan sama dengan run sebelumnya (kunci tetap berfungsi). |
+| `9165b60` | 54 + 11 tes JVM dan tur UI lolos; smoke test release gagal di langkah pertama | Tab Generate tidak ditemukan dalam 30 detik setelah aplikasi dibuka; tidak ada crash di logcat. Run berikutnya dengan kode yang sama ditambah perubahan baru lolos, jadi ini dianggap emulator yang lambat/flaky. |
+| `98b854f` | **Semua lolos**: 55 + 11 tes JVM, tur UI (termasuk Full band tanpa server), smoke test release, logcat bersih | Sertifikat tetap `76fc6f2b…`. |
 
 ## Tes mesin inti Swift (59)
 
