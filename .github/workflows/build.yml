@@ -34,7 +34,7 @@ jobs:
         working-directory: Packages/FWordCore
         run: |
           set -o pipefail
-          swift test 2>&1 | tee ../../ci/core.log
+          swift test -c release 2>&1 | tee ../../ci/core.log
 
       - name: Backend tests
         id: backend
