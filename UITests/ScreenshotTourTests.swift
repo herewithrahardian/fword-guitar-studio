@@ -25,12 +25,51 @@ final class ScreenshotTourTests: XCTestCase {
     /// anchored to the app window: a coordinate anchored to a menu item is looked up again while
     /// the tap is delivered, and once the menu closes that lookup gives an infinite point.
     private func press(_ element: XCUIElement) {
-        let frame = element.frame
-        guard frame.width > 0, frame.height > 0, frame.midX.isFinite, frame.midY.isFinite else {
+        if let point = centre(of: element) {
+            tap(point)
+        } else if element.isHittable {
+            element.tap()
+        } else {
             XCTFail("\(element) has no position on screen")
-            return
         }
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+    }
+
+    /// The element's centre in app coordinates. On a slow runner a menu item can exist before it
+    /// has a frame (the menu is still being laid out), so wait up to five seconds for one.
+    private func centre(of element: XCUIElement) -> CGPoint? {
+        func usable(_ f: CGRect) -> Bool { f.width > 0 && f.height > 0 && f.midX.isFinite && f.midY.isFinite }
+        let deadline = Date().addingTimeInterval(5)
+        var frame = element.frame
+        while !usable(frame) && Date() < deadline {
+            usleep(250_000)
+            frame = element.frame
+        }
+        return usable(frame) ? CGPoint(x: frame.midX, y: frame.midY) : nil
+    }
+
+    private func tap(_ point: CGPoint) {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+    }
+
+    /// Picks an item from a toolbar menu. If the item never gets a position on screen (seen on the
+    /// Intel Mac runner), the menu is closed with a tap on the status bar and opened again, up to
+    /// three times, so a stuck menu cannot block the rest of the test.
+    @discardableResult
+    private func choose(_ label: String, from menu: XCUIElement, menuIsOpen: Bool = false) -> Bool {
+        var open = menuIsOpen
+        for _ in 0..<3 {
+            if !open { press(menu); sleep(1) }
+            open = false
+            let item = app.buttons[label]
+            if item.waitForExistence(timeout: 5), let point = centre(of: item) {
+                tap(point)
+                return true
+            }
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
+            sleep(1)
+        }
+        XCTFail("menu item \(label) could not be tapped")
+        return false
     }
 
     private func tab(_ name: String) {
@@ -99,8 +138,7 @@ final class ScreenshotTourTests: XCTestCase {
             press(menu)
             sleep(1)
             shot("09-studio-menu")
-            let save = app.buttons["Save to Library"]
-            if save.waitForExistence(timeout: 5) { press(save) } else { XCTFail("Save to Library missing") }
+            choose("Save to Library", from: menu, menuIsOpen: true)
         } else {
             XCTFail("Song menu missing")
         }
@@ -180,9 +218,7 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: 10), "Library + menu missing")
         press(add)
         XCTAssertTrue(app.buttons["Import Sheet (MusicXML / MIDI)…"].waitForExistence(timeout: 5), "import item missing")
-        let blank = app.buttons["New Blank Sheet"]
-        XCTAssertTrue(blank.waitForExistence(timeout: 5), "New Blank Sheet missing")
-        press(blank)
+        choose("New Blank Sheet", from: add, menuIsOpen: true)
 
         // The blank sheet opens in the Studio with edit mode on and the fret keypad showing.
         let fret5 = app.buttons["Fret 5"]
@@ -223,10 +259,7 @@ final class ScreenshotTourTests: XCTestCase {
         // Song settings sheet.
         let menu = app.buttons["Song menu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
-        press(menu)
-        let settings = app.buttons["Song Settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Song Settings missing")
-        press(settings)
+        choose("Song Settings", from: menu)
         XCTAssertTrue(app.navigationBars["Song Settings"].waitForExistence(timeout: 5), "song settings did not open")
         shot("20-song-settings")
         app.buttons["Cancel"].tap()
