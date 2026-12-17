@@ -15,8 +15,8 @@ Lingkungan:
 |---|---|---|
 | Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS | **100 tes, 0 gagal** (Linux; hasil CI macOS untuk versi ini di riwayat di bawah) |
 | Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `98b854f`: build berhasil · 12 tes app + 3 tur UI, 0 gagal · IPA dibuat. **Versi ini (mode Edit, sheet reader, tur UI `testSheetEditor`) belum dikompilasi untuk iOS**: Xcode hanya ada di CI, dan CI belum berjalan. |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **95 tes, 0 gagal** (Linux) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux) · aplikasi + tes instrumentasi dikompilasi di Linux · versi `98b854f`: tur UI dan smoke test lolos. Tur UI baru `sheetEditor` **belum dijalankan** (butuh emulator di CI). |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **95 tes, 0 gagal** (Linux dan CI `fd051b6`) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux dan CI) · versi `fd051b6`: kedua tur UI (`tour`, `sheetEditor`) dan smoke test release **lolos** di emulator. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **46 tes, 0 gagal** (Linux) |
 | Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** tanpa Demucs (Linux dan CI `98b854f`). Tes Demucs sungguhan dengan model 6 sumber **gagal** di `98b854f` (recall 0,55 < 0,6 pada lagu sintetis + strum, stem `other`); tes diubah di `54e1d16` tetapi CI tidak berjalan (jatah GitHub Actions habis), jadi tes Demucs dan end-to-end untuk model `htdemucs_6s` **belum terverifikasi**. |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
@@ -72,7 +72,7 @@ Screenshot pilihan disimpan di [`docs/screenshots/`](screenshots/); set lengkap 
 
 Aplikasi debug sungguhan, dengan izin mikrofon diberikan:
 
-1. Home → Generate → **Generate** (Local Generator) → Studio terbuka, lagu berlabel Local Generator.
+1. Home → Generate → **Generate** (Local Generator) → Studio terbuka, lagu berlabel Local Generator; tempo diubah ke 119 lalu tombol **+** tempo diketuk → 120 BPM (kedua tombol tempo terlihat di layar).
 2. **Play** → playhead bergerak, tanpa error audio → pause.
 3. Posisi not pertama dihitung dari layout notasi, lalu TAB **diketuk** di posisi itu → editor terbuka untuk not tersebut.
 4. **+½** menaikkan pitch satu semitone → **Undo** mengembalikannya.
@@ -82,7 +82,7 @@ Aplikasi debug sungguhan, dengan izin mikrofon diberikan:
 8. Panel Full song dan Link tanpa server; Settings; Home menampilkan lagu terakhir.
 9. Generate dengan preset Prog Shred (gitar distortion) → suara playback = distortion; pilih Nylon di lembar playback → nylon; ganti gitar lagu ke Overdrive Electric → overdrive.
 
-Tur kedua `sheetEditor` (gagal di `318eee2`, lihat riwayat CI): Library → **New blank sheet** → mode Edit → ketik fret 5 dan 7 di senar 3 (dua not 1/8 di tick 0 dan 24, kursor pindah ke 48) → mundur dua kali → **10+ 2** menulis fret 12 → **Undo** kembali ke fret 5 → ketuk garis tengah paranada di ketukan 2 → not B3 (MIDI 59) tertulis di tick 48 → Select + Copy + Done → **Paste** muncul → Song settings → Apply → keluar mode Edit (panel hilang) → MusicXML hasil ekspor lagu ini diimpor lewat ViewModel → lagu baru berlabel *Imported* dengan pitch yang sama. Pemilih file sistem (SAF) tidak dikendalikan tes.
+Tur kedua `sheetEditor` (lolos sejak `fd051b6`): Library → **New blank sheet** → mode Edit → ketik fret 5 dan 7 di senar 3 (dua not 1/8 di tick 0 dan 24, kursor pindah ke 48) → mundur dua kali → **10+ 2** menulis fret 12 → **Undo** kembali ke fret 5 → ketuk garis tengah paranada di ketukan 2 → not B3 (MIDI 59) tertulis di tick 48 → Select + Copy + Done → **Paste** muncul → Song settings → Apply → keluar mode Edit (panel hilang) → MusicXML hasil ekspor lagu ini diimpor lewat ViewModel → lagu baru berlabel *Imported* dengan pitch yang sama. Pemilih file sistem (SAF) tidak dikendalikan tes.
 
 ### Smoke test build release (`android/ci/emulator-tests.sh`)
 
@@ -100,6 +100,7 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `9165b60` | 54 + 11 tes JVM dan tur UI lolos; smoke test release gagal di langkah pertama | Tab Generate tidak ditemukan dalam 30 detik setelah aplikasi dibuka; tidak ada crash di logcat. Run berikutnya dengan kode yang sama ditambah perubahan baru lolos, jadi ini dianggap emulator yang lambat/flaky. |
 | `98b854f` | **Semua lolos**: 55 + 11 tes JVM, tur UI (termasuk Full band tanpa server), smoke test release, logcat bersih | Sertifikat tetap `76fc6f2b…`. |
 | `318eee2` | Build, 87 + 11 tes JVM dan smoke test release lolos; **tur UI gagal** | Tur `appTour`: snackbar "Saved to My Library" masih menutupi tombol **Generate** setelah pindah tab (sekarang snackbar ditutup setiap kali tab berganti). Tur `sheetEditor`: tombol **Done** di baris pilihan ada di luar layar (baris bisa digeser ke samping), jadi tombol Paste tidak pernah muncul; screenshot juga menunjukkan label keypad terpotong ("Aut", "Res"). Sekarang Done ada di depan, Paste dan Select di depan baris aksi, dan tombol keypad lebih rapat. |
+| `fd051b6` | **Semua lolos**: 95 + 11 tes JVM, 2 tur UI (`tour` termasuk pemeriksaan suara per jenis gitar, `sheetEditor`), smoke test release, logcat bersih | Screenshot editor menunjukkan label keypad sekarang utuh, tetapi juga **bug tampilan**: dengan tempo 3 digit (mis. 100 BPM) tombol **+** tempo terdorong keluar layar di kanan. Tempo sekarang ada di baris sendiri di atas tombol transport (seperti di iPhone); tur UI memeriksa tombol tempo terlihat dan bekerja pada 119 → 120 BPM. |
 
 ## Tes mesin inti Swift (100)
 

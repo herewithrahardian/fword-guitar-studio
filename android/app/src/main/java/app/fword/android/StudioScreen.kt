@@ -1,6 +1,8 @@
 package app.fword.android
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -261,7 +263,18 @@ fun TransportBar(vm: AppViewModel, session: StudioSession, edited: (Boolean) -> 
     val c = session.composition
     Column(Modifier.fillMaxWidth().background(FColors.surface).padding(horizontal = 12.dp, vertical = 8.dp)) {
         p.lastError?.let { Footnote(it, FColors.danger) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Tempo on its own line (as on iPhone): next to the six transport buttons a
+        // three-digit tempo pushed "+" off the screen.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (p.inCountIn) "Count-in…" else "Tempo", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                color = if (p.inCountIn) FColors.warning else FColors.textSecondary)
+            Grow()
+            TempoKey("−", "Slower", "tempoDown") { edited(session.edit { it.setTempo(c.tempo - 1) }) }
+            Text("${c.tempo} BPM", fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                modifier = Modifier.padding(horizontal = 10.dp).testTag("tempoValue"))
+            TempoKey("+", "Faster", "tempoUp") { edited(session.edit { it.setTempo(c.tempo + 1) }) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             IconButton({ p.restart() }) { Icon(Icons.Filled.SkipPrevious, "Restart from the beginning") }
             IconButton({ p.stop() }) { Icon(Icons.Filled.Stop, "Stop") }
             Box(Modifier.size(56.dp).background(FColors.accent, CircleShape).clickable { p.togglePlay() }.testTag("playButton"), contentAlignment = Alignment.Center) {
@@ -271,19 +284,17 @@ fun TransportBar(vm: AppViewModel, session: StudioSession, edited: (Boolean) -> 
             IconButton({ p.setLoopEnabled(!p.loopEnabled) }) { Icon(Icons.Filled.Repeat, "Loop", tint = if (p.loopEnabled) FColors.accent else FColors.text) }
             IconButton({ p.setMetronome(!p.metronome) }) { Icon(Icons.Filled.Timer, "Metronome", tint = if (p.metronome) FColors.accent else FColors.text) }
             IconButton({ showSettings = true }) { Icon(Icons.Filled.Tune, "Playback settings") }
-            Grow()
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pill("−") { edited(session.edit { it.setTempo(c.tempo - 1) }) }
-                    Text("${c.tempo}", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
-                    Pill("+") { edited(session.edit { it.setTempo(c.tempo + 1) }) }
-                }
-                Text(if (p.inCountIn) "count-in" else "BPM", fontSize = 11.sp, color = FColors.textSecondary)
-            }
         }
     }
     if (showSettings) PlaybackSettingsSheet(vm, c) { showSettings = false }
 }
+
+@Composable
+private fun TempoKey(text: String, description: String, tag: String, onClick: () -> Unit) =
+    Box(Modifier.size(width = 44.dp, height = 32.dp).background(FColors.surfaceHigh, RoundedCornerShape(8.dp))
+        .clickable(onClick = onClick).semantics { contentDescription = description }.testTag(tag), contentAlignment = Alignment.Center) {
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    }
 
 @Composable
 private fun PlaybackSettingsSheet(vm: AppViewModel, c: Composition, onDismiss: () -> Unit) {

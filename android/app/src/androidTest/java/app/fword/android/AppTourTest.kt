@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -69,6 +70,14 @@ class AppTourTest {
         val session = vm.session!!
         assertTrue(session.composition.notes.isNotEmpty())
         assertTrue(session.composition.source is app.fword.core.GenerationSource.LocalAlgorithmic)
+
+        // The tempo keys stay on screen with a three-digit tempo (next to the transport
+        // buttons, "+" used to be pushed off the right edge).
+        compose.runOnUiThread { session.edit { it.setTempo(119) }; vm.compositionDidChange() }
+        compose.onNodeWithTag("tempoUp").assertIsDisplayed().performClick()
+        compose.waitUntil(5_000) { vm.session!!.composition.tempo == 120 }
+        compose.onNodeWithText("120 BPM").assertIsDisplayed()
+        compose.onNodeWithTag("tempoDown").assertIsDisplayed()
 
         // Playback moves the playhead.
         compose.onNodeWithTag("playButton").performClick()
