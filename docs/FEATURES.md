@@ -163,7 +163,7 @@ Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port da
 |---|---|
 | Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI, impor partitur, edit fleksibel, chord | ✅ 107 tes |
 | Chord Finder: x20003 → G/B ("G on B") → Play → Name: Asus9, B11add9, G on B, nama salah, Cmaj7 → bentuk → Open on fretboard | 🟩 tur UI `chordFinder` |
-| Mode Edit: lembar kosong → ketik fret 5, 7 → kursor mundur → 10+ 2 = fret 12 → undo → ketuk paranada → pilih + copy → Song Settings → keluar mode Edit → impor MusicXML | 🟩 tur UI `sheetEditor` (belum dijalankan di CI, lihat laporan tes) |
+| Mode Edit: lembar kosong → ketik fret 5, 7 → kursor mundur → 10+ 2 = fret 12 → undo → ketuk paranada → pilih + copy → Song Settings → keluar mode Edit → impor MusicXML | 🟩 tur UI `sheetEditor` (lolos di CI sejak `fd051b6`) |
 | Generate dari parameter (Local Generator; Cloud AI lewat server) | 🟩 lokal · ✅ klien server (server tiruan) |
 | Studio: notasi + TAB, play/pause, playhead | 🟩 |
 | Ketuk not di TAB → editor; ubah pitch; undo | 🟩 |

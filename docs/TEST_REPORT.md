@@ -13,10 +13,10 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi, yang sudah berjalan native) | **100 tes, 0 gagal** (Linux dan macOS CI `a0f84b0`) |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `a0f84b0`: build berhasil · **12 tes app + 4 tur UI (termasuk `testSheetEditor`) + 87 tes core di simulator, 0 gagal** · IPA dibuat (release `latest-build`) |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **95 tes, 0 gagal** (Linux dan CI `fd051b6`) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux dan CI) · versi `fd051b6`: kedua tur UI (`tour`, `sheetEditor`) dan smoke test release **lolos** di emulator. |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi, yang sudah berjalan native) | **112 tes, 0 gagal** (Linux dan macOS CI `4d0ef5a`) |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `4d0ef5a`: build berhasil · **116 tes di simulator, 0 gagal** (12 tes app + 5 tur UI, termasuk `testChordFinder` + 99 tes core) · IPA dibuat (release `latest-build`) |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **107 tes, 0 gagal** (Linux dan CI `41e2da9`) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux dan CI) · versi `41e2da9`: ketiga tur UI (`tour`, `sheetEditor`, `chordFinder`) dan smoke test release **lolos** di emulator. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **46 tes, 0 gagal** (Linux) |
 | Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** tanpa Demucs (Linux dan CI `98b854f`). Tes Demucs sungguhan dengan model 6 sumber **gagal** di `98b854f` (recall 0,55 < 0,6 pada lagu sintetis + strum, stem `other`); tes diubah di `54e1d16` tetapi CI tidak berjalan (jatah GitHub Actions habis), jadi tes Demucs dan end-to-end untuk model `htdemucs_6s` **belum terverifikasi**. |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
@@ -36,6 +36,8 @@ Lingkungan:
 | `fd051b6` | **Tidak berjalan** | Sama: job menunggu 15 menit lalu dibatalkan GitHub (*"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times"*). Workflow sekarang bisa dijalankan manual di runner Mac Intel (`macos-15-intel`). |
 | `0733b41` (Mac Intel) | **Habis waktu** (60 menit) saat tes core di simulator; IPA tidak dibuat | Pertama kali kode mode Edit, sheet reader dan suara baru dikompilasi untuk iOS: **build berhasil tanpa error**. 12/12 tes app lolos; tur UI `testGenerateModes`, `testPlayerInfluence` dan **`testSheetEditor` lolos**; `testTourOfAllPages` gagal karena cara tes mengetuk: ketukan koordinat yang ditambatkan ke item menu "Save to Library" dicari ulang setelah menu tertutup → titik tak hingga (sekarang titik diukur sekali dan ditambatkan ke jendela aplikasi). 98 tes core lolos di simulator sebelum waktu habis (build Debug di Intel: tiga tes transkripsi ±6 menit per tes). Perbaikan: suite transkripsi tidak diulang di simulator (sudah berjalan native dalam mode release), batas waktu 90 menit, dan skrip laporan tidak berhenti bila langkah IPA dilewati. |
 | `a0f84b0` | **Semua lolos** (Mac arm64; run cadangan di Mac Intel dihentikan): 100 tes core native (release), 103 tes di simulator (12 tes app, 4 tur UI, 87 tes core), IPA dibuat dan diterbitkan | Tur utama lolos dengan cara ketuk yang baru. Screenshot menunjukkan opsi **Match the song's guitar** di Settings dan editor TAB dengan keypad fret. |
+| `41e2da9` (Mac Intel) | Build berhasil, IPA dibuat tetapi **tidak diterbitkan**: 115/116 tes lolos | Chord Finder pertama kali dikompilasi untuk iOS: tanpa error, **`testChordFinder` lolos** (G/B "G on B", Asus9, B11add9, G on B, Cmaj7 → fretboard). Yang gagal: tur lama `testTourOfAllPages` di langkah menu **Save to Library** — item menu ada di layar (terlihat di screenshot) tetapi XCUITest tidak mendapat posisinya di runner Intel yang lambat, lalu menu yang masih terbuka menghalangi ketukan tab Library. Tes sekarang menunggu posisi item menu dan, bila tidak ada, menutup lalu membuka menu lagi (maks. 3 kali). Run arm64 tidak mendapat runner. |
+| `4d0ef5a` (Mac Intel) | **Semua lolos**: 112 tes core native, 116 tes di simulator (12 tes app, 5 tur UI, 99 tes core), IPA dibuat dan diterbitkan | — |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -108,6 +110,7 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `fd051b6` | **Semua lolos**: 95 + 11 tes JVM, 2 tur UI (`tour` termasuk pemeriksaan suara per jenis gitar, `sheetEditor`), smoke test release, logcat bersih | Screenshot editor menunjukkan label keypad sekarang utuh, tetapi juga **bug tampilan**: dengan tempo 3 digit (mis. 100 BPM) tombol **+** tempo terdorong keluar layar di kanan. Tempo sekarang ada di baris sendiri di atas tombol transport (seperti di iPhone); tur UI memeriksa tombol tempo terlihat dan bekerja pada 119 → 120 BPM. |
 | `6253786` | Semua tes lolos (95 + 11 JVM, 2 tur UI, smoke test release); **gagal saat menerbitkan APK** | Release `android-latest` dihapus lalu gagal dibuat ulang (HTTP 403 dari token GitHub Actions): tag baru menunjuk ke commit yang lebih lama dari `main`, dan saat itu `main` sudah berisi perubahan file workflow yang tidak boleh "dibuat" oleh token Actions. Link APK sempat hilang ±15 menit. |
 | `0733b41` | **Semua lolos** (dijalankan manual di commit terbaru) | Release `android-latest` dibuat lagi; link unduhan APK kembali normal. |
+| `41e2da9` | **Semua lolos**: 107 + 11 tes JVM, 3 tur UI (termasuk `chordFinder`), smoke test release, logcat bersih; APK diterbitkan | Screenshot Chord Finder diperiksa: `x20003` = G/B "G on B", Asus9 → A9sus4 (bentuk pertama `x00000`) + Asus2, B11add9 → B11 (`x21220`) + catatan, Cmaj7 → `x32000`. |
 
 ## Tes mesin inti Swift (112)
 
@@ -137,7 +140,7 @@ Port Kotlin (`android/core`, 107 tes) memakai kelompok yang sama; beberapa kasus
 
 Tur UI `testPlayerInfluence` memilih **Prog Shred** di picker, memeriksa teks ciri tampil, lalu generate di perangkat sampai Studio terbuka (Android: langkah yang sama di akhir `AppTourTest`).
 
-Tur UI `testSheetEditor` (baru, belum dijalankan di CI): Library → **+** → **New Blank Sheet** → mode Edit terbuka → ketik fret **5**, **7** → kursor mundur dua kali (info kursor harus menunjukkan fret 7 lalu fret 5) → **10+** **2** menulis fret 12 → **Undo** mengembalikan fret 5 → ketuk paranada → **Select** → **Copy** → **Done** → **Paste** muncul → menu lagu → **Song Settings** terbuka → **Cancel** → mode Edit dimatikan dan keypad hilang.
+Tur UI `testSheetEditor` (lolos di CI sejak `a0f84b0`): Library → **+** → **New Blank Sheet** → mode Edit terbuka → ketik fret **5**, **7** → kursor mundur dua kali (info kursor harus menunjukkan fret 7 lalu fret 5) → **10+** **2** menulis fret 12 → **Undo** mengembalikan fret 5 → ketuk paranada → **Select** → **Copy** → **Done** → **Paste** muncul → menu lagu → **Song Settings** terbuka → **Cancel** → mode Edit dimatikan dan keypad hilang.
 
 Tur UI `testChordFinder`: Home → **Chord Finder** → shape awal `x32010` = **C** → **Clear** → ketuk senar 5 fret 2, buka senar 4–2, senar 1 fret 3 → `Shape x20003`, **G/B**, "Said as “G on B”" → **Play** → mode **Name**: `Asus9` → **A9sus4** dan **Asus2** → contoh `B11add9` → **B11** + **Badd9add11** + catatan "already contains the 9th" → contoh `G on B` → **G/B** (satu bacaan) → ketik `Cmaj7` → ketuk bentuk pertama → **Open on fretboard** → kembali ke mode Frets dengan **Cmaj7**.
 
