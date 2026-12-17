@@ -33,6 +33,7 @@ Lingkungan:
 | `98b854f` | **Lolos**: 59 tes core (macOS), tes app + tur UI di simulator, IPA dibuat | Generator lokal yang lebih "Barat" (dari `9165b60`) dan mode Full band di perangkat. Tur UI memeriksa Full band tanpa server (rekam & impor aktif; unggah server nonaktif). Tes core di macOS berjalan dalam mode debug (suite transkripsi ±10 menit); sejak `54e1d16` memakai `-c release`. |
 | `54e1d16` | **Tidak berjalan** | GitHub tidak memulai job: *"recent account payments have failed or your spending limit needs to be increased"* (jatah Actions akun habis). Perubahan: hanya workflow CI dan tes transcriber. |
 | `318eee2` | **Tidak berjalan** | Repo sekarang publik (menit Actions gratis), tetapi job macOS tidak mendapat runner: *"The job was not acquired by Runner of type hosted even after multiple attempts"* (kapasitas runner macOS GitHub, bukan kode). Kode mode Edit belum dikompilasi untuk iOS. |
+| `fd051b6` | **Tidak berjalan** | Sama: job menunggu 15 menit lalu dibatalkan GitHub (*"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times"*). Workflow sekarang bisa dijalankan manual di runner Mac Intel (`macos-15-intel`). |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 

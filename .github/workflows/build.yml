@@ -8,9 +8,15 @@ on:
     branches: [main]
     paths-ignore: ["**.md", "docs/**", "android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac runner. macOS arm64 runners are sometimes not available for a long time; the Intel image builds the same app."
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ inputs.runner || 'macos-15' }}
   cancel-in-progress: true
 
 permissions:
@@ -18,7 +24,7 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +32,7 @@ jobs:
       - name: Toolchain
         run: |
           mkdir -p ci
-          { xcodebuild -version; swift --version; node --version; ls -d /Applications/Xcode*.app; } 2>&1 | tee ci/toolchain.txt
+          { echo "Runner: ${{ inputs.runner || 'macos-15' }} ($(uname -m))"; xcodebuild -version; swift --version; node --version; ls -d /Applications/Xcode*.app; } 2>&1 | tee ci/toolchain.txt
 
       - name: Core tests (FWordCore, macOS)
         id: core
