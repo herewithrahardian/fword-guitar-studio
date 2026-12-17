@@ -25,7 +25,7 @@ permissions:
 jobs:
   ios:
     runs-on: ${{ inputs.runner || 'macos-15' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -81,9 +81,12 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
+          # The transcription suite already ran natively in release (Core tests step); in a
+          # Debug simulator build three of its tests take about 6 minutes each on an Intel Mac.
           xcodebuild test \
             -project FWord.xcodeproj -scheme FWord \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -skip-testing:FWordCoreTests/TranscriptionTests \
             -resultBundlePath ci/FWord.xcresult \
             -quiet CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/app.log
 
@@ -137,11 +140,11 @@ jobs:
             echo "- iPhone IPA build: ${{ steps.ipa.outcome }}"
             echo "- Simulator: $(cat ci/simulator.txt 2>/dev/null)"
             echo
-            echo "## Toolchain"; echo '```'; cat ci/toolchain.txt; echo '```'
+            echo "## Toolchain"; echo '```'; cat ci/toolchain.txt 2>/dev/null || true; echo '```'
             echo "## App: errors"; echo '```'
             grep -E "error:|\*\* (BUILD|TEST) (FAILED|SUCCEEDED)|Testing failed|failed \(|Executed [0-9]+ test" ci/app.log 2>/dev/null | head -300
             echo '```'
-            echo "## IPA"; echo '```'; cat ci/ipa-info.txt 2>/dev/null; grep -E "error:" ci/ipa.log 2>/dev/null | head -50; echo '```'
+            echo "## IPA"; echo '```'; cat ci/ipa-info.txt 2>/dev/null || true; grep -E "error:" ci/ipa.log 2>/dev/null | head -50; echo '```'
             echo "## Core: summary"; echo '```'
             grep -E "error:|failed|Executed [0-9]+ test" ci/core.log 2>/dev/null | tail -60
             echo '```'

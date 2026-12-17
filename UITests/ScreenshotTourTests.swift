@@ -21,9 +21,16 @@ final class ScreenshotTourTests: XCTestCase {
     }
 
     /// Taps the element's centre. Toolbar menus on iOS 26 can fail XCUITest's "scroll to visible"
-    /// step even when they are on screen, so tap by coordinate.
+    /// step even when they are on screen, so tap by coordinate. The point is measured once and
+    /// anchored to the app window: a coordinate anchored to a menu item is looked up again while
+    /// the tap is delivered, and once the menu closes that lookup gives an infinite point.
     private func press(_ element: XCUIElement) {
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let frame = element.frame
+        guard frame.width > 0, frame.height > 0, frame.midX.isFinite, frame.midY.isFinite else {
+            XCTFail("\(element) has no position on screen")
+            return
+        }
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
     }
 
     private func tab(_ name: String) {
