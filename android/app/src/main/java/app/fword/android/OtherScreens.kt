@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.AlertDialog
@@ -75,6 +76,15 @@ fun HomeScreen(vm: AppViewModel) {
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text("Record or import audio", fontWeight = FontWeight.SemiBold)
                 SmallLabel("Play guitar or sing; F WORD writes the notes and TAB.")
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().background(FColors.surface, RoundedCornerShape(16.dp)).clickable { vm.chordFinderOpen = true }
+            .testTag("openChordFinder").padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.PanTool, null, tint = FColors.accent)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text("Chord Finder", fontWeight = FontWeight.SemiBold)
+                SmallLabel("Tap frets to name a chord, or type one (Asus9, B11add9, G on B) to see its notes and shapes.")
             }
         }
         Spacer(Modifier.height(10.dp))

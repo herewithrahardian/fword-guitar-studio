@@ -20,6 +20,7 @@ Transkripsi dari rekaman atau lagu ditujukan untuk latihan pribadi, dan hasilnya
 - **Sheet reader**: buka partitur **MusicXML** (`.musicxml`, `.xml`, `.mxl`) atau **MIDI** (`.mid`) dari Files, termasuk staff TAB dari Guitar Pro/MuseScore/TuxGuitar yang diekspor ke MusicXML. Hasilnya bisa diedit, diputar, dilatih dan diekspor. Tidak membaca file Guitar Pro langsung, PDF atau foto partitur (aplikasi menjelaskan cara ekspor ke MusicXML).
 - **Virtual guitar**: synthesizer gitar physical-model sendiri (Clean, Acoustic, Nylon, Overdrive, Distortion), tanpa sampel rekaman. Suara mengikuti jenis gitar lagu (lagu *Overdrive Electric Guitar* berbunyi overdrive), bisa diganti per lagu. Overdrive/distortion lewat rantai pedal + amp (clipping dengan oversampling 4×), kabinet speaker dan reverb ruangan kecil. Highlight not yang berbunyi, auto-scroll, loop, count-in, metronom opsional.
 - **Practice**: layar penuh, kecepatan 50–150 %, loop bagian atau bar.
+- **Chord Finder** (Home → Chord Finder): ketuk fret di papan gitar → nama chord, termasuk slash chord (`x20003` = **G/B**, dibaca "G on B"). Atau ketik nama chord (`Asus9`, `B11add9`, `G on B`, `F#m7b5`, `Cmaj7`, `D/F#` …) → nada-nada chord, interval, catatan bila nama itu ambigu, dan bentuk chord yang bisa dimainkan; ketuk bentuk untuk mendengarnya. Mengikuti tuning dan capo. Semua dihitung di HP dari teori musik (tanpa server, tanpa AI). Tidak mendengar chord dari mikrofon.
 - **My Library**: offline (SwiftData di iPhone, file JSON di Android).
 - **Export**: MIDI, MusicXML, PDF (notasi + TAB), WAV (gitar saja). Guitar Pro **tidak** tersedia dan tidak ditampilkan.
 - **Keamanan**: API key Anthropic hanya ada di server. Aplikasi hanya menyimpan token akses opsional untuk server Anda (Keychain di iPhone, Android Keystore di Android).
@@ -50,10 +51,10 @@ Semua tes berjalan otomatis di GitHub Actions pada setiap push. Rinciannya ada d
 
 | Bagian | Tes |
 |---|---|
-| Core Swift (Linux; macOS + simulator iOS di CI) | 100 |
-| Aplikasi iPhone (simulator) | 12 tes app + 4 tur UI |
-| Core Kotlin (JVM) | 95 |
-| Aplikasi Android | 11 tes JVM + 2 tur UI di emulator Pixel 6 + smoke test build release |
+| Core Swift (Linux; macOS + simulator iOS di CI) | 112 |
+| Aplikasi iPhone (simulator) | 12 tes app + 5 tur UI |
+| Core Kotlin (JVM) | 107 |
+| Aplikasi Android | 11 tes JVM + 3 tur UI di emulator Pixel 6 + smoke test build release |
 | Backend Node | 46 |
 | Transcriber Python | 13 + 1 tes end-to-end (MP3 → server → Demucs → nada) |
 

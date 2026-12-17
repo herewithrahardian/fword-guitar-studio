@@ -14,6 +14,7 @@ import app.fword.core.GuitarVoice
 import app.fword.core.NoteEvent
 import app.fword.core.PlaybackOptions
 import app.fword.core.PlaybackSchedule
+import app.fword.core.Tuning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -92,6 +93,7 @@ class PlaybackController {
 
     fun play() {
         val c = composition ?: return
+        restoreSongSound()
         if (state == State.STOPPED || schedule == null) {
             val s = PlaybackSchedule(c, options(), sampleRate.toDouble())
             schedule = s
@@ -124,9 +126,37 @@ class PlaybackController {
         synth.seek(s.positionFor(t))
     }
 
+    /** True while the synth uses the Chord Finder's sound instead of the song's. */
+    private var chordSoundActive = false
+    /** How many chords the Chord Finder has strummed (read by the UI test). */
+    var strumCount = 0
+        private set
+
+    /** Strums a chord shape once (Chord Finder) with its own sound; the song's sound comes back on the next play. */
+    fun strum(frets: List<Int?>, tuning: Tuning, capo: Int, chordVoice: GuitarVoice) {
+        if (frets.all { it == null }) return
+        if (state != State.STOPPED) stop()
+        synth.setVoice(chordVoice)
+        chordSoundActive = true
+        synth.guitarVolume = volume
+        synth.load(PlaybackSchedule.strum(frets, tuning, capo, sampleRate.toDouble()), 0)
+        synth.play()
+        strumCount += 1
+        schedule = null
+        state = State.STOPPED
+        startAudio(auditionOnly = true)
+    }
+
+    private fun restoreSongSound() {
+        if (!chordSoundActive) return
+        chordSoundActive = false
+        synth.setVoice(_voice)
+    }
+
     /** Plays one note so an edit can be heard. Only while not playing the song. */
     fun audition(note: NoteEvent, c: Composition) {
         if (state == State.PLAYING) return
+        restoreSongSound()
         val single = c.copy(notes = listOf(note.copy(start = 0, duration = minOf(note.duration, 96))), barCount = 1)
         val s = PlaybackSchedule(single, PlaybackOptions(), sampleRate.toDouble())
         synth.load(s, 0)

@@ -56,6 +56,8 @@ public struct PlaybackSchedule: Sendable {
     public var countInClicks: [Click]
     /// Metronome clicks relative to the region start.
     public var metronomeClicks: [Click]
+    /// True for a strummed chord: every string keeps ringing instead of being damped by the next note.
+    public var ringsTogether = false
 
     public init(composition c: Composition, options: PlaybackOptions, sampleRate: Double) {
         self.sampleRate = sampleRate
@@ -105,6 +107,38 @@ public struct PlaybackSchedule: Sendable {
         } else {
             metronomeClicks = []
         }
+    }
+
+    /// A chord shape strummed once from the lowest sounding string to the highest, every string
+    /// left ringing. `frets[0]` is the 6th (lowest) string; nil = muted; frets count from the capo.
+    public static func strum(frets: [Int?], tuning: Tuning, capo: Int = 0, sampleRate: Double,
+                             strumSeconds: Double = 0.028, ringSeconds: Double = 2.6, velocity: Int = 96) -> PlaybackSchedule {
+        var notes: [ScheduledNote] = []
+        let end = Int(((strumSeconds * 6) + ringSeconds) * sampleRate)
+        for (i, (open, fret)) in zip(tuning.openStrings, frets).enumerated() {
+            guard let fret else { continue }
+            let start = Int(Double(notes.count) * strumSeconds * sampleRate)
+            // Later strings are hit a little softer, as in a real down-strum.
+            let v = max(40, velocity - 3 * notes.count)
+            notes.append(ScheduledNote(noteID: UUID(), startSample: start, endSample: end, pitch: open + capo + fret, velocity: v,
+                                       string: tuning.openStrings.count - i, fret: fret + capo, technique: .normal,
+                                       bendSemitones: 0, legato: false, holdsIntoNext: false, previousPitch: nil))
+        }
+        return PlaybackSchedule(chordNotes: notes, lengthSamples: end, sampleRate: sampleRate)
+    }
+
+    private init(chordNotes: [ScheduledNote], lengthSamples: Int, sampleRate: Double) {
+        self.sampleRate = sampleRate
+        samplesPerTick = sampleRate * 0.5 / Double(Ticks.quarter)
+        regionStartTick = 0
+        regionEndTick = Int(Double(lengthSamples) / samplesPerTick)
+        regionLengthSamples = lengthSamples
+        countInSamples = 0
+        loop = false
+        notes = chordNotes
+        countInClicks = []
+        metronomeClicks = []
+        ringsTogether = true
     }
 
     /// Song tick for a synth position (position < 0 means count-in).

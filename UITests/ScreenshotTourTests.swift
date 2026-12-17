@@ -235,4 +235,69 @@ final class ScreenshotTourTests: XCTestCase {
         app.buttons["Edit mode"].tap()
         XCTAssertFalse(app.buttons["Fret 5"].waitForExistence(timeout: 2), "keypad still shown after leaving edit mode")
     }
+
+    /// Chord Finder: name a tapped shape (G on B), read typed names (Asus9, B11add9, Cmaj7) and open a shape.
+    func testChordFinder() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        let open = app.buttons["openChordFinder"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "Chord Finder entry missing on Home")
+        open.tap()
+        XCTAssertTrue(app.navigationBars["Chord Finder"].waitForExistence(timeout: 10), "Chord Finder did not open")
+
+        let symbol = app.staticTexts["chordSymbol"]
+        XCTAssertTrue(symbol.waitForExistence(timeout: 5), "chord name missing")
+        XCTAssertEqual(symbol.label, "C", "the starting shape x32010 is a C chord")
+        shot("21-chord-frets-c")
+
+        // Build x20003 string by string: G with B in the bass, said "G on B".
+        app.buttons["clearChord"].tap()
+        app.buttons["fret_5_2"].tap()
+        app.buttons["nut_4"].tap()
+        app.buttons["nut_3"].tap()
+        app.buttons["nut_2"].tap()
+        app.buttons["fret_1_3"].tap()
+        XCTAssertEqual(app.staticTexts["chordShape"].label, "Shape x20003")
+        XCTAssertEqual(symbol.label, "G/B")
+        XCTAssertTrue(app.staticTexts["chordOnName"].label.contains("G on B"), app.staticTexts["chordOnName"].label)
+        app.buttons["playChord"].tap()
+        shot("22-chord-frets-g-on-b")
+
+        // Name mode: Asus9 is read two ways.
+        let name = app.segmentedControls.buttons["Name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "mode switch missing")
+        name.tap()
+        let first = app.staticTexts["readingSymbol_0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "no reading for Asus9")
+        XCTAssertEqual(first.label, "A9sus4")
+        XCTAssertEqual(app.staticTexts["readingSymbol_1"].label, "Asus2")
+        shot("23-chord-name-asus9")
+
+        app.buttons["example_B11add9"].tap()
+        XCTAssertEqual(first.label, "B11")
+        XCTAssertEqual(app.staticTexts["readingSymbol_1"].label, "Badd9add11")
+        let note = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "already contains the 9th")).firstMatch
+        XCTAssertTrue(note.exists, "the redundant add9 is not explained")
+        shot("24-chord-name-b11add9")
+
+        app.buttons["example_G on B"].tap()
+        XCTAssertEqual(first.label, "G/B")
+        XCTAssertFalse(app.staticTexts["readingSymbol_1"].exists)
+
+        // Type a name, hear its first shape and open it on the fretboard.
+        let field = app.textFields["chordNameField"]
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "Cmaj7\n")
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertEqual(first.label, "Cmaj7")
+        let shape = app.buttons["voicing_0_0"]
+        XCTAssertTrue(shape.waitForExistence(timeout: 5), "no shapes for Cmaj7")
+        shape.tap()
+        let openShape = app.buttons["openOnFretboard_0"]
+        XCTAssertTrue(openShape.waitForExistence(timeout: 5), "open-on-fretboard button missing")
+        shot("25-chord-name-cmaj7")
+        openShape.tap()
+        XCTAssertTrue(symbol.waitForExistence(timeout: 5))
+        XCTAssertEqual(symbol.label, "Cmaj7")
+        shot("26-chord-frets-cmaj7")
+    }
 }

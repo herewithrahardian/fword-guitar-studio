@@ -278,8 +278,8 @@ public final class GuitarSynth: @unchecked Sendable {
 
     private func noteOn(_ n: ScheduledNote, schedule s: PlaybackSchedule) {
         let idx = max(0, min(5, n.string - 1))
-        // Monophonic line: any other ringing string is damped by the fretting hand.
-        for i in strings.indices where i != idx && strings[i].active && !strings[i].muting {
+        // Monophonic line: any other ringing string is damped by the fretting hand (not in a strummed chord).
+        for i in strings.indices where !s.ringsTogether && i != idx && strings[i].active && !strings[i].muting {
             strings[i].muting = true
             strings[i].muteGain = muteGain(for: strings[i], seconds: 0.05)
         }

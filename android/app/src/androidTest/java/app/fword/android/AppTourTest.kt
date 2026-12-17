@@ -14,7 +14,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -277,5 +281,72 @@ class AppTourTest {
         compose.waitUntil(10_000) { vm.session !== session && vm.session?.composition?.source is app.fword.core.GenerationSource.Imported }
         assertEquals(session.composition.sortedNotes().map { it.pitch }, vm.session!!.composition.sortedNotes().map { it.pitch })
         shot("23-imported")
+    }
+
+    /**
+     * Chord Finder: a fretted shape is named (x20003 → G/B, said “G on B”), and typed names are read:
+     * Asus9 (two readings), B11add9, G on B, Cmaj7 → shape → back on the fretboard.
+     */
+    @Test fun chordFinder() {
+        compose.onNodeWithTag("openChordFinder").performScrollTo().performClick()
+        waitForTag("chordSymbol")
+        compose.onNodeWithTag("chordShape").assertTextEquals("Shape x32010")
+        compose.onNodeWithTag("chordSymbol").assertTextEquals("C")
+        shot("24-chord-finder")
+
+        // Clear, then x20003: 5th string fret 2, 4th–2nd open, 1st string fret 3.
+        compose.onNodeWithTag("clearChord").performScrollTo().performClick()
+        compose.onNodeWithTag("chordSymbol").assertTextEquals("No strings")
+        compose.onNodeWithTag("fret_5_2").performScrollTo().performClick()
+        compose.onNodeWithTag("nut_4").performScrollTo().performClick()
+        compose.onNodeWithTag("nut_3").performClick()
+        compose.onNodeWithTag("nut_2").performClick()
+        compose.onNodeWithTag("fret_1_3").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(null, 2, 0, 0, 0, 3), vm.chords.frets)
+        compose.onNodeWithTag("chordShape").assertTextEquals("Shape x20003")
+        compose.onNodeWithTag("chordSymbol").assertTextEquals("G/B")
+        compose.onNodeWithTag("chordOnName").assertTextContains("G on B", substring = true)
+        val strums = vm.playback.strumCount
+        compose.onNodeWithTag("playChord").performScrollTo().performClick()
+        compose.waitUntil(5_000) { vm.playback.strumCount == strums + 1 }
+        assertEquals(null, vm.playback.lastError)
+        shot("25-chord-g-on-b")
+
+        // Typed names.
+        compose.onNodeWithTag("seg_Name").performScrollTo().performClick()
+        waitForTag("readingSymbol_0")
+        compose.onNodeWithTag("readingSymbol_0").assertTextEquals("A9sus4")
+        compose.onNodeWithTag("readingSymbol_1").assertTextEquals("Asus2")
+        shot("26-chord-asus9")
+
+        compose.onNodeWithTag("example_B11add9").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("readingSymbol_0").assertTextEquals("B11")
+        compose.onNodeWithTag("readingSymbol_1").assertTextEquals("Badd9add11")
+        assertTrue(compose.onAllNodes(hasText("already contains the 9th", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        shot("27-chord-b11add9")
+
+        compose.onNodeWithTag("example_G on B").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("readingSymbol_0").assertTextEquals("G/B")
+        assertTrue(compose.onAllNodes(hasTestTag("readingSymbol_1")).fetchSemanticsNodes().isEmpty())
+
+        compose.onNodeWithTag("chordNameField").performScrollTo().performTextReplacement("Hx")
+        waitForTag("chordError")
+
+        compose.onNodeWithTag("chordNameField").performTextReplacement("Cmaj7")
+        waitForTag("readingSymbol_0")
+        compose.onNodeWithTag("readingSymbol_0").assertTextEquals("Cmaj7")
+        compose.onNodeWithTag("voicing_0_0").performScrollTo().performClick()
+        compose.waitUntil(5_000) { vm.playback.strumCount == strums + 2 }
+        compose.onNodeWithTag("openOnFretboard_0").performScrollTo().performClick()
+        waitForTag("chordShape")
+        compose.onNodeWithTag("chordShape").assertTextEquals("Shape x32000")
+        compose.onNodeWithTag("chordSymbol").assertTextEquals("Cmaj7")
+        shot("28-chord-cmaj7")
+
+        compose.onNodeWithTag("chordBack").performScrollTo().performClick()
+        compose.waitUntil(5_000) { !vm.chordFinderOpen }
     }
 }

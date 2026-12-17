@@ -155,6 +155,7 @@ final class PlaybackController {
         guard composition != nil else { return }
         do {
             try ensureEngine()
+            restoreSongSound()
             if state == .stopped, let s = schedule {
                 if let t = pendingStartTick, t > s.regionStartTick {
                     synth.load(s, startPosition: s.position(forTick: t))
@@ -239,9 +240,45 @@ final class PlaybackController {
         currentNoteID = synth.isInCountIn ? nil : found
     }
 
+    /// True while the synth uses the Chord Finder's sound instead of the song's.
+    private var chordSoundActive = false
+    private var strumCount = 0
+
+    /// Strums a chord shape once (Chord Finder) with its own sound, then gives the synth back to the song.
+    func strum(frets: [Int?], tuning: Tuning, capo: Int, voice chordVoice: GuitarVoice) {
+        guard frets.contains(where: { $0 != nil }) else { return }
+        if state != .stopped { stop() }
+        do {
+            try ensureEngine()
+            synth.setVoice(chordVoice)
+            chordSoundActive = true
+            let s = PlaybackSchedule.strum(frets: frets, tuning: tuning, capo: capo, sampleRate: synth.sampleRate)
+            synth.load(s)
+            synth.play()
+            strumCount += 1
+            let mine = strumCount
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(s.durationSeconds + 0.4))
+                guard let self, mine == self.strumCount, self.state == .stopped else { return }
+                self.synth.pause()
+                self.restoreSongSound()
+                if let full = self.schedule { self.synth.load(full) }
+            }
+        } catch {
+            lastError = "Audio could not start: \(error.localizedDescription)"
+        }
+    }
+
+    private func restoreSongSound() {
+        guard chordSoundActive else { return }
+        chordSoundActive = false
+        synth.setVoice(voice)
+    }
+
     /// Plays a single note immediately (used when tapping or editing a note).
     func audition(_ note: NoteEvent, in c: Composition) {
         guard state == .stopped else { return }
+        restoreSongSound()
         var single = c
         var n = note
         n.start = 0

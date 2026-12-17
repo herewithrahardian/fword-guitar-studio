@@ -77,7 +77,9 @@ data class PlaybackOptions(
 private fun roundToInt(x: Double): Int = Math.round(x).toInt()
 
 /** Converts a Composition into sample-accurate events: guitar notes and optional clicks only. */
-class PlaybackSchedule(c: Composition, options: PlaybackOptions, val sampleRate: Double) {
+class PlaybackSchedule private constructor(c: Composition?, options: PlaybackOptions, val sampleRate: Double, chord: List<ScheduledNote>?, chordLength: Int) {
+    constructor(c: Composition, options: PlaybackOptions, sampleRate: Double) : this(c, options, sampleRate, null, 0)
+
     val samplesPerTick: Double
     val regionStartTick: Int
     val regionEndTick: Int
@@ -87,8 +89,21 @@ class PlaybackSchedule(c: Composition, options: PlaybackOptions, val sampleRate:
     val notes: List<ScheduledNote>
     val countInClicks: List<Click>
     val metronomeClicks: List<Click>
+    /** True for a strummed chord: every string keeps ringing instead of being damped by the next note. */
+    var ringsTogether: Boolean = chord != null
 
     init {
+        if (c == null || chord != null) {
+            samplesPerTick = sampleRate * 0.5 / Ticks.QUARTER
+            regionStartTick = 0
+            regionEndTick = (chordLength / samplesPerTick).toInt()
+            regionLengthSamples = chordLength
+            countInSamples = 0
+            loop = false
+            notes = chord ?: emptyList()
+            countInClicks = emptyList()
+            metronomeClicks = emptyList()
+        } else {
         val speed = min(2.0, max(0.25, options.speed))
         samplesPerTick = c.secondsPerTick / speed * sampleRate
         val mt = c.timeSignature.measureTicks
@@ -124,6 +139,28 @@ class PlaybackSchedule(c: Composition, options: PlaybackOptions, val sampleRate:
         countInSamples = roundToInt(options.countInBars * mt * spt)
         countInClicks = (0 until options.countInBars * pulses).map { Click(roundToInt(it * pulse * spt), it % pulses == 0) }
         metronomeClicks = if (options.metronome) (rs until re step pulse).map { Click(sample(it), it % mt == 0) } else emptyList()
+        }
+    }
+
+    companion object {
+        /**
+         * A chord shape strummed once from the lowest sounding string to the highest, every string left
+         * ringing. `frets[0]` is the 6th (lowest) string; null = muted; frets count from the capo.
+         */
+        fun strum(frets: List<Int?>, tuning: Tuning, capo: Int = 0, sampleRate: Double,
+                  strumSeconds: Double = 0.028, ringSeconds: Double = 2.6, velocity: Int = 96): PlaybackSchedule {
+            val notes = mutableListOf<ScheduledNote>()
+            val end = ((strumSeconds * 6 + ringSeconds) * sampleRate).toInt()
+            for ((i, pair) in tuning.openStrings.zip(frets).withIndex()) {
+                val fret = pair.second ?: continue
+                val start = (notes.size * strumSeconds * sampleRate).toInt()
+                // Later strings are hit a little softer, as in a real down-strum.
+                val v = max(40, velocity - 3 * notes.size)
+                notes += ScheduledNote(newID(), start, end, pair.first + capo + fret, v, tuning.openStrings.size - i, fret + capo,
+                    Technique.NORMAL, 0.0, false, false, null)
+            }
+            return PlaybackSchedule(null, PlaybackOptions(), sampleRate, notes, end)
+        }
     }
 
     /** Song tick for a synth position (position < 0 means count-in). */
@@ -299,7 +336,7 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
                 offIndex++
             }
             while (noteIndex < s.notes.size && s.notes[noteIndex].startSample <= position) {
-                noteOn(s.notes[noteIndex]); noteIndex++
+                noteOn(s.notes[noteIndex], s.ringsTogether); noteIndex++
             }
         }
         if (clickRemaining > 0) {
@@ -346,9 +383,10 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
 
     private fun muteGain(v: StringVoice, seconds: Double): Double = 0.001.pow(1 / (max(0.005, seconds) * frequency(v.basePitch)))
 
-    private fun noteOn(n: ScheduledNote) {
+    private fun noteOn(n: ScheduledNote, ringsTogether: Boolean) {
         val idx = (n.string - 1).coerceIn(0, 5)
-        for (i in strings.indices) if (i != idx && strings[i].active && !strings[i].muting) {
+        // Monophonic line: any other ringing string is damped by the fretting hand (not in a strummed chord).
+        for (i in strings.indices) if (!ringsTogether && i != idx && strings[i].active && !strings[i].muting) {
             strings[i].muting = true
             strings[i].muteGain = muteGain(strings[i], 0.05)
         }

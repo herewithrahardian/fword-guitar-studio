@@ -65,7 +65,7 @@ fun AppRoot(vm: AppViewModel) {
                     Triple(AppTab.STUDIO, "Studio", Icons.Filled.MusicNote), Triple(AppTab.LIBRARY, "Library", Icons.Filled.LibraryMusic),
                     Triple(AppTab.SETTINGS, "Settings", Icons.Filled.Settings),
                 ).forEach { (tab, label, icon) ->
-                    NavigationBarItem(selected = vm.tab == tab, onClick = { vm.tab = tab }, icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1, softWrap = false, fontSize = 11.sp) },
+                    NavigationBarItem(selected = vm.tab == tab, onClick = { if (tab == AppTab.HOME && vm.tab == AppTab.HOME) vm.chordFinderOpen = false; vm.tab = tab }, icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1, softWrap = false, fontSize = 11.sp) },
                         modifier = Modifier.testTag("tab_$label"),
                         colors = NavigationBarItemDefaults.colors(selectedIconColor = FColors.accent, selectedTextColor = FColors.accent, indicatorColor = FColors.accentSoft,
                             unselectedIconColor = FColors.textSecondary, unselectedTextColor = FColors.textSecondary))
@@ -75,7 +75,7 @@ fun AppRoot(vm: AppViewModel) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (vm.tab) {
-                AppTab.HOME -> HomeScreen(vm)
+                AppTab.HOME -> if (vm.chordFinderOpen) ChordFinderScreen(vm) else HomeScreen(vm)
                 AppTab.GENERATE -> GenerateScreen(vm)
                 AppTab.STUDIO -> StudioScreen(vm)
                 AppTab.LIBRARY -> LibraryScreen(vm)

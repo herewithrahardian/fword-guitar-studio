@@ -192,6 +192,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val recorder = AudioRecorder()
 
     var tab by mutableStateOf(AppTab.HOME)
+    /** The Chord Finder page, opened from Home; its state stays while the app runs. */
+    var chordFinderOpen by mutableStateOf(false)
+    val chords = ChordFinderState()
     var session by mutableStateOf<StudioSession?>(null); private set
     var library by mutableStateOf(store.all()); private set
     var isGenerating by mutableStateOf(false); private set

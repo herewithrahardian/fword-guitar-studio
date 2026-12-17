@@ -18,6 +18,24 @@ struct HomeView: View {
                     }
                     .buttonStyle(PrimaryButtonStyle())
 
+                    NavigationLink {
+                        ChordFinderView()
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "hand.raised.fingers.spread").font(.system(size: 30)).foregroundStyle(Theme.accent)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Chord Finder").font(.headline).foregroundStyle(.white)
+                                Text("Tap frets to name a chord, or type one (Asus9, B11add9, G on B) to see its notes and shapes")
+                                    .font(.caption).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.textSecondary)
+                        }
+                        .surfaceCard()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("openChordFinder")
+
                     if let session = model.session {
                         continueCard(session)
                     }

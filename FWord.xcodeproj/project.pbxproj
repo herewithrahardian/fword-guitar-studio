@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DDDD1F1877F84D49B5A1CDC5 /* ChordFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92004270CF612AB935A7737 /* ChordFinderView.swift */; };
 		A3F107698EF2B856DC950362 /* SheetImportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */; };
 		AD0F7EAD1D537E986F6F1545 /* SongSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220271CB78765635E2101564 /* SongSettingsSheet.swift */; };
 		7E6E35807F0F2DE72E5A9C07 /* EditInputPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A43C8C8B14B98F6CC3FECF /* EditInputPanel.swift */; };
@@ -61,6 +62,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F92004270CF612AB935A7737 /* ChordFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordFinderView.swift; sourceTree = "<group>"; };
 		3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetImportFlow.swift; sourceTree = "<group>"; };
 		220271CB78765635E2101564 /* SongSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongSettingsSheet.swift; sourceTree = "<group>"; };
 		50A43C8C8B14B98F6CC3FECF /* EditInputPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditInputPanel.swift; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 		C7912B10E69C4C325E96542A /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				F92004270CF612AB935A7737 /* ChordFinderView.swift */,
 				3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */,
 				220271CB78765635E2101564 /* SongSettingsSheet.swift */,
 				50A43C8C8B14B98F6CC3FECF /* EditInputPanel.swift */,
@@ -375,6 +378,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DDDD1F1877F84D49B5A1CDC5 /* ChordFinderView.swift in Sources */,
 				A3F107698EF2B856DC950362 /* SheetImportFlow.swift in Sources */,
 				AD0F7EAD1D537E986F6F1545 /* SongSettingsSheet.swift in Sources */,
 				7E6E35807F0F2DE72E5A9C07 /* EditInputPanel.swift in Sources */,

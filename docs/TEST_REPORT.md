@@ -1,6 +1,6 @@
 # Laporan tes
 
-Tanggal: 16 Desember 2026.
+Tanggal: 17 Desember 2026.
 
 Lingkungan:
 
@@ -87,6 +87,8 @@ Aplikasi debug sungguhan, dengan izin mikrofon diberikan:
 
 Tur kedua `sheetEditor` (lolos sejak `fd051b6`): Library → **New blank sheet** → mode Edit → ketik fret 5 dan 7 di senar 3 (dua not 1/8 di tick 0 dan 24, kursor pindah ke 48) → mundur dua kali → **10+ 2** menulis fret 12 → **Undo** kembali ke fret 5 → ketuk garis tengah paranada di ketukan 2 → not B3 (MIDI 59) tertulis di tick 48 → Select + Copy + Done → **Paste** muncul → Song settings → Apply → keluar mode Edit (panel hilang) → MusicXML hasil ekspor lagu ini diimpor lewat ViewModel → lagu baru berlabel *Imported* dengan pitch yang sama. Pemilih file sistem (SAF) tidak dikendalikan tes.
 
+Tur ketiga `chordFinder`: Home → **Chord Finder** → `x32010` = C → **Clear** ("No strings") → fret/mute diketuk sampai `x20003` → **G/B**, "G on B" → **Play** (strum terhitung, tanpa error audio) → **Name**: `Asus9` → A9sus4 + Asus2 → `B11add9` → B11 + Badd9add11 + catatan → `G on B` → G/B saja → `Hx` → pesan error → `Cmaj7` → ketuk bentuk pertama (strum) → **Open on fretboard** → `Shape x32000` = Cmaj7 → tombol kembali.
+
 ### Smoke test build release (`android/ci/emulator-tests.sh`)
 
 APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan dengan UiAutomator: Generate → Play → Save → aplikasi dimatikan paksa dan dibuka lagi → lagu masih ada di Library → dibuka lagi di Studio. Ini memeriksa bahwa R8 tidak merusak serialisasi library. Logcat diperiksa: tidak boleh ada `FATAL EXCEPTION`.
@@ -107,9 +109,9 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `6253786` | Semua tes lolos (95 + 11 JVM, 2 tur UI, smoke test release); **gagal saat menerbitkan APK** | Release `android-latest` dihapus lalu gagal dibuat ulang (HTTP 403 dari token GitHub Actions): tag baru menunjuk ke commit yang lebih lama dari `main`, dan saat itu `main` sudah berisi perubahan file workflow yang tidak boleh "dibuat" oleh token Actions. Link APK sempat hilang ±15 menit. |
 | `0733b41` | **Semua lolos** (dijalankan manual di commit terbaru) | Release `android-latest` dibuat lagi; link unduhan APK kembali normal. |
 
-## Tes mesin inti Swift (100)
+## Tes mesin inti Swift (112)
 
-Port Kotlin (`android/core`, 95 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 107 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
@@ -126,6 +128,7 @@ Port Kotlin (`android/core`, 95 tes) memakai kelompok yang sama; beberapa kasus 
 | Impor partitur (12) | round-trip MusicXML ekspor → impor (4/4, 6/8, capo, Drop D, bend 1½) dengan pitch, waktu, durasi, teknik dan senar/fret identik; octave TAB vs notasi dikoreksi; fixture gaya MuseScore (pickup, triplet, tie, akor → nada teratas, rehearsal mark → section verse/chorus, DOCTYPE dengan DTD eksternal tidak diunduh); fixture TAB saja (senar/fret dipertahankan; H, P, bend, P.M., slide); `.mxl` (ZIP deflate) dan vektor uji dekoder inflate (stored, fixed, dynamic); lagu panjang 80 bar; round-trip MIDI; MIDI yang dimainkan langsung dikuantisasi ke 1/16; Drop D dari nada terendah; pesan jelas untuk Guitar Pro, PDF/foto, XML rusak, file tanpa not |
 | Edit fleksibel (12) | ketik fret di kursor (not baru, ganti not yang ada dengan panjang tetap, memotong not yang masih berbunyi, muat sebelum not berikut); tulis pitch dari paranada; durasi menimpa not berikut; hapus/transpose/langkah skala/geser banyak not (posisi fret dipertahankan bila masih valid); copy/paste not dan bar (bar baru ditambah otomatis), duplikat; sisip/hapus/duplikat bar (section ikut bergeser) sebagai satu langkah undo; ganti key dengan/tanpa transpose; ganti birama (not tetap di waktunya); ganti gitar (bend dibatasi); geometri ketukan: x ↔ tick (`tick(forX:)` kebalikan `x(forTick:)`), garis/spasi paranada → pitch sesuai key signature |
 | Transkripsi (13) | pitch tracker menemukan nada di seluruh leher gitar; melodi gitar sintetis dengan tempo diketahui; tempo diperkirakan dari rekaman; not berulang dipisah (petikan ulang yang sesaat terbaca oktaf lain tidak lagi digabung menjadi legato); suara dipindah ke rentang gitar; diam & noise → tidak ada not (juga di mode full band); lead gitar diikuti di mix band sintetis kering (lead + bass + akor rhythm di-strum + drum, 4 tempo; rata-rata P > 0,85, R > 0,75; Swift 0,92/0,78, Kotlin 0,97/0,84); lead overdrive sungguhan + reverb di mix yang sama (P > 0,6, R > 0,55; Swift 0,75/0,69, Kotlin 0,85/0,72); menyusun dari not server; rekaman panjang dipotong di 64 bar; perkiraan key; lagu lama tanpa `sourceDetail` tetap terbaca; not server tanpa teknik terbaca |
+| Chord (12) | fixture bersama Swift + Kotlin (`ChordFixtures.swift`): 55 bentuk fret → nama (open, barre, slash chord seperti `x20003` = G/B dan `2x0003` = G/F#, capo, Drop D, D Standard); 81 nama yang diketik → setiap bacaan dan nadanya (`Asus9` = A9sus4 *dan* Asus2, `B11add9` = B11 + catatan + Badd9add11, `G on B` = G/B, `CΔ7`, `Cø`, `C69`, `C7(omit3)` = C7(no3) …); nama "on"; catatan; 9 nama yang ditolak dengan pesan yang tepat; 20 bentuk yang harus ditawarkan dan 31 bentuk terbaik yang harus muncul pertama (C `x32010`, G `320003`, F `133211`, D/F# `200232` …); 24 jenis × 12 root × 3 bass: setiap bentuk (> 2000) berbunyi tepat nada chord dengan bass yang benar di nada terendah, bisa dijari (≤ 4 jari, rentang ≤ 4 fret) dan dinamai kembali ke chord yang sama; hasil Swift = hasil Kotlin (sidik jari 584 baris); strum membiarkan semua senar berbunyi bersama di semua voice (Goertzel 130,81 Hz, tanpa clipping/NaN) |
 
 ## Tes aplikasi iPhone (12)
 
@@ -135,6 +138,8 @@ Port Kotlin (`android/core`, 95 tes) memakai kelompok yang sama; beberapa kasus 
 Tur UI `testPlayerInfluence` memilih **Prog Shred** di picker, memeriksa teks ciri tampil, lalu generate di perangkat sampai Studio terbuka (Android: langkah yang sama di akhir `AppTourTest`).
 
 Tur UI `testSheetEditor` (baru, belum dijalankan di CI): Library → **+** → **New Blank Sheet** → mode Edit terbuka → ketik fret **5**, **7** → kursor mundur dua kali (info kursor harus menunjukkan fret 7 lalu fret 5) → **10+** **2** menulis fret 12 → **Undo** mengembalikan fret 5 → ketuk paranada → **Select** → **Copy** → **Done** → **Paste** muncul → menu lagu → **Song Settings** terbuka → **Cancel** → mode Edit dimatikan dan keypad hilang.
+
+Tur UI `testChordFinder`: Home → **Chord Finder** → shape awal `x32010` = **C** → **Clear** → ketuk senar 5 fret 2, buka senar 4–2, senar 1 fret 3 → `Shape x20003`, **G/B**, "Said as “G on B”" → **Play** → mode **Name**: `Asus9` → **A9sus4** dan **Asus2** → contoh `B11add9` → **B11** + **Badd9add11** + catatan "already contains the 9th" → contoh `G on B` → **G/B** (satu bacaan) → ketik `Cmaj7` → ketuk bentuk pertama → **Open on fretboard** → kembali ke mode Frets dengan **Cmaj7**.
 
 Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Full band (tanpa server: rekam & impor aktif di iPhone; mode server: unggah dinonaktifkan) dan Link.
 
@@ -168,4 +173,5 @@ Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikode
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
 6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.
+11. **Chord Finder** — engine dites dengan fixture yang sama di Swift dan Kotlin, alur UI dites di simulator dan emulator. Suara strum belum didengar di perangkat sungguhan. Tidak ada pengenalan chord dari mikrofon; nama chord yang sangat jarang (polychord, `alt`) ditolak dengan pesan.
 10. **Mode Edit & sheet reader di iPhone** — sudah dikompilasi dan tur UI `testSheetEditor` lolos di simulator (CI `a0f84b0`), tetapi belum dicoba di iPhone sungguhan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.

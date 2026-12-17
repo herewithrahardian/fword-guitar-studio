@@ -92,6 +92,25 @@ Membuka partitur sebagai lagu yang bisa diedit, diputar dan diekspor lagi. Tombo
 | Repeat / volta dibuka menjadi bar berulang | ❌ dibaca linear (peringatan ditampilkan) |
 | Partwise multi-suara: akor/polifoni dipertahankan | ❌ aplikasi ini hanya menyunting satu garis melodi |
 
+## Chord Finder
+
+**Home → Chord Finder** (iPhone dan Android). Semua dihitung di perangkat dari aturan teori musik: tabel ±50 jenis chord, bukan AI dan bukan daftar chord yang dihafal. Tuning (Standard, Drop D, Eb, D Standard, …) dan capo ikut dihitung.
+
+| Fitur | Status |
+|---|---|
+| **Mode Frets**: ketuk fret 1–15 per senar, kolom kiri untuk mute/open → nama chord terbaik + nama lain untuk nada yang sama (mis. `x02010` Am7 = C6/A), nada + interval, dan bentuk shape (`x20003`) | ✅ 55 bentuk di fixture (Swift + Kotlin) · 🟢🟩 tur UI |
+| Slash chord / bass lain: `x20003` → **G/B**, dibaca "G on B"; `2x0003` → G/F#; `3x2210` → Am/G | ✅ · 🟢🟩 tur UI (G/B) |
+| Capo: chord yang berbunyi + nama bentuk tanpa capo (capo 2 + bentuk Am = **Bm**) | ✅ |
+| **Mode Name**: ketik nama → nada chord, interval, bentuk yang bisa dimainkan (diagram), ketuk bentuk = dibunyikan, "Open on fretboard" | ✅ 81 nama di fixture · 🟢🟩 tur UI |
+| Penulisan yang dibaca: `Asus9`, `B11add9`, `G on B`, `G/B`, `g/b`, `Cmaj7`, `CΔ7`, `C^7`, `CM7`, `Cm7b5`, `Cø`, `C°7`, `Cdim7`, `C+`, `Caug7`, `C7#5`, `C7#9`, `C6/9`, `C69`, `Cmadd9`, `Csus`, `Csus2sus4`, `C7sus`, `C9sus4`, `C13`, `C7b9`, `C5`, `C(add9)`, `Cmin7`, `C-7`, `Cdom7`, `C7(omit3)` (→ C7(no3)) … | ✅ |
+| Nama yang ambigu dijelaskan, bukan ditebak diam-diam: **Asus9** dibaca **A9sus4** (A D E G B, paling umum) *dan* **Asus2** (A B E); **B11add9** = **B11** (B11 sudah berisi 9) dengan catatan, ditambah bacaan **Badd9add11** tanpa 7 | ✅ |
+| Nama yang tidak bisa dibaca → pesan jelas yang menunjuk bagian yang salah (mis. `H`, `Cfoo`, `C/H` → "After / comes one bass note", `Cadd8`, `Cm7x`) | ✅ · 🟢🟩 tur UI |
+| Bentuk chord: bass yang benar di senar terendah yang dibunyikan, bentuk open dan barre yang umum didahulukan (C `x32010`, G `320003`, F `133211`, Bm `x24432`, D/F# `200232` …), maksimal 4 jari | ✅ 31 bentuk pertama diperiksa + > 2000 bentuk diperiksa nadanya + setiap bentuk dinamai kembali ke chord yang sama |
+| Strum: dibunyikan dengan suara pilihan (Acoustic, Clean, Nylon, Overdrive, Distortion), semua senar dibiarkan berbunyi bersama | ✅ tes render (senar rendah masih berbunyi saat senar atas dipetik) · 🟡 belum didengar di perangkat |
+| Hasil iPhone = hasil Android | ✅ 584 baris hasil (nama, nada, 4 bentuk pertama + skor) dibandingkan dengan sidik jari yang sama |
+| Mengenali chord dari **mikrofon / rekaman** | ❌ belum ada |
+| Chord "alt" (`C7alt`) dan polychord (`C/D7`) | ❌ ditolak dengan pesan yang menjelaskan cara menulisnya (mis. `C7b9#5`) |
+
 ## Playback
 
 | Fitur | Status |
@@ -142,7 +161,8 @@ Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port da
 
 | Fitur | Status |
 |---|---|
-| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI, impor partitur, edit fleksibel | ✅ 87 tes |
+| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI, impor partitur, edit fleksibel, chord | ✅ 107 tes |
+| Chord Finder: x20003 → G/B ("G on B") → Play → Name: Asus9, B11add9, G on B, nama salah, Cmaj7 → bentuk → Open on fretboard | 🟩 tur UI `chordFinder` |
 | Mode Edit: lembar kosong → ketik fret 5, 7 → kursor mundur → 10+ 2 = fret 12 → undo → ketuk paranada → pilih + copy → Song Settings → keluar mode Edit → impor MusicXML | 🟩 tur UI `sheetEditor` (belum dijalankan di CI, lihat laporan tes) |
 | Generate dari parameter (Local Generator; Cloud AI lewat server) | 🟩 lokal · ✅ klien server (server tiruan) |
 | Studio: notasi + TAB, play/pause, playhead | 🟩 |
