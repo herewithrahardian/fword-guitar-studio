@@ -13,8 +13,8 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi, yang sudah berjalan native) | **100 tes, 0 gagal** (Linux dan macOS CI `0733b41`) |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `0733b41` (Mac Intel): build berhasil · 12/12 tes app lolos · 3 dari 4 tur UI lolos (termasuk `testSheetEditor`); tur utama gagal karena cara tes mengetuk menu (sudah diperbaiki, lihat riwayat) · IPA terakhir masih dari `98b854f` |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi, yang sudah berjalan native) | **100 tes, 0 gagal** (Linux dan macOS CI `a0f84b0`) |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `a0f84b0`: build berhasil · **12 tes app + 4 tur UI (termasuk `testSheetEditor`) + 87 tes core di simulator, 0 gagal** · IPA dibuat (release `latest-build`) |
 | Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **95 tes, 0 gagal** (Linux dan CI `fd051b6`) |
 | Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux dan CI) · versi `fd051b6`: kedua tur UI (`tour`, `sheetEditor`) dan smoke test release **lolos** di emulator. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **46 tes, 0 gagal** (Linux) |
@@ -35,6 +35,7 @@ Lingkungan:
 | `318eee2` | **Tidak berjalan** | Repo sekarang publik (menit Actions gratis), tetapi job macOS tidak mendapat runner: *"The job was not acquired by Runner of type hosted even after multiple attempts"* (kapasitas runner macOS GitHub, bukan kode). Kode mode Edit belum dikompilasi untuk iOS. |
 | `fd051b6` | **Tidak berjalan** | Sama: job menunggu 15 menit lalu dibatalkan GitHub (*"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times"*). Workflow sekarang bisa dijalankan manual di runner Mac Intel (`macos-15-intel`). |
 | `0733b41` (Mac Intel) | **Habis waktu** (60 menit) saat tes core di simulator; IPA tidak dibuat | Pertama kali kode mode Edit, sheet reader dan suara baru dikompilasi untuk iOS: **build berhasil tanpa error**. 12/12 tes app lolos; tur UI `testGenerateModes`, `testPlayerInfluence` dan **`testSheetEditor` lolos**; `testTourOfAllPages` gagal karena cara tes mengetuk: ketukan koordinat yang ditambatkan ke item menu "Save to Library" dicari ulang setelah menu tertutup → titik tak hingga (sekarang titik diukur sekali dan ditambatkan ke jendela aplikasi). 98 tes core lolos di simulator sebelum waktu habis (build Debug di Intel: tiga tes transkripsi ±6 menit per tes). Perbaikan: suite transkripsi tidak diulang di simulator (sudah berjalan native dalam mode release), batas waktu 90 menit, dan skrip laporan tidak berhenti bila langkah IPA dilewati. |
+| `a0f84b0` | **Semua lolos** (Mac arm64; run cadangan di Mac Intel dihentikan): 100 tes core native (release), 103 tes di simulator (12 tes app, 4 tur UI, 87 tes core), IPA dibuat dan diterbitkan | Tur utama lolos dengan cara ketuk yang baru. Screenshot menunjukkan opsi **Match the song's guitar** di Settings dan editor TAB dengan keypad fret. |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -167,4 +168,4 @@ Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikode
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
 6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.
-10. **Mode Edit & sheet reader di iPhone** — sudah dikompilasi dan tur UI `testSheetEditor` lolos di simulator (CI `0733b41`), tetapi belum dicoba di iPhone sungguhan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.
+10. **Mode Edit & sheet reader di iPhone** — sudah dikompilasi dan tur UI `testSheetEditor` lolos di simulator (CI `a0f84b0`), tetapi belum dicoba di iPhone sungguhan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.
