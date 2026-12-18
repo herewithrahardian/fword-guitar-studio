@@ -32,6 +32,8 @@ struct ChordChangeForm: View {
     private var chord: ChordEvent? { c.chords.first { $0.id == chordID } }
 
     var body: some View {
+        // After Apply the form scrolls to the report: Apply is usually at the bottom of the screen.
+        ScrollViewReader { proxy in
         Form {
             if let chord {
                 current(chord)
@@ -77,6 +79,7 @@ struct ChordChangeForm: View {
                     if let report {
                         Text(report).font(.footnote).foregroundStyle(Theme.textSecondary)
                             .accessibilityIdentifier("chordChangeReport")
+                            .id("chordChangeReport")
                     }
                 } footer: {
                     Text(melody == .follow
@@ -96,6 +99,10 @@ struct ChordChangeForm: View {
         }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
+        .onChange(of: report) { _, new in
+            if new != nil { withAnimation { proxy.scrollTo("chordChangeReport", anchor: .bottom) } }
+        }
+        }
         .background(Theme.background)
         .navigationTitle("Change Chord")
         .navigationBarTitleDisplayMode(.inline)
@@ -275,6 +282,7 @@ struct ReplaceProgressionForm: View {
     private var c: Composition { session.composition }
 
     var body: some View {
+        ScrollViewReader { proxy in
         Form {
             Section {
                 ProgressionBuilder(progression: $progression, key: c.key, scale: c.scale, bars: c.barCount,
@@ -306,6 +314,7 @@ struct ReplaceProgressionForm: View {
                 if let report {
                     Text(report).font(.footnote).foregroundStyle(Theme.textSecondary)
                         .accessibilityIdentifier("replaceProgressionReport")
+                        .id("replaceProgressionReport")
                 }
             } footer: {
                 Text(melody == .follow
@@ -315,6 +324,10 @@ struct ReplaceProgressionForm: View {
         }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
+        .onChange(of: report) { _, new in
+            if new != nil { withAnimation { proxy.scrollTo("replaceProgressionReport", anchor: .bottom) } }
+        }
+        }
         .background(Theme.background)
         .navigationTitle(c.chords.isEmpty ? "Set Progression" : "Replace Progression")
         .navigationBarTitleDisplayMode(.inline)

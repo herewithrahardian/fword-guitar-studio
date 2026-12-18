@@ -493,8 +493,9 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertTrue(reveal(apply), "apply button missing")
         XCTAssertTrue(apply.label.contains("Em → G"), apply.label)
         apply.tap()
+        // The form scrolls to the report below the Apply button.
         let report = app.staticTexts["chordChangeReport"]
-        XCTAssertTrue(report.waitForExistence(timeout: 5), "no report after changing the chord")
+        XCTAssertTrue(report.waitForExistence(timeout: 5) || reveal(report, drags: 4), "no report after changing the chord")
         XCTAssertTrue(report.label.contains("Em → G"), report.label)
         shot("30-chord-changed")
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -510,7 +511,8 @@ final class ScreenshotTourTests: XCTestCase {
         let replaceApply = app.buttons["replaceProgressionApply"]
         XCTAssertTrue(reveal(replaceApply))
         replaceApply.tap()
-        XCTAssertTrue(app.staticTexts["replaceProgressionReport"].waitForExistence(timeout: 5), "no report after replacing")
+        let replaced = app.staticTexts["replaceProgressionReport"]
+        XCTAssertTrue(replaced.waitForExistence(timeout: 5) || reveal(replaced, drags: 4), "no report after replacing")
         shot("31-progression-replaced")
         app.buttons["Done"].tap()
 
