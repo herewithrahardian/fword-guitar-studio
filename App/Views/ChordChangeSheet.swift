@@ -95,6 +95,7 @@ struct ChordChangeForm: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.immediately)
         .background(Theme.background)
         .navigationTitle("Change Chord")
         .navigationBarTitleDisplayMode(.inline)
@@ -205,6 +206,7 @@ struct ChordTrackSheet: View {
                 addSection
             }
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
             .background(Theme.background)
             .navigationTitle("Chords")
             .navigationBarTitleDisplayMode(.inline)
@@ -312,6 +314,7 @@ struct ReplaceProgressionForm: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.immediately)
         .background(Theme.background)
         .navigationTitle(c.chords.isEmpty ? "Set Progression" : "Replace Progression")
         .navigationBarTitleDisplayMode(.inline)

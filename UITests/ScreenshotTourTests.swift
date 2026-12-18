@@ -370,9 +370,11 @@ final class ScreenshotTourTests: XCTestCase {
     /// Slow drags along the left margin, with a hold at the end so the list does not fling past
     /// a row in the middle of a long form; down first, then back up.
     @discardableResult
-    private func reveal(_ element: XCUIElement, drags: Int = 14) -> Bool {
+    /// Scrolls until `element` is on screen. `downFirst` looks further down the page first
+    /// (the finger moves up); pass false for something above the current position.
+    private func reveal(_ element: XCUIElement, drags: Int = 14, downFirst: Bool = true) -> Bool {
         if element.exists && element.isHittable { return true }
-        for up in [true, false] {
+        for up in [downFirst, !downFirst] {
             for _ in 0..<drags {
                 scroll(up: up)
                 if element.exists && element.isHittable { return true }
@@ -410,14 +412,26 @@ final class ScreenshotTourTests: XCTestCase {
             XCTAssertTrue(reveal(pad), "pad \(symbol) missing")
             pad.tap()
         }
+        // The four pads made four chords (the strip is above the pads).
+        let fourth = app.buttons["progressionChord.3"]
+        XCTAssertTrue(reveal(fourth, downFirst: false), "the pads did not add four chords")
+        XCTAssertTrue(fourth.label.contains("B7"), fourth.label)
+        XCTAssertFalse(app.buttons["progressionChord.4"].exists, "more than four chords after the pads")
+
         let field = app.textFields["chordTextField"]
         XCTAssertTrue(reveal(field), "chord text field missing")
         field.tap()
-        field.typeText("Dsus4\n")
-        app.swipeDown()
-        app.swipeDown()
+        field.typeText("Dsus4")
+        let add = app.buttons["chordTextAdd"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5) && add.isEnabled, "Add is not enabled after typing")
+        add.tap()
+        shot("26a-chord-typed")
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'is not a chord symbol'")).firstMatch.exists,
+                       "Dsus4 was not read as a chord")
+        // Close the keyboard (Return on the now empty field adds nothing) so scrolling works.
+        if app.keyboards.firstMatch.exists { field.typeText("\n") }
         let fifth = app.buttons["progressionChord.4"]
-        XCTAssertTrue(reveal(fifth), "typed chord not added")
+        XCTAssertTrue(reveal(fifth, downFirst: false), "typed chord not added")
         XCTAssertTrue(fifth.label.contains("Dsus4"), fifth.label)
         XCTAssertTrue(app.buttons["progressionChord.3"].label.contains("B7"), app.buttons["progressionChord.3"].label)
         shot("26-generate-chord-pad")

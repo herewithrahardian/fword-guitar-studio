@@ -194,6 +194,7 @@ struct GenerateView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
             .safeAreaInset(edge: .bottom) {
                 Button {
                     Task { await generate() }

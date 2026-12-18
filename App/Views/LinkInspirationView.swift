@@ -86,6 +86,7 @@ struct LinkInspirationView: View {
             if let cloud { cloudSection(cloud) }
         }
         .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.immediately)
     }
 
     // MARK: On the phone

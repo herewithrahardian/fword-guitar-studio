@@ -81,12 +81,14 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          # The transcription suite already ran natively in release (Core tests step); in a
-          # Debug simulator build three of its tests take about 6 minutes each on an Intel Mac.
+          # The transcription and basic-pitch suites already ran natively in release (Core tests
+          # step). In a Debug simulator build they are very slow (the transcription suite takes
+          # about 6 minutes a test on an Intel Mac; basic-pitch runs a neural network).
           xcodebuild test \
             -project FWord.xcodeproj -scheme FWord \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -skip-testing:FWordCoreTests/TranscriptionTests \
+            -skip-testing:FWordCoreTests/BasicPitchTests \
             -resultBundlePath ci/FWord.xcresult \
             -quiet CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/app.log
 
