@@ -316,46 +316,4 @@ private fun TranscriptionResultCard(vm: AppViewModel, res: AudioResult, retempo:
     }
 }
 
-@Composable
-private fun LinkPanel(vm: AppViewModel, onApply: (GenerationRequest, String) -> Unit) {
-    val scope = rememberCoroutineScope()
-    var url by rememberSaveable { mutableStateOf("") }
-    var description by rememberSaveable { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var info by remember { mutableStateOf<BackendClient.LinkInfo?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        SectionHeader("Link")
-        Card {
-            OutlinedTextField(url, { url = it }, Modifier.fillMaxWidth().testTag("linkField"), placeholder = { Text("https://youtu.be/…") }, singleLine = true)
-            OutlinedTextField(description, { description = it.take(300) }, Modifier.fillMaxWidth(), placeholder = { Text("Optional: describe it (e.g. slow sad acoustic)") })
-            val client = vm.backendClient
-            if (client == null) Notice("${vm.serverUnavailableReason} Link inspiration uses the F WORD server.", icon = Icons.Filled.Warning)
-            PrimaryButton(if (busy) "Asking the server…" else "Suggest settings", Modifier.testTag("suggestFromLink"), enabled = !busy && client != null && url.isNotBlank(), icon = Icons.Filled.AutoAwesome) {
-                busy = true; error = null; info = null
-                scope.launch {
-                    try { info = withContext(Dispatchers.IO) { client!!.linkInfo(url.trim(), description.trim().ifEmpty { null }) } } catch (e: Exception) { error = describeError(e) }
-                    busy = false
-                }
-            }
-        }
-        Footnote("Supported: YouTube, TikTok, Spotify, SoundCloud, Vimeo and Instagram. Only the link's public title and author are read — the audio is not downloaded or analysed, so the suggestion is an informed guess. The melody you then generate is new, not a copy.")
-        error?.let { Notice(it, FColors.danger) }
-        info?.let { i ->
-            val s = i.suggestion
-            val from = listOfNotNull(i.metadata.title, i.metadata.author?.let { "by $it" }).joinToString(" ").ifEmpty { i.metadata.platform }
-            SectionHeader("Suggestion")
-            Card {
-                Text(from, fontWeight = FontWeight.Bold)
-                if (!i.metadataFound) SmallLabel("No public metadata was found; the suggestion uses your description only.")
-                Text("${s.genre} · ${s.mood} · ${s.style}", color = FColors.text)
-                Text("${s.key.root} ${s.key.mode} · ${s.scale} · ${s.bpm} BPM · ${s.timeSignature.beats}/${s.timeSignature.beatUnit}", color = FColors.textSecondary)
-                SmallLabel("Confidence: ${s.confidence}. ${s.reasoning}")
-                SmallLabel(i.note)
-                PrimaryButton("Use these settings", Modifier.testTag("useLinkSettings")) { onApply(s.applyTo(vm.lastRequest), from) }
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-    }
-}
 

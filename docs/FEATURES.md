@@ -34,9 +34,12 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 
 | Fitur | Status |
 |---|---|
-| YouTube, TikTok, Spotify, SoundCloud, Vimeo: judul & artis dari oEmbed resmi | ✅ server (oEmbed tiruan) · 🟡 oEmbed sungguhan belum dipanggil di CI |
-| Instagram | Hanya jika server punya token Meta oEmbed; tanpa itu server menjawab dengan jelas |
-| Claude menyarankan genre, mood, style, key, scale, tempo, birama dari metadata | ✅ (Claude tiruan) · 🟡 Claude sungguhan |
+| **Tanpa server:** HP membaca judul & artis dari oEmbed resmi YouTube, TikTok, Spotify, SoundCloud, Vimeo | ✅ core (pengenalan link, URL oEmbed, parsing) · 🟩 tur UI iPhone & Android (link tanpa detail + deskripsi) · 🟡 oEmbed sungguhan dengan judul asli belum diuji otomatis |
+| **Tanpa server:** daftar kata kunci (Inggris & Indonesia: genre, mood, style, scale, tempo, key, birama) dan ±160 nama artis → setting, setiap setting dengan alasannya, label "not AI" | ✅ core Swift & Kotlin (kasus yang sama di kedua platform) |
+| Hanya setting yang disebut teks yang berubah; yang lain tetap "(unchanged)"; tanpa petunjuk sama sekali → tidak ada yang diubah dan aplikasi bilang begitu | ✅ |
+| Instagram | Instagram tidak membagikan judul ke aplikasi tanpa kunci aplikasi Meta: di HP pakai deskripsi; server bisa memakai token Meta oEmbed |
+| **Dengan server:** Claude menyarankan genre, mood, style, key, scale, tempo, birama dari metadata (*Ask the AI instead*) | ✅ (Claude tiruan) · 🟡 Claude sungguhan |
+| Mengenali lagu atau mendengar audionya | ❌ tidak; aturan hanya membaca kata di judul, nama artis/channel dan deskripsi Anda |
 | Mengunduh atau menganalisis audio dari link | ❌ sengaja tidak dilakukan (ketentuan platform & hak cipta) |
 | Host lain / alamat internal ditolak (SSRF) | ✅ |
 

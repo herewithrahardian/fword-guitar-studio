@@ -3,13 +3,16 @@ package app.fword.android
 import android.Manifest
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -26,6 +29,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import app.fword.core.ChordPad
 import app.fword.core.CompositionValidator
+import app.fword.core.Genre
+import app.fword.core.KeyMode
+import app.fword.core.MusicKey
 import app.fword.core.NotationLayout
 import app.fword.core.chordAt
 import app.fword.core.setGuitarType
@@ -168,10 +174,19 @@ class AppTourTest {
         compose.onNodeWithTag("seg_This phone").performClick()
         shot("11-full-song")
 
-        // Link panel: without a server, suggestion is unavailable and says why.
+        // Link panel: no server here, so the phone reads the link itself and the built-in rules
+        // use the description. (This video id does not exist, so YouTube shares no details.)
         compose.onNodeWithTag("seg_Link").performClick()
-        compose.onNodeWithTag("linkField").performTextInput("https://www.youtube.com/watch?v=example")
+        compose.onNodeWithTag("linkDescription").performTextInput("slow sad blues in A minor")
+        compose.onNodeWithTag("linkField").performTextInput("https://youtu.be/zzzzzzzzzz0")
+        compose.onNodeWithTag("suggestFromLink").assertIsEnabled().performClick()
+        compose.waitUntil(20_000) { compose.onAllNodesWithTag("linkReasons").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("linkReasons").assert(hasContentDescription("Genre: Blues", substring = true))
         shot("12-link")
+        compose.onNodeWithTag("useLinkSettings").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Settings suggested from", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(Genre.BLUES, vm.lastRequest.genre)
+        assertEquals(MusicKey(9, KeyMode.MINOR), vm.lastRequest.key)
 
         // Settings.
         compose.onNodeWithTag("tab_Settings").performClick()

@@ -202,8 +202,30 @@ final class ScreenshotTourTests: XCTestCase {
         shot("15-generate-full-song")
 
         modes.buttons["Link"].tap()
-        XCTAssertTrue(app.textFields["linkField"].waitForExistence(timeout: 5), "link field missing")
+        let linkField = app.textFields["linkField"]
+        XCTAssertTrue(linkField.waitForExistence(timeout: 5), "link field missing")
+        // No server here: the phone reads the link itself and the built-in rules use the
+        // description. (This video id does not exist, so YouTube shares no details.)
+        let describe = app.descendants(matching: .any)["linkDescription"].firstMatch
+        XCTAssertTrue(describe.waitForExistence(timeout: 5), "description field missing")
+        describe.tap()
+        describe.typeText("slow sad blues in A minor")
+        linkField.tap()
+        linkField.typeText("https://youtu.be/zzzzzzzzzz0\n")
+        let suggest = app.buttons["suggestFromLink"]
+        XCTAssertTrue(reveal(suggest), "suggest button missing")
+        XCTAssertTrue(suggest.isEnabled, "link suggestions must work without a server")
+        suggest.tap()
+        let reasons = app.descendants(matching: .any)["linkReasons"].firstMatch
+        XCTAssertTrue(reasons.waitForExistence(timeout: 20), "no suggestion from the link and description")
+        XCTAssertTrue(reasons.label.contains("Genre: Blues"), reasons.label)
         shot("16-generate-link")
+        let use = app.buttons["useLinkSettings"]
+        XCTAssertTrue(reveal(use), "use settings button missing")
+        shot("16b-generate-link-suggestion")
+        use.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Settings suggested from'")).firstMatch
+            .waitForExistence(timeout: 5), "link settings were not applied")
 
         modes.buttons["Parameters"].tap()
         XCTAssertTrue(app.buttons["GENERATE MELODY"].waitForExistence(timeout: 5))

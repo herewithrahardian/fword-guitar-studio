@@ -28,7 +28,7 @@ struct GenerateView: View {
                 switch mode {
                 case .parameters: parametersForm
                 case .audio: AudioTranscribeView()
-                case .link: LinkInspirationView(onApply: applyLink)
+                case .link: LinkInspirationView(request: request, onApply: applyLink)
                 }
             }
             .background(Theme.background.ignoresSafeArea())
@@ -52,13 +52,12 @@ struct GenerateView: View {
         }
     }
 
-    private func applyLink(_ info: BackendClient.LinkInfo) {
+    private func applyLink(_ suggested: GenerationRequest, from label: String) {
         let oldKey = request.key
-        info.suggestion.apply(to: &request)
+        request = suggested
         moveChords(from: oldKey)
         keyKind = MusicKey.majorPresets.contains(request.key) ? .major : (MusicKey.minorPresets.contains(request.key) ? .minor : .custom)
-        let title = info.metadata.title.map { "“\($0)”" } ?? "a \(info.metadata.platform) link"
-        inspiration = [title, info.metadata.author.map { "by \($0)" }, "on \(info.metadata.platform)"].compactMap { $0 }.joined(separator: " ")
+        inspiration = label
         mode = .parameters
     }
 
