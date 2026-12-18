@@ -61,6 +61,8 @@ data class ScoreTap(val tick: Int, val region: Region, val item: LayoutItem?) {
 @Composable
 fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighlight, autoScroll: Boolean,
               modifier: Modifier = Modifier, editGrid: Int = 12, onEditTap: ((ScoreTap) -> Unit)? = null,
+              /** A tap on a chord symbol above the staff (chord change). */
+              onChordTap: ((String) -> Unit)? = null,
               onSelect: (LayoutItem?) -> Unit) {
     val renderer = rememberScoreRenderer()
     BoxWithConstraints(modifier.fillMaxSize().testTag("score").semantics { contentDescription = "Score and guitar tab" }) {
@@ -73,7 +75,7 @@ fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighli
         LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), modifier = Modifier.testTag("scoreList")) {
             itemsIndexed(layout.systems, key = { i, _ -> "$revision-$i" }) { _, system ->
                 val m = ScoreMetrics.forSystem(system, zoom)
-                SystemCanvas(system, m, info, highlight, renderer, system.index == 0, c.totalTicks, width, editGrid, onEditTap, onSelect)
+                SystemCanvas(system, m, info, highlight, renderer, system.index == 0, c.totalTicks, width, editGrid, onEditTap, onChordTap, onSelect)
             }
         }
     }
@@ -82,13 +84,16 @@ fun ScoreView(c: Composition, revision: Int, zoom: Float, highlight: ScoreHighli
 @Composable
 private fun SystemCanvas(system: LayoutSystem, m: ScoreMetrics, info: ScoreHeaderInfo, highlight: ScoreHighlight, renderer: ScoreRenderer,
                          isFirst: Boolean, songEnd: Int, width: Float, editGrid: Int, onEditTap: ((ScoreTap) -> Unit)?,
-                         onSelect: (LayoutItem?) -> Unit) {
+                         onChordTap: ((String) -> Unit)?, onSelect: (LayoutItem?) -> Unit) {
     // The latest callbacks, without restarting tap detection on every recomposition.
     val editHandler by rememberUpdatedState(onEditTap)
     val selectHandler by rememberUpdatedState(onSelect)
+    val chordHandler by rememberUpdatedState(onChordTap)
     Canvas(Modifier.width(width.dp).height(m.height.dp).padding(bottom = 0.dp).pointerInput(system, m, onEditTap != null, editGrid) {
         detectTapGestures { o ->
             val x = o.x / density; val y = o.y / density
+            val chordTap = chordHandler
+            if (chordTap != null) chordHit(system, m, x, y)?.let { chordTap(it); return@detectTapGestures }
             val edit = editHandler
             if (edit != null) { editTap(system, m, x, y, editGrid)?.let(edit); return@detectTapGestures }
             val select = selectHandler
@@ -107,6 +112,14 @@ private fun SystemCanvas(system: LayoutSystem, m: ScoreMetrics, info: ScoreHeade
             nc.restore()
         }
     }
+}
+
+/** The chord symbol under a tap in the chord row. */
+private fun chordHit(system: LayoutSystem, m: ScoreMetrics, x: Float, y: Float): String? {
+    if (system.chords.isEmpty() || abs(y - m.chordY) > 14 * m.zoom) return null
+    return system.chords.lastOrNull { ch ->
+        x >= ch.x - 8 * m.zoom && x <= ch.x + (NotationLayout.chordWidth(ch.symbol) + 10) * m.zoom
+    }?.id
 }
 
 /**

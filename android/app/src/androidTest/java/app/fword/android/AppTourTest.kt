@@ -24,7 +24,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import app.fword.core.ChordPad
+import app.fword.core.CompositionValidator
 import app.fword.core.NotationLayout
+import app.fword.core.chordAt
 import app.fword.core.setGuitarType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -348,5 +351,86 @@ class AppTourTest {
 
         compose.onNodeWithTag("chordBack").performScrollTo().performClick()
         compose.waitUntil(5_000) { !vm.chordFinderOpen }
+    }
+    /**
+     * Chord pad on Generate (pads, a typed chord, play), the chords over the score, Change Chord
+     * from a tap on a chord symbol (melody follows), the Chords list and replacing the progression.
+     */
+    @Test fun chordPadAndChordChange() {
+        compose.onNodeWithTag("tab_Generate").performClick()
+        compose.onNodeWithTag("seg_Choose chords").performScrollTo().performClick()
+        waitForTag("progressionClear")
+        compose.onNodeWithTag("progressionClear").performScrollTo().performClick()
+        val strums = vm.playback.strumCount
+        for (symbol in listOf("Em", "C", "Am", "B7")) compose.onNodeWithTag("chordPad.$symbol").performScrollTo().performClick()
+        compose.waitUntil(5_000) { vm.playback.strumCount == strums + 4 }
+        compose.onNodeWithTag("chordTextField").performScrollTo().performTextInput("Dsus4")
+        compose.onNodeWithTag("chordTextAdd").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("progressionChord.3").performScrollTo().assertTextContains("B7", substring = true)
+        compose.onNodeWithTag("progressionChord.4").assertTextContains("Dsus4", substring = true)
+        compose.onNodeWithTag("progressionPlay").performScrollTo().performClick()
+        compose.waitUntil(5_000) { vm.playback.isPreviewingProgression }
+        assertEquals(null, vm.playback.lastError)
+        shot("29-generate-chord-pad")
+
+        compose.onNodeWithTag("generateButton").performClick()
+        compose.waitUntil(30_000) { vm.tab == AppTab.STUDIO && vm.session != null }
+        waitForTag("score")
+        val session = vm.session!!
+        val c = session.composition
+        val expected = ChordPad.layout(listOf("Em", "C", "Am", "B7", "Dsus4"), 1, c.barCount, c.timeSignature).map { it.symbol }
+        assertEquals(expected, c.chords.map { it.symbol })
+        waitForTag("chordPadToggle")
+        shot("30-studio-chords")
+
+        // Tap the first chord symbol above the staff: Change Chord opens on it.
+        val bounds = compose.onNodeWithTag("score").fetchSemanticsNode().boundsInRoot
+        val density = compose.activity.resources.displayMetrics.density
+        val zoom = vm.settings.scoreZoom.toFloat()
+        val system = NotationLayout(c, maxOf(200.0, (bounds.width / density - 24).toDouble()), zoom.toDouble()).systems.first()
+        val first = system.chords.first()
+        val m = ScoreMetrics.forSystem(system, zoom)
+        compose.onNodeWithTag("score").performTouchInput {
+            click(Offset(((12 + first.x + 6) * density).toFloat(), ((8 + m.chordY) * density)))
+        }
+        waitForTag("chordsDialog")
+        compose.onNodeWithTag("currentChord").assertTextEquals("Em")
+        compose.onNodeWithTag("chordPad.G").performScrollTo().performClick()
+        compose.onNodeWithTag("chordChangeApply").performScrollTo().assertTextContains("Em → G", substring = true).performClick()
+        waitForTag("chordChangeReport")
+        assertEquals("G", vm.session!!.composition.chordAt(0)?.symbol)
+        assertTrue(CompositionValidator().validate(vm.session!!.composition).isValid)
+        shot("31-chord-change")
+        compose.onNodeWithTag("chordsDone").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chordsDialog")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithContentDescription("Undo").performClick()
+        compose.waitForIdle()
+        assertEquals("Em", vm.session!!.composition.chordAt(0)?.symbol)
+
+        // Song menu → Chords…: change one chord from the list, then replace the progression.
+        compose.onNodeWithTag("songMenu").performClick()
+        compose.onNodeWithTag("chordsItem").performClick()
+        waitForTag("chordRow.Dsus4")
+        shot("32-chord-list")
+        compose.onNodeWithTag("chordRow.Dsus4").performScrollTo().performClick()
+        compose.onNodeWithTag("chordPad.D").performScrollTo().performClick()
+        compose.onNodeWithTag("chordChangeApply").performScrollTo().assertTextContains("Dsus4 → D", substring = true).performClick()
+        waitForTag("chordChangeReport")
+        assertTrue(vm.session!!.composition.chords.any { it.symbol == "D" })
+        compose.onNodeWithTag("chordsBack").performClick()
+        compose.onNodeWithTag("replaceProgression").performScrollTo().performClick()
+        compose.onNodeWithTag("progressionPresets").performScrollTo().performClick()
+        compose.onNodeWithTag("preset.Andalusian i–bVII–bVI–V").performClick()
+        compose.onNodeWithTag("replaceProgressionApply").performScrollTo().performClick()
+        waitForTag("replaceProgressionReport")
+        val now = vm.session!!.composition
+        assertEquals(ChordPad.layout(listOf("Em", "D", "C", "B"), 1, now.barCount, now.timeSignature).map { it.symbol }, now.chords.map { it.symbol })
+        shot("33-replace-progression")
+        compose.onNodeWithTag("chordsDone").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chordsDialog")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithContentDescription("Undo").performClick()
+        compose.waitForIdle()
+        assertTrue("undo brings the chords back", vm.session!!.composition.chords.any { it.symbol == "Am" })
     }
 }

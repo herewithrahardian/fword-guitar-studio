@@ -105,7 +105,7 @@ struct ChordProgressionSection: View {
                 Text("Choose chords").tag(true)
             }
             .pickerStyle(.segmented)
-            .accessibilityIdentifier("chordMode")
+            .accessibilityIdentifier("chordSource")
             if useCustom {
                 ProgressionBuilder(progression: $progression, key: request.key, scale: request.scale, bars: request.bars,
                                    tempo: request.tempo, timeSignature: request.timeSignature)

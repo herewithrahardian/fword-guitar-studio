@@ -44,6 +44,9 @@ class AppSettings(context: Context) {
         private set
     var hasToken by mutableStateOf(tokens.read() != null)
         private set
+    /** Plays the song's chords as a keyboard pad under the guitar. */
+    var chordPad by mutableStateOf(prefs.getBoolean("chordPad", true))
+        private set
 
     fun updateBackendURL(v: String) { backendURL = v.trim(); prefs.edit().putString("backendURL", backendURL).apply() }
     fun updateUseCloudAI(v: Boolean) { useCloudAI = v; prefs.edit().putBoolean("useCloudAI", v).apply() }
@@ -52,6 +55,7 @@ class AppSettings(context: Context) {
     fun updateCountInBars(v: Int) { countInBars = v; prefs.edit().putInt("countInBars", v).apply() }
     fun updateMetronomeVolume(v: Double) { metronomeVolume = v; prefs.edit().putFloat("metronomeVolume", v.toFloat()).apply() }
     fun updateAutoScroll(v: Boolean) { autoScroll = v; prefs.edit().putBoolean("autoScroll", v).apply() }
+    fun updateChordPad(v: Boolean) { chordPad = v; prefs.edit().putBoolean("chordPad", v).apply() }
     fun updateScoreZoom(v: Double) { scoreZoom = v.coerceIn(0.75, 1.5); prefs.edit().putFloat("scoreZoom", scoreZoom.toFloat()).apply() }
 
     val accessToken: String? get() = tokens.read()

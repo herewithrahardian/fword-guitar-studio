@@ -11,6 +11,7 @@ import app.fword.core.Composition
 import app.fword.core.LayoutItem
 import app.fword.core.LayoutMeasure
 import app.fword.core.LayoutSystem
+import app.fword.core.NotationLayout
 import app.fword.core.NoteValue
 import app.fword.core.Technique
 import app.fword.core.TimeSignature
@@ -50,6 +51,8 @@ class ScoreMetrics(val zoom: Float, extraTop: Float = 0f) {
     val tabSpace = 12 * zoom
     val staffTop = (38 + extraTop) * zoom
     val labelY = 12 * zoom
+    /** Centre line of the chord symbols (systems with chords get extra room for them). */
+    val chordY = 30 * zoom
     val staffBottom = staffTop + 4 * space
     val tabTop = staffBottom + 70 * zoom
     val tabBottom = tabTop + 5 * tabSpace
@@ -63,7 +66,8 @@ class ScoreMetrics(val zoom: Float, extraTop: Float = 0f) {
         /** The staff moves down when a system has notes high above it, so they clear the labels. */
         fun forSystem(system: LayoutSystem, zoom: Float): ScoreMetrics {
             val highest = system.measures.flatMap { it.items }.filter { !it.isRest }.maxOfOrNull { it.staffStep } ?: 0
-            return ScoreMetrics(zoom, max(0, highest - 11) * 4f)
+            // A row of chord symbols needs 16 more points between the section label and the staff.
+            return ScoreMetrics(zoom, max(0, highest - 11) * 4f + if (system.chords.isEmpty()) 0f else 16f)
         }
     }
 }
@@ -82,6 +86,8 @@ class ScoreHeaderInfo(c: Composition) {
 data class ScoreHighlight(
     val playingNoteID: String? = null, val selectedItemID: Int? = null, val selectedNoteID: String? = null, val playheadTick: Double? = null,
     val cursorTick: Int? = null, val cursorString: Int? = null, val selectedNoteIDs: Set<String> = emptySet(),
+    /** The chord picked for a chord change. */
+    val selectedChordID: String? = null,
 )
 
 private fun withAlpha(color: Int, a: Float): Int = (((color ushr 24) * a).toInt().coerceIn(0, 255) shl 24) or (color and 0xFFFFFF)
@@ -112,6 +118,17 @@ class ScoreRenderer(private val glyphs: MusicGlyphs) {
         for (s in 1..6) { val y = m.tabY(s); line(c, 0f, y, width, y, p.faint, lineW) }
         line(c, 0f, m.staffTop, 0f, m.tabBottom, p.ink, lineW * 1.6f)
         if (isFirstSystem) drawTempo(c, m, info, p)
+
+        // Chord symbols.
+        for (ch in system.chords) {
+            val picked = h.selectedChordID == ch.id
+            if (picked) {
+                val w = NotationLayout.chordWidth(ch.symbol).toFloat() * m.zoom + 8 * m.zoom
+                val r = RectF(ch.x.toFloat() - 4 * m.zoom, m.chordY - 10 * m.zoom, ch.x.toFloat() - 4 * m.zoom + w, m.chordY + 10 * m.zoom)
+                fill.color = withAlpha(p.selection, 0.45f); c.drawRoundRect(r, 5 * m.zoom, 5 * m.zoom, fill)
+            }
+            label(c, ch.symbol, ch.x.toFloat(), m.chordY, 13 * m.zoom, if (picked) p.highlight else p.ink, bold = true, align = Paint.Align.LEFT)
+        }
 
         val items = system.measures.flatMap { it.items }
         for ((mi, measure) in system.measures.withIndex()) {

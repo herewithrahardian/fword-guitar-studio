@@ -24,8 +24,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Plays the guitar line (and optional metronome / count-in) through AudioTrack.
- * The F WORD synthesizer renders the samples; nothing else is mixed in.
+ * Plays the guitar line (and optional metronome / count-in) through AudioTrack. The F WORD
+ * synthesizer renders the samples; when switched on, the chord track plays as a soft keyboard pad.
  */
 class PlaybackController {
     enum class State { STOPPED, PLAYING, PAUSED }
@@ -58,6 +58,14 @@ class PlaybackController {
     val metronomeVolume get() = _metronomeVolume
     private var _countInBars by mutableIntStateOf(1)
     val countInBars get() = _countInBars
+    /** Plays the chord track as a keyboard pad under the guitar (songs without chords are unaffected). */
+    private var _chordPad by mutableStateOf(true)
+    val chordPad get() = _chordPad
+    private var _padVolume by mutableDoubleStateOf(0.55)
+    val padVolume get() = _padVolume
+    /** True while [previewProgression] is playing. */
+    var isPreviewingProgression by mutableStateOf(false); private set
+    private var previewJob: Job? = null
     private var _loopEnabled by mutableStateOf(false)
     val loopEnabled get() = _loopEnabled
     /** Bars to play (0-based, end exclusive); null = whole song. */
@@ -76,10 +84,12 @@ class PlaybackController {
     fun setMetronome(v: Boolean) { _metronome = v; rebuild(keepPosition = true) }
     fun setMetronomeVolume(v: Double) { _metronomeVolume = v; synth.metronomeVolume = v }
     fun setCountInBars(v: Int) { _countInBars = v.coerceIn(0, 2); rebuild(keepPosition = true) }
+    fun setChordPad(v: Boolean) { if (v == _chordPad) return; _chordPad = v; rebuild(keepPosition = true) }
+    fun setPadVolume(v: Double) { _padVolume = v.coerceIn(0.0, 1.0); synth.padVolume = _padVolume }
     fun setLoopEnabled(v: Boolean) { _loopEnabled = v; rebuild(keepPosition = true) }
     fun setLoopBars(r: IntRange?) { _loopBars = r; if (state != State.STOPPED) stop() }
 
-    private fun options() = PlaybackOptions(speed = speed, bars = loopBars, loop = loopEnabled, countInBars = countInBars, metronome = metronome)
+    private fun options() = PlaybackOptions(speed = speed, bars = loopBars, loop = loopEnabled, countInBars = countInBars, metronome = metronome, chordPad = chordPad)
 
     private fun rebuild(keepPosition: Boolean) {
         val c = composition ?: return
@@ -94,12 +104,13 @@ class PlaybackController {
     fun play() {
         val c = composition ?: return
         restoreSongSound()
+        endPreviewState()
         if (state == State.STOPPED || schedule == null) {
             val s = PlaybackSchedule(c, options(), sampleRate.toDouble())
             schedule = s
             synth.load(s)
         }
-        synth.guitarVolume = volume; synth.metronomeVolume = metronomeVolume
+        synth.guitarVolume = volume; synth.metronomeVolume = metronomeVolume; synth.padVolume = padVolume
         synth.play()
         state = State.PLAYING
         startAudio()
@@ -136,10 +147,55 @@ class PlaybackController {
     fun strum(frets: List<Int?>, tuning: Tuning, capo: Int, chordVoice: GuitarVoice) {
         if (frets.all { it == null }) return
         if (state != State.STOPPED) stop()
+        endPreviewState()
         synth.setVoice(chordVoice)
         chordSoundActive = true
         synth.guitarVolume = volume
         synth.load(PlaybackSchedule.strum(frets, tuning, capo, sampleRate.toDouble()), 0)
+        synth.play()
+        strumCount += 1
+        schedule = null
+        state = State.STOPPED
+        startAudio(auditionOnly = true)
+    }
+
+    /** Plays one chord on the pad (chord pad and chord change); the song plays again on the next play. */
+    fun previewChord(symbol: String) {
+        val s = PlaybackSchedule.padPreview(symbol, sampleRate.toDouble()) ?: return
+        startPad(s)
+        endPreviewState()
+    }
+
+    /**
+     * Plays a progression on the pad, one chord per [secondsPerChord] (the chord pad's Play button).
+     * [previewChord], [stopPreview] or playing the song stops it.
+     */
+    fun previewProgression(symbols: List<String>, secondsPerChord: Double) {
+        val s = PlaybackSchedule.padProgression(symbols, secondsPerChord, sampleRate.toDouble()) ?: return
+        startPad(s)
+        isPreviewingProgression = true
+        previewJob?.cancel()
+        previewJob = scope.launch {
+            delay(((s.durationSeconds + 0.6) * 1000).toLong())
+            isPreviewingProgression = false
+        }
+    }
+
+    fun stopPreview() {
+        if (!isPreviewingProgression) return
+        endPreviewState()
+        if (state == State.STOPPED) { synth.pause(); stopAudio() }
+    }
+
+    private fun endPreviewState() {
+        previewJob?.cancel(); previewJob = null
+        isPreviewingProgression = false
+    }
+
+    private fun startPad(s: PlaybackSchedule) {
+        if (state != State.STOPPED) stop() else if (running) { synth.pause(); stopAudio() }
+        synth.padVolume = padVolume
+        synth.load(s, 0)
         synth.play()
         strumCount += 1
         schedule = null

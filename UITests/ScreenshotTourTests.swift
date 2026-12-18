@@ -334,15 +334,27 @@ final class ScreenshotTourTests: XCTestCase {
         shot("26-chord-frets-cmaj7")
     }
 
-    /// Swipes up until the element can be tapped (Form rows below the fold are created lazily).
+    /// Scrolls until the element can be tapped (Form rows below the fold are created lazily).
+    /// Slow drags along the left margin, with a hold at the end so the list does not fling past
+    /// a row in the middle of a long form; down first, then back up.
     @discardableResult
-    private func reveal(_ element: XCUIElement, swipes: Int = 8) -> Bool {
-        for _ in 0..<swipes {
-            if element.exists && element.isHittable { return true }
-            app.swipeUp()
-            usleep(400_000)
+    private func reveal(_ element: XCUIElement, drags: Int = 14) -> Bool {
+        if element.exists && element.isHittable { return true }
+        for up in [true, false] {
+            for _ in 0..<drags {
+                scroll(up: up)
+                if element.exists && element.isHittable { return true }
+            }
         }
         return element.exists && element.isHittable
+    }
+
+    private func scroll(up: Bool) {
+        let window = app.windows.firstMatch
+        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: up ? 0.68 : 0.36))
+        let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: up ? 0.36 : 0.68))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        usleep(250_000)
     }
 
     /// Chord pad: choose chords on Generate (pads, typed chord), generate over them, then change a
@@ -350,9 +362,10 @@ final class ScreenshotTourTests: XCTestCase {
     func testChordPadAndChordChange() throws {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
         tab("Generate")
-        let mode = app.segmentedControls["chordMode"]
+        let mode = app.segmentedControls["chordSource"]
         XCTAssertTrue(reveal(mode), "chord section missing on Generate")
-        XCTAssertTrue(app.descendants(matching: .any)["autoChords"].exists, "Auto chord preview missing")
+        XCTAssertTrue(reveal(app.buttons["progressionChord.0"]), "Auto chord preview missing")
+        XCTAssertTrue(reveal(mode))
         mode.buttons["Choose chords"].tap()
         XCTAssertTrue(app.buttons["progressionChord.0"].waitForExistence(timeout: 5), "choosing chords did not start from a preset")
 
@@ -390,10 +403,16 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertTrue(app.buttons["Chord pad"].exists, "chord pad toggle missing for a song with chords")
         shot("27-studio-chords")
 
-        // Tapping a chord symbol above the staff opens Change Chord (walk the chord row).
+        // Tapping a chord symbol above the staff opens Change Chord. Each symbol is an
+        // accessibility element over the canvas; tap its centre (the canvas takes the touch).
         let score = app.descendants(matching: .any)["Score and guitar tab"].firstMatch
         let changeBar = app.navigationBars["Change Chord"]
-        if score.exists {
+        let firstChord = app.descendants(matching: .any)["scoreChord.Em"].firstMatch
+        if firstChord.waitForExistence(timeout: 5) {
+            firstChord.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            _ = changeBar.waitForExistence(timeout: 3)
+        }
+        if !changeBar.exists && score.exists {
             outer: for dy in stride(from: 0.02, through: 0.12, by: 0.01) {
                 for dx in [0.12, 0.2, 0.3] {
                     score.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: dy)).tap()

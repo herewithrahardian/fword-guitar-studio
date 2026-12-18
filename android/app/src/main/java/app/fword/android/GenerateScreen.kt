@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.fword.core.AudioSourceKind
+import app.fword.core.ChordProgression
 import app.fword.core.Difficulty
 import app.fword.core.GenerationRequest
 import app.fword.core.Genre
@@ -81,7 +82,11 @@ fun GenerateScreen(vm: AppViewModel) {
             when (mode) {
                 GenerateMode.PARAMETERS -> ParametersForm(vm, inspiration) { inspiration = null }
                 GenerateMode.AUDIO -> AudioTranscribePanel(vm)
-                GenerateMode.LINK -> LinkPanel(vm) { request, from -> vm.lastRequest = request; inspiration = from; mode = GenerateMode.PARAMETERS }
+                GenerateMode.LINK -> LinkPanel(vm) { request, from ->
+                    // Chosen chords move to the suggested key.
+                    vm.lastRequest = request.copy(chordProgression = request.chordProgression?.transposed(vm.lastRequest.key, request.key))
+                    inspiration = from; mode = GenerateMode.PARAMETERS
+                }
             }
         }
     }
@@ -89,8 +94,16 @@ fun GenerateScreen(vm: AppViewModel) {
 
 @Composable
 private fun ParametersForm(vm: AppViewModel, inspiration: String?, clearInspiration: () -> Unit) {
-    var r by remember(vm.lastRequest) { mutableStateOf(vm.lastRequest) }
-    fun set(n: GenerationRequest) { r = n }
+    var r by remember(vm.lastRequest) { mutableStateOf(vm.lastRequest.copy(chordProgression = null)) }
+    // Chosen chords: kept while "Auto" is on, so switching back brings them again.
+    var useCustomChords by remember(vm.lastRequest) { mutableStateOf(vm.lastRequest.chordProgression != null) }
+    var progression by remember(vm.lastRequest) { mutableStateOf(vm.lastRequest.chordProgression ?: ChordProgression(emptyList())) }
+    fun set(n: GenerationRequest) {
+        // The chosen chords move with the key (C G Am F in C becomes D A Bm G in D).
+        if (n.key != r.key && progression.symbols.isNotEmpty()) progression = progression.transposed(r.key, n.key)
+        r = n
+    }
+    val request = if (useCustomChords && progression.symbols.isNotEmpty()) r.copy(chordProgression = progression) else r
     Column {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             inspiration?.let { Notice("Settings suggested from $it. The melody you generate is new, not a copy.", FColors.mutedBlue, Icons.Filled.AutoAwesome) }
@@ -122,6 +135,7 @@ private fun ParametersForm(vm: AppViewModel, inspiration: String?, clearInspirat
                 Choice("Key", (0 until 12).toList(), r.key.tonic, { MusicKey(it, r.key.mode).tonicName }) { set(r.copy(key = MusicKey(it, r.key.mode))) }
                 Choice("Scale", ScaleType.entries.filter { it.impliedMode == r.key.mode }, r.scale, { it.displayName }) { set(r.copy(scale = it)) }
             }
+            ChordProgressionSection(vm, useCustomChords, progression, r, { useCustomChords = it }) { progression = it }
             SectionHeader("Rhythm and length")
             Card {
                 LabeledSlider("Tempo", r.tempo.toFloat(), 40f..220f, "${r.tempo} BPM") { set(r.copy(tempo = it.toInt())) }
@@ -144,10 +158,11 @@ private fun ParametersForm(vm: AppViewModel, inspiration: String?, clearInspirat
         Box(Modifier.padding(vertical = 10.dp)) {
             if (vm.isGenerating) Row(Modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.padding(end = 12.dp)); Text("Composing…")
-            } else PrimaryButton("Generate melody", Modifier.testTag("generateButton"), icon = Icons.Filled.AutoAwesome) {
+            } else PrimaryButton("Generate melody", Modifier.testTag("generateButton"), enabled = !useCustomChords || progression.symbols.isNotEmpty(), icon = Icons.Filled.AutoAwesome) {
                 val from = inspiration
                 clearInspiration()
-                vm.generate(r.copy(seed = null), from)
+                vm.playback.stopPreview()
+                vm.generate(request.copy(seed = null), from)
             }
         }
     }

@@ -113,6 +113,25 @@ private struct SystemCanvas: View {
                 onSelect(hitTest(value.location))
             }
         })
+        .overlay {
+            // The chord symbols are drawn on the canvas; these invisible elements make each one a
+            // button for VoiceOver (and UI tests). Touches still go to the canvas (chordHit).
+            if let onChordTap {
+                ForEach(system.chords) { ch in
+                    let w = (CGFloat(NotationLayout.chordWidth(ch.symbol)) + 8) * metrics.zoom
+                    Color.clear
+                        .frame(width: w, height: 22 * metrics.zoom)
+                        .accessibilityElement()
+                        .accessibilityLabel("Chord \(ch.symbol)")
+                        .accessibilityHint("Opens Change Chord")
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("scoreChord.\(ch.symbol)")
+                        .accessibilityAction { onChordTap(ch.id) }
+                        .position(x: CGFloat(ch.x) - 4 * metrics.zoom + w / 2, y: metrics.chordY)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
     }
 
     /// Edit mode: the time under the finger (snapped to a note that starts nearby, else to the

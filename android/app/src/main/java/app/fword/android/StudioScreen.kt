@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Piano
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.SelfImprovement
@@ -111,6 +112,8 @@ fun StudioScreen(vm: AppViewModel) {
     var showInfo by remember { mutableStateOf(false) }
     var practicing by remember { mutableStateOf(false) }
     var songSettings by remember { mutableStateOf(false) }
+    // Chords dialog: null = closed; "" = the chord list; an id = Change Chord for that chord.
+    var chordsOpen by remember { mutableStateOf<String?>(null) }
     val p = vm.playback
     // Playback follows every change, including cursor edits that add bars.
     LaunchedEffect(session, session.revision) { vm.compositionDidChange() }
@@ -119,16 +122,17 @@ fun StudioScreen(vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         StudioTopBar(vm, session, onRename = { renaming = true }, onInfo = { showInfo = true }, onPractice = { practicing = true },
-            onSongSettings = { songSettings = true }, onImport = pickSheet, edited = ::edited)
+            onSongSettings = { songSettings = true }, onChords = { chordsOpen = "" }, onImport = pickSheet, edited = ::edited)
         session.lastError?.let { Box(Modifier.padding(horizontal = 12.dp)) { Notice(it, FColors.danger) } }
         val rest = session.selection as? ScoreSelection.Rest
         val editing = session.editMode
         val highlight = ScoreHighlight(p.playingNoteID, rest?.itemID, (session.selection as? ScoreSelection.Note)?.id, p.tick,
             cursorTick = if (editing) session.cursor?.tick else null, cursorString = if (editing) session.cursor?.string else null,
-            selectedNoteIDs = if (editing) session.selectedIDs else emptySet())
+            selectedNoteIDs = if (editing) session.selectedIDs else emptySet(), selectedChordID = chordsOpen?.ifEmpty { null })
         val grid = listOf(Ticks.SIXTEENTH, 16, 8, Ticks.THIRTY_SECOND).firstOrNull { session.inputDuration % it == 0 } ?: 2
         ScoreView(c, session.revision, vm.settings.scoreZoom.toFloat(), highlight, vm.settings.autoScroll && !editing, Modifier.weight(1f),
-            editGrid = grid, onEditTap = if (editing) { tap -> editTap(vm, session, tap) } else null) { item ->
+            editGrid = grid, onEditTap = if (editing) { tap -> editTap(vm, session, tap) } else null,
+            onChordTap = { id -> chordsOpen = id; c.chords.firstOrNull { it.id == id }?.let { ch -> p.previewChord(ch.symbol) } }) { item ->
             session.selection = when {
                 item == null -> null
                 item.isRest -> ScoreSelection.Rest(item.start, item.duration, item.id)
@@ -142,6 +146,7 @@ fun StudioScreen(vm: AppViewModel) {
         } else if (session.selection != null) NoteEditorPanel(vm, session, ::edited) else TransportBar(vm, session, ::edited)
     }
     if (songSettings) SongSettingsDialog(session) { songSettings = false }
+    chordsOpen?.let { start -> ChordsDialog(vm, session, start.ifEmpty { null }) { chordsOpen = null } }
 
     if (renaming) {
         var title by remember { mutableStateOf(c.title) }
@@ -200,7 +205,7 @@ private fun editTap(vm: AppViewModel, session: StudioSession, tap: ScoreTap) {
 
 @Composable
 private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () -> Unit, onInfo: () -> Unit, onPractice: () -> Unit,
-                         onSongSettings: () -> Unit, onImport: () -> Unit, edited: (Boolean) -> Unit) {
+                         onSongSettings: () -> Unit, onChords: () -> Unit, onImport: () -> Unit, edited: (Boolean) -> Unit) {
     val c = session.composition
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -222,6 +227,7 @@ private fun StudioTopBar(vm: AppViewModel, session: StudioSession, onRename: () 
                 DropdownMenuItem({ Text(if (session.recordID == null) "Save to Library" else "Save") }, { menu = false; vm.save() }, Modifier.testTag("saveSong"))
                 DropdownMenuItem({ Text("Rename") }, { menu = false; onRename() })
                 DropdownMenuItem({ Text("Song settings") }, { menu = false; onSongSettings() }, Modifier.testTag("songSettingsItem"))
+                DropdownMenuItem({ Text("Chords…") }, { menu = false; onChords() }, Modifier.testTag("chordsItem"))
                 DropdownMenuItem({ Text("Import sheet…") }, { menu = false; onImport() })
                 DropdownMenuItem({ Text("New blank sheet") }, { menu = false; vm.openBlankSheet() })
                 HorizontalDivider()
@@ -283,6 +289,11 @@ fun TransportBar(vm: AppViewModel, session: StudioSession, edited: (Boolean) -> 
             }
             IconButton({ p.setLoopEnabled(!p.loopEnabled) }) { Icon(Icons.Filled.Repeat, "Loop", tint = if (p.loopEnabled) FColors.accent else FColors.text) }
             IconButton({ p.setMetronome(!p.metronome) }) { Icon(Icons.Filled.Timer, "Metronome", tint = if (p.metronome) FColors.accent else FColors.text) }
+            if (c.chords.isNotEmpty()) {
+                IconButton({ p.setChordPad(!p.chordPad); vm.settings.updateChordPad(p.chordPad) }, Modifier.testTag("chordPadToggle")) {
+                    Icon(Icons.Filled.Piano, "Chord pad", tint = if (p.chordPad) FColors.accent else FColors.text)
+                }
+            }
             IconButton({ showSettings = true }) { Icon(Icons.Filled.Tune, "Playback settings") }
         }
     }
@@ -310,6 +321,11 @@ private fun PlaybackSettingsSheet(vm: AppViewModel, c: Composition, onDismiss: (
             Choice("Count-in", listOf(0, 1, 2), p.countInBars, { if (it == 0) "Off" else "$it bar${if (it > 1) "s" else ""}" }) { p.setCountInBars(it) }
             Row(verticalAlignment = Alignment.CenterVertically) { Text("Metronome while playing", Modifier.weight(1f)); Switch(p.metronome, { p.setMetronome(it) }) }
             LabeledSlider("Click volume", p.metronomeVolume.toFloat(), 0f..1f, "${(p.metronomeVolume * 100).toInt()}%") { p.setMetronomeVolume(it.toDouble()) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (c.chords.isEmpty()) "Chord pad (this song has no chords)" else "Chord pad (keyboard under the guitar)", Modifier.weight(1f))
+                Switch(p.chordPad, { p.setChordPad(it); vm.settings.updateChordPad(it) })
+            }
+            LabeledSlider("Pad volume", p.padVolume.toFloat(), 0f..1f, "${(p.padVolume * 100).toInt()}%") { p.setPadVolume(it.toDouble()) }
             Row(verticalAlignment = Alignment.CenterVertically) { Text("Loop", Modifier.weight(1f)); Switch(p.loopEnabled, { p.setLoopEnabled(it) }) }
             BarRangePicker(c, p.loopBars) { p.setLoopBars(it) }
             Row(verticalAlignment = Alignment.CenterVertically) { Text("Auto-scroll with playhead", Modifier.weight(1f)); Switch(vm.settings.autoScroll, { vm.settings.updateAutoScroll(it) }) }

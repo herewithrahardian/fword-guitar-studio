@@ -206,6 +206,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         playback.setVoice(settings.defaultVoice)
         playback.setCountInBars(settings.countInBars)
         playback.setMetronomeVolume(settings.metronomeVolume)
+        playback.setChordPad(settings.chordPad)
     }
 
     val generationModeDescription: String
