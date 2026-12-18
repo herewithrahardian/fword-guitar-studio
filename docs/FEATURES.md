@@ -34,7 +34,7 @@ Seluruh aplikasi dikompilasi untuk iOS 18 di GitHub Actions (Xcode 16.4). Belum 
 
 | Fitur | Status |
 |---|---|
-| **Tanpa server:** HP membaca judul & artis dari oEmbed resmi YouTube, TikTok, Spotify, SoundCloud, Vimeo | ✅ core (pengenalan link, URL oEmbed, parsing) · 🟩 tur UI iPhone & Android (link tanpa detail + deskripsi) · 🟡 oEmbed sungguhan dengan judul asli belum diuji otomatis |
+| **Tanpa server:** HP membaca judul & artis dari oEmbed resmi YouTube, TikTok, Spotify, SoundCloud, Vimeo | ✅ core (pengenalan link, URL oEmbed, parsing) · 🟢 tur UI iPhone (CI `8e17859`) · 🟩 tur UI Android (link tanpa detail + deskripsi) · 🟡 oEmbed sungguhan dengan judul asli belum diuji otomatis |
 | **Tanpa server:** daftar kata kunci (Inggris & Indonesia: genre, mood, style, scale, tempo, key, birama) dan ±160 nama artis → setting, setiap setting dengan alasannya, label "not AI" | ✅ core Swift & Kotlin (kasus yang sama di kedua platform) |
 | Hanya setting yang disebut teks yang berubah; yang lain tetap "(unchanged)"; tanpa petunjuk sama sekali → tidak ada yang diubah dan aplikasi bilang begitu | ✅ |
 | Instagram | Instagram tidak membagikan judul ke aplikasi tanpa kunci aplikasi Meta: di HP pakai deskripsi; server bisa memakai token Meta oEmbed |
@@ -71,7 +71,7 @@ Dua cara mengedit di Studio:
 | Pilih banyak not (mode Select, satu bar, semua) → copy, cut, paste di kursor, hapus, duplikat, transpose (½, oktaf, langkah skala), geser 1/16 | ✅ core · 🟩 Android: pilih + copy · 🟡 sisanya |
 | Bar: sisipkan sebelum/sesudah, duplikat, hapus, copy bar | ✅ core · 🟡 UI |
 | **Song Settings**: judul, tempo, panjang (bar), key + scale (opsi transpose semua not), birama, jenis gitar, tuning, capo — diterapkan sebagai satu langkah undo | ✅ core · 🟡 iPhone (sheet dibuka & ditutup oleh tes UI) · 🟩 Android (dialog dibuka & Apply) |
-| Lembar kosong (**New Blank Sheet**) untuk menulis dari nol | 🟡 iPhone · 🟩 Android |
+| Lembar kosong (**New Blank Sheet**) untuk menulis dari nol, dari kartu di **Home** atau dari **+** di Library | 🟢 iPhone · 🟩 Android (tur UI `sheetEditor`: lewat Library sejak `a0f84b0`/`fd051b6`; kartu Home lolos di CI `af23485` (iPhone) dan `eacf8d1` (Android)) |
 | Ubah pitch / senar / fret / durasi / teknik dari panel not (mode baca) | ✅ core · 🟢 panel terbuka |
 | Undo / redo (200 langkah); edit di notasi ↔ TAB selalu sinkron; posisi mustahil ditolak | ✅ |
 | Drag-and-drop not (geser dengan jari) | ❌ belum ada: bentrok dengan scroll. Ganti pitch dengan mengetuk paranada atau tombol ±½, geser waktu dengan ◀ ▶ |
@@ -94,6 +94,20 @@ Membuka partitur sebagai lagu yang bisa diedit, diputar dan diekspor lagi. Tombo
 | PDF / foto partitur (OMR) | ❌ tidak ada; aplikasi menjelaskan bahwa perlu MusicXML |
 | Repeat / volta dibuka menjadi bar berulang | ❌ dibaca linear (peringatan ditampilkan) |
 | Partwise multi-suara: akor/polifoni dipertahankan | ❌ aplikasi ini hanya menyunting satu garis melodi |
+
+## Chord pad & Chord Change
+
+| Fitur | Status |
+|---|---|
+| Generate → Chords: **Auto** menampilkan chord yang akan dipakai generator per bar, bisa diputar | ✅ core (chord yang direncanakan = chord yang ditulis) · 🟢🟩 tes UI |
+| **Choose chords**: pad keyboard per key (diatonik + angka Romawi, chord pinjaman bVI/bVII/V7…), opsi 7th, preset progresi, chord diketik bebas, bar per chord, maks. 16 chord; ketuk pad = berbunyi; progresi bisa diputar | ✅ core · 🟢🟩 tes UI (Em, C, Am, B7 + `Dsus4`) |
+| Generator lokal mengikuti chord pilihan (nada panjang di ketukan kuat = nada chord; nada pinjaman tidak dianggap salah) | ✅ |
+| Cloud AI menerima chord pilihan (kontrak + prompt server) | ✅ kontrak & tes backend · 🟡 Claude sungguhan |
+| Chord di atas paranada (iPhone & Android; PDF memakai renderer yang sama); disimpan di library; MusicXML `<harmony>` dan MIDI (track "Chords") ekspor + impor | ✅ posisi simbol, round-trip MusicXML/MIDI · 🟢🟩 tampil di screenshot · 🟡 PDF belum diperiksa |
+| Pad keyboard sederhana (synth sendiri) di bawah gitar saat playback; on/off dan volume | ✅ render · 🟢🟩 tombol |
+| **Chord Change** di Studio: ketuk simbol chord → chord baru → not pindah ke nada terdekat chord baru, atau *Keep notes*; ganti semua chord yang sama; tambah/hapus chord; ganti seluruh progresi (preset/pad); satu langkah undo; laporan jumlah not yang pindah | ✅ core (31 tes per platform) · 🟢🟩 tes UI (iPhone CI `4923fb1`: Em → G, "3 notes moved"; ganti progresi) |
+| Edit bar (sisip/hapus/duplikat), ganti key (transpose), ganti birama menjaga chord track | ✅ |
+| Kualitas musik hasil pindah chord | 🟡 belum dinilai pendengar; aturannya: nada chord → nada chord baru terdekat, nada skala tetap kecuali bentrok |
 
 ## Chord Finder
 
@@ -164,8 +178,10 @@ Kotlin + Jetpack Compose, Android 8.0 (API 26) ke atas. Kode inti adalah port da
 
 | Fitur | Status |
 |---|---|
-| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk lead full band), kontrak AI, impor partitur, edit fleksibel, chord | ✅ 107 tes |
+| Core: model, teori, fretboard, generator lokal, validator, editor + undo, layout notasi, synth, MIDI/MusicXML/WAV, transkripsi (termasuk basic-pitch dan lead full band), kontrak AI, impor partitur, edit fleksibel, Chord Finder, chord track & Chord Change, link tanpa server | ✅ 158 tes |
 | Chord Finder: x20003 → G/B ("G on B") → Play → Name: Asus9, B11add9, G on B, nama salah, Cmaj7 → bentuk → Open on fretboard | 🟩 tur UI `chordFinder` |
+| Chord pad → Generate → ketuk chord di partitur → Change Chord (Em → G) → daftar chord → ganti progresi (preset) → undo | 🟩 tur UI `chordPadAndChordChange` (lolos di CI `5bee9fc`) |
+| Link tanpa server: deskripsi + link → Suggest settings → alasan → Use these settings | 🟩 tur UI `tour` |
 | Mode Edit: lembar kosong → ketik fret 5, 7 → kursor mundur → 10+ 2 = fret 12 → undo → ketuk paranada → pilih + copy → Song Settings → keluar mode Edit → impor MusicXML | 🟩 tur UI `sheetEditor` (lolos di CI sejak `fd051b6`) |
 | Generate dari parameter (Local Generator; Cloud AI lewat server) | 🟩 lokal · ✅ klien server (server tiruan) |
 | Studio: notasi + TAB, play/pause, playhead | 🟩 |
