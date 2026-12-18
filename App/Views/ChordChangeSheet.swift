@@ -33,8 +33,6 @@ struct ChordChangeForm: View {
     private var chord: ChordEvent? { c.chords.first { $0.id == chordID } }
 
     var body: some View {
-        // After Apply the form scrolls to the report: Apply is usually at the bottom of the screen.
-        ScrollViewReader { proxy in
         Form {
             if let chord {
                 current(chord)
@@ -43,11 +41,13 @@ struct ChordChangeForm: View {
                     ChordPadGrid(key: c.key, scale: c.scale, sevenths: sevenths, highlighted: pending ?? chord.symbol) { symbol in
                         pending = symbol
                         report = nil
+                        failure = nil
                         model.playback.previewChord(symbol)
                     }
                     ChordTextEntry { symbol in
                         pending = symbol
                         report = nil
+                        failure = nil
                         model.playback.previewChord(symbol)
                     }
                 } header: {
@@ -67,25 +67,6 @@ struct ChordChangeForm: View {
                         Toggle("Change all \(same) \(chord.symbol) chords", isOn: $allMatching)
                             .accessibilityIdentifier("chordChangeAll")
                     }
-                    Button {
-                        apply(chord)
-                    } label: {
-                        Text(pending.map { "Apply \(chord.symbol) → \($0)" } ?? "Pick a new chord")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.accent)
-                    .disabled(pending == nil || pending == chord.symbol)
-                    .accessibilityIdentifier("chordChangeApply")
-                    if let report {
-                        Text(report).font(.footnote).foregroundStyle(Theme.textSecondary)
-                            .accessibilityIdentifier("chordChangeReport")
-                            .id("chordChangeReport")
-                    }
-                    if let failure {
-                        Text(failure).font(.footnote).foregroundStyle(Theme.warning)
-                            .accessibilityIdentifier("chordChangeError")
-                    }
                 } footer: {
                     Text(melody == .follow
                          ? "Notes that start under this chord move to the nearest notes that fit the new one: chord tones to the nearest new chord tone, other notes stay in the scale unless the new chord changes them. The TAB is fingered again."
@@ -104,13 +85,43 @@ struct ChordChangeForm: View {
         }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
-        .onChange(of: report) { _, new in
-            if new != nil { withAnimation { proxy.scrollTo("chordChangeReport", anchor: .bottom) } }
-        }
+        // Apply and its report stay at the bottom of the screen, above the form, so neither
+        // has to be scrolled to.
+        .safeAreaInset(edge: .bottom) {
+            if let chord { applyBar(chord) }
         }
         .background(Theme.background)
         .navigationTitle("Change Chord")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func applyBar(_ chord: ChordEvent) -> some View {
+        VStack(spacing: 8) {
+            if let failure {
+                Text(failure).font(.footnote).foregroundStyle(Theme.warning)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("chordChangeError")
+            } else if let report {
+                Text(report).font(.footnote).foregroundStyle(Theme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("chordChangeReport")
+            }
+            Button {
+                apply(chord)
+            } label: {
+                Text(pending.map { "Apply \(chord.symbol) → \($0)" } ?? "Pick a new chord")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(Theme.accent)
+            .disabled(pending == nil || pending == chord.symbol)
+            .accessibilityIdentifier("chordChangeApply")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(Theme.background)
     }
 
     private func current(_ chord: ChordEvent) -> some View {
