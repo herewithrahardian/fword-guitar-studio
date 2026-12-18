@@ -10,7 +10,7 @@ Screenshot diambil otomatis oleh CI di emulator Pixel 6 (Android 13).
 
 ## Memasang di HP (tanpa komputer)
 
-1. Di HP Android, buka **github.com** di browser dan login dengan akun GitHub pemilik repo (repo ini privat).
+1. Di HP Android, buka browser (repo ini publik, tidak perlu login GitHub).
 2. Buka `https://github.com/herewithrahardian/fword-guitar-studio/releases/tag/android-latest`.
 3. Di bagian **Assets**, ketuk **`fword-studio.apk`** untuk mengunduh (sekitar 2 MB).
 4. Buka file yang terunduh. Android akan meminta izin **"Instal aplikasi tidak dikenal"** untuk browser itu → **Setelan** → aktifkan **Izinkan dari sumber ini** → kembali → **Instal**.
