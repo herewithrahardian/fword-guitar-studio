@@ -18,6 +18,24 @@ struct HomeView: View {
                     }
                     .buttonStyle(PrimaryButtonStyle())
 
+                    Button {
+                        model.openBlankSheet()
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "square.and.pencil").font(.system(size: 30)).foregroundStyle(Theme.accent)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("New Blank Sheet").font(.headline).foregroundStyle(.white)
+                                Text("An empty score + TAB in the Studio, ready to write notes and chords by hand")
+                                    .font(.caption).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.textSecondary)
+                        }
+                        .surfaceCard()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("homeNewBlankSheet")
+
                     NavigationLink {
                         ChordFinderView()
                     } label: {
@@ -56,9 +74,10 @@ struct HomeView: View {
                 .font(Theme.display(44))
                 .tracking(6)
                 .foregroundStyle(LinearGradient(colors: [.white, Theme.accent], startPoint: .leading, endPoint: .trailing))
-            Text("AI Guitar Melody Studio")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Theme.textSecondary)
+            Text("by Ojanlody")
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .accessibilityIdentifier("appSubtitle")
         }
         .padding(.top, 12)
     }

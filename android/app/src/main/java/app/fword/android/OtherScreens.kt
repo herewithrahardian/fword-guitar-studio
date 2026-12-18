@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.PanTool
@@ -64,11 +65,20 @@ fun HomeScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(24.dp))
         Text("F WORD", fontSize = 44.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-        Text("AI Guitar Melody Studio", fontSize = 18.sp, color = FColors.accent, fontWeight = FontWeight.Bold)
+        Text("by Ojanlody", fontSize = 18.sp, color = FColors.accent, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text("Original guitar melodies as editable notation and TAB. Generate one, or turn a recording into notes.", color = FColors.textSecondary)
         Spacer(Modifier.height(20.dp))
         PrimaryButton("NEW MELODY", Modifier.testTag("newMelody"), icon = Icons.Filled.AutoAwesome) { vm.tab = AppTab.GENERATE }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().background(FColors.surface, RoundedCornerShape(16.dp)).clickable { vm.openBlankSheet() }
+            .testTag("homeNewBlankSheet").padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.EditNote, null, tint = FColors.accent)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text("New blank sheet", fontWeight = FontWeight.SemiBold)
+                SmallLabel("An empty score + TAB in the Studio, ready to write notes and chords by hand.")
+            }
+        }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().background(FColors.surface, RoundedCornerShape(16.dp)).clickable { vm.tab = AppTab.GENERATE }.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -234,7 +244,7 @@ fun SettingsScreen(vm: AppViewModel) {
         }
         SectionHeader("About")
         Card {
-            Text("F WORD 1.0 (Android)", fontWeight = FontWeight.Bold)
+            Text("F WORD by Ojanlody 1.0 (Android)", fontWeight = FontWeight.Bold)
             SmallLabel("Melodies come from your F WORD server's AI (Claude) or, offline, from a rule-based local generator; every song shows which. Generated melodies are new; F WORD does not reproduce existing songs.")
             SmallLabel("Audio transcription is approximate. Links give style metadata only; audio from YouTube, TikTok, Instagram or Spotify is never downloaded.")
             SmallLabel("Exports: MIDI, MusicXML, PDF, WAV. Guitar Pro export is not available.")

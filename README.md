@@ -1,4 +1,4 @@
-# F WORD — AI Guitar Melody Studio
+# F WORD by Ojanlody
 
 Aplikasi untuk **iPhone** (iOS 18+, Swift + SwiftUI) dan **Android** (8.0+, Kotlin + Jetpack Compose) untuk membuat, membaca, mengedit, memainkan, melatih dan mengekspor **melodi gitar tunggal**: satu garis melodi monofonik, tanpa drum, bass, piano atau vokal.
 

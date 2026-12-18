@@ -92,7 +92,7 @@ struct SettingsView: View {
                 }
 
                 Section("About") {
-                    LabeledContent("App", value: "F WORD")
+                    LabeledContent("App", value: "F WORD by Ojanlody")
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
                     NavigationLink("Licenses & credits") { LicensesView() }
                     NavigationLink("How F WORD works") { AboutView() }
