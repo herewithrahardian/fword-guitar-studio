@@ -30,6 +30,7 @@
 		5C2143D922D031D53335A5C5 /* LinkInspirationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16BE20C2D1651A0D926EE3F9 /* LinkInspirationView.swift */; };
 		5ED7A02A14DE32B5515200FC /* BackendClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC123E6D0F0101F309A7BE99 /* BackendClientTests.swift */; };
 		5F08BFAAD4A0B1D283360F83 /* Bravura-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 68DD709BB509EB4F6BE71290 /* Bravura-OFL.txt */; };
+		41D953AF91158F4437190E4F /* basic-pitch-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 93F065D226F1DCB3A1B6C874 /* basic-pitch-LICENSE.txt */; };
 		63A4357A270CD989146CA549 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7387BE8CA724841C9CCB1295 /* SettingsView.swift */; };
 		71D024F9AC3D77C575A9E873 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C17FC383234FB2D6B2773C3 /* Theme.swift */; };
 		74BC751DA69D1A8E1F8A794F /* FWordCore in Frameworks */ = {isa = PBXBuildFile; productRef = DA309DB834D3F1F1ADE1CA79 /* FWordCore */; };
@@ -84,6 +85,7 @@
 		5FD831433ED7EE8BCD483C36 /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
 		6835E009AE7F8E5DAE8AE009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		68DD709BB509EB4F6BE71290 /* Bravura-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Bravura-OFL.txt"; sourceTree = "<group>"; };
+		93F065D226F1DCB3A1B6C874 /* basic-pitch-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "basic-pitch-LICENSE.txt"; sourceTree = "<group>"; };
 		6CFD1316E08DBD03DD5743E2 /* FWordTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FWordTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		718B66293549B491DEAC58E0 /* GeneratorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneratorService.swift; sourceTree = "<group>"; };
 		71A98505033E645333A0F433 /* FWord.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FWord.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -188,6 +190,7 @@
 			children = (
 				6835E009AE7F8E5DAE8AE009 /* Assets.xcassets */,
 				68DD709BB509EB4F6BE71290 /* Bravura-OFL.txt */,
+				93F065D226F1DCB3A1B6C874 /* basic-pitch-LICENSE.txt */,
 				555F4631C7213382C7CA9300 /* Bravura.otf */,
 			);
 			path = Resources;
@@ -376,6 +379,7 @@
 			files = (
 				8E5271A0FEAEEED1628993D1 /* Assets.xcassets in Resources */,
 				5F08BFAAD4A0B1D283360F83 /* Bravura-OFL.txt in Resources */,
+				41D953AF91158F4437190E4F /* basic-pitch-LICENSE.txt in Resources */,
 				12764B5387805E7D26E9DD11 /* Bravura.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

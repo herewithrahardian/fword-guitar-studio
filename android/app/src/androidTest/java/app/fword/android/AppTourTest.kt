@@ -299,6 +299,15 @@ class AppTourTest {
         compose.waitUntil(10_000) { vm.session !== session && vm.session?.composition?.source is app.fword.core.GenerationSource.Imported }
         assertEquals(session.composition.sortedNotes().map { it.pitch }, vm.session!!.composition.sortedNotes().map { it.pitch })
         shot("23-imported")
+
+        // The New Blank Sheet card on Home opens a fresh, empty sheet in edit mode as well.
+        val imported = vm.session
+        compose.onNodeWithTag("tab_Home").performClick()
+        compose.onNodeWithTag("homeNewBlankSheet").performScrollTo().performClick()
+        compose.waitUntil(10_000) { vm.session !== imported && vm.session?.editMode == true }
+        waitForTag("editPanel")
+        assertTrue(vm.session!!.composition.notes.isEmpty())
+        assertEquals("Untitled sheet", vm.session!!.composition.title)
     }
 
     /**

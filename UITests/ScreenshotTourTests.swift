@@ -289,6 +289,16 @@ final class ScreenshotTourTests: XCTestCase {
         // Leaving edit mode shows the normal read view again.
         app.buttons["Edit mode"].tap()
         XCTAssertFalse(app.buttons["Fret 5"].waitForExistence(timeout: 2), "keypad still shown after leaving edit mode")
+
+        // The New Blank Sheet card on Home opens a fresh, empty sheet in edit mode as well.
+        tab("Home")
+        let homeBlank = app.buttons["homeNewBlankSheet"]
+        XCTAssertTrue(homeBlank.waitForExistence(timeout: 10), "New Blank Sheet card missing on Home")
+        homeBlank.tap()
+        XCTAssertTrue(app.buttons["Fret 5"].waitForExistence(timeout: 10), "the Home card did not open a sheet in edit mode")
+        let fresh = app.descendants(matching: .any)["cursorInfo"].firstMatch
+        XCTAssertTrue(fresh.waitForExistence(timeout: 5), "cursor info missing on the new sheet")
+        XCTAssertTrue(fresh.label.contains("Rest"), "the new sheet is not empty: \(fresh.label)")
     }
 
     /// Chord Finder: name a tapped shape (G on B), read typed names (Asus9, B11add9, Cmaj7) and open a shape.

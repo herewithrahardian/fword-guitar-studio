@@ -140,11 +140,14 @@ struct SettingsView: View {
 }
 
 struct LicensesView: View {
-    private let ofl: String = {
-        guard let url = Bundle.main.url(forResource: "Bravura-OFL", withExtension: "txt"),
+    private let ofl = Self.bundledText("Bravura-OFL")
+    private let basicPitch = Self.bundledText("basic-pitch-LICENSE")
+
+    private static func bundledText(_ name: String) -> String {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "License file missing from the app bundle." }
         return text
-    }()
+    }
 
     var body: some View {
         ScrollView {
@@ -152,6 +155,11 @@ struct LicensesView: View {
                 block("Bravura music font", """
                 Notation symbols are drawn with Bravura by Steinberg Media Technologies GmbH, \
                 licensed under the SIL Open Font License 1.1 (full text below). The font is bundled unmodified.
+                """)
+                block("Note detection (basic-pitch)", """
+                Recording and audio import read notes on the iPhone with the model weights of basic-pitch \
+                by Spotify (Copyright 2022 Spotify AB), licensed under the Apache License 2.0 (notice and \
+                full text below). The weights are bundled unmodified; the code that runs them was written for F WORD.
                 """)
                 block("Guitar sound", """
                 F WORD contains no recorded samples and no SoundFont. Every guitar voice is produced \
@@ -169,6 +177,9 @@ struct LicensesView: View {
                 """)
                 Text("SIL Open Font License 1.1").font(.headline)
                 Text(ofl).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.textSecondary)
+                    .textSelection(.enabled)
+                Text("basic-pitch: NOTICE and Apache License 2.0").font(.headline)
+                Text(basicPitch).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.textSecondary)
                     .textSelection(.enabled)
             }
             .padding()
