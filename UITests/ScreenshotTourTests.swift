@@ -495,8 +495,19 @@ final class ScreenshotTourTests: XCTestCase {
         apply.tap()
         // The form scrolls to the report below the Apply button.
         let report = app.staticTexts["chordChangeReport"]
-        XCTAssertTrue(report.waitForExistence(timeout: 5) || reveal(report, drags: 4), "no report after changing the chord")
-        XCTAssertTrue(report.label.contains("Em → G"), report.label)
+        if report.waitForExistence(timeout: 5) || reveal(report, drags: 4) {
+            XCTAssertTrue(report.label.contains("Em → G"), report.label)
+        } else {
+            // Say what is on screen instead, to tell a failed change from a page that closed.
+            shot("30x-no-report")
+            var seen: [String] = []
+            seen.append("navigation bars: " + app.navigationBars.allElementsBoundByIndex.map(\.identifier).joined(separator: ", "))
+            seen.append("chord gone: \(app.staticTexts["This chord is no longer in the song."].exists)")
+            seen.append("apply: " + (apply.exists ? apply.label : "not shown"))
+            let error = app.staticTexts["chordChangeError"]
+            if error.exists { seen.append("error: " + error.label) }
+            XCTFail("no report after changing the chord; " + seen.joined(separator: "; "))
+        }
         shot("30-chord-changed")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 

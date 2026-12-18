@@ -27,6 +27,7 @@ struct ChordChangeForm: View {
     @State private var allMatching = false
     @State private var sevenths = false
     @State private var report: String?
+    @State private var failure: String?
 
     private var c: Composition { session.composition }
     private var chord: ChordEvent? { c.chords.first { $0.id == chordID } }
@@ -80,6 +81,10 @@ struct ChordChangeForm: View {
                         Text(report).font(.footnote).foregroundStyle(Theme.textSecondary)
                             .accessibilityIdentifier("chordChangeReport")
                             .id("chordChangeReport")
+                    }
+                    if let failure {
+                        Text(failure).font(.footnote).foregroundStyle(Theme.warning)
+                            .accessibilityIdentifier("chordChangeError")
                     }
                 } footer: {
                     Text(melody == .follow
@@ -140,7 +145,11 @@ struct ChordChangeForm: View {
         let start = chord.start
         var result: ChordChangeReport?
         let changed = session.edit { result = try $0.changeChord(id: chordID, to: to, melody: melody, allMatching: allMatching) }
-        guard changed, let result else { return }
+        guard changed, let result else {
+            failure = session.lastError ?? "The chord could not be changed."
+            return
+        }
+        failure = nil
         report = describe(result, from: from, to: to, melody: melody)
         pending = nil
         allMatching = false
@@ -161,6 +170,12 @@ struct ChordChangeSheet: View {
         }
         .presentationDetents([.large])
     }
+}
+
+/// A page of the chord track sheet.
+enum ChordTrackRoute: Hashable {
+    case change(UUID)
+    case replaceProgression
 }
 
 /// The song's chord track: every chord (tap to change it), adding a chord at a bar and beat,
@@ -186,9 +201,7 @@ struct ChordTrackSheet: View {
                             .font(.footnote).foregroundStyle(Theme.textSecondary)
                     }
                     ForEach(c.chords) { chord in
-                        NavigationLink {
-                            ChordChangeForm(session: session, chordID: chord.id)
-                        } label: {
+                        NavigationLink(value: ChordTrackRoute.change(chord.id)) {
                             HStack {
                                 Text(position(chord.start)).font(.footnote.monospacedDigit()).foregroundStyle(Theme.textSecondary)
                                     .frame(width: 92, alignment: .leading)
@@ -199,9 +212,7 @@ struct ChordTrackSheet: View {
                         }
                         .accessibilityIdentifier("chordRow.\(chord.symbol)")
                     }
-                    NavigationLink {
-                        ReplaceProgressionForm(session: session)
-                    } label: {
+                    NavigationLink(value: ChordTrackRoute.replaceProgression) {
                         Label(c.chords.isEmpty ? "Set a progression" : "Replace the whole progression", systemImage: "pianokeys")
                     }
                     .accessibilityIdentifier("replaceProgression")
@@ -217,6 +228,14 @@ struct ChordTrackSheet: View {
             .background(Theme.background)
             .navigationTitle("Chords")
             .navigationBarTitleDisplayMode(.inline)
+            // Pages are pushed by value, not from the rows: changing a chord redraws its row,
+            // and a page pushed from a row that changed could be popped before its report shows.
+            .navigationDestination(for: ChordTrackRoute.self) { route in
+                switch route {
+                case .change(let id): ChordChangeForm(session: session, chordID: id)
+                case .replaceProgression: ReplaceProgressionForm(session: session)
+                }
+            }
             .toolbar { Button("Done") { dismiss() } }
             .onAppear(perform: startAtCursor)
         }
