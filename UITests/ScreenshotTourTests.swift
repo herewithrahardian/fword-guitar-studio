@@ -525,9 +525,15 @@ final class ScreenshotTourTests: XCTestCase {
         let replaced = app.staticTexts["replaceProgressionReport"]
         XCTAssertTrue(replaced.waitForExistence(timeout: 5) || reveal(replaced, drags: 4), "no report after replacing")
         shot("31-progression-replaced")
-        app.buttons["Done"].tap()
+        // Back to the chord list, then close the sheet.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "chord list did not come back")
+        done.tap()
 
         // One undo step brings the previous chords back.
-        app.buttons["Undo"].tap()
+        let undo = app.buttons["Undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
     }
 }
