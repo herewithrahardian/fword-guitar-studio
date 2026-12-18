@@ -126,7 +126,7 @@ struct TranscriptionService: Sendable {
             try Task.checkCancellation()
             let raw = MelodyTranscriber.detectNotes(samples: samples, sampleRate: rate, source: options.source)
             let result = try MelodyTranscriber.compose(raw, options: options, onDevice: true)
-            let detail = options.source == .fullSong ? "Transcribed on this device · lead line followed in the full mix (no stem separation)" : "Transcribed on this device"
+            let detail = options.source == .fullSong ? "Transcribed on this device with basic-pitch · lead line followed in the full mix (no stem separation)" : "Transcribed on this device with basic-pitch"
             return Outcome(result: result, detail: detail)
         }.value
     }

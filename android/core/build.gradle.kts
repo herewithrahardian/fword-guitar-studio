@@ -12,6 +12,9 @@ java {
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
+// The basic-pitch weights are shared with the Swift package (one copy in the repository).
+sourceSets { main { resources.srcDir("../../Packages/FWordCore/Sources/FWordCore/Resources") } }
+
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     testImplementation(kotlin("test"))

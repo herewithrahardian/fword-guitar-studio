@@ -222,17 +222,17 @@ class TranscriptionTest {
         val (p, r) = bandScores(GuitarVoice.CLEAN, room = false)
         assertTrue(p > 0.85, "precision $p")
         // Lead notes that drop into the chords' register are the ones missed (see TEST_REPORT).
-        assertTrue(r > 0.75, "recall $r")
+        assertTrue(r > 0.82, "recall $r")
     }
 
     /**
-     * A really distorted lead in a mix with reverb is harder: clipping puts most of the energy in the
-     * harmonics and the room blurs note starts. This measures where the on-device mode stands.
+     * A distorted lead in a mix with reverb: clipping puts most of the energy in the harmonics and the
+     * room blurs note starts. basic-pitch handles it (the earlier detector reached ~0.6–0.75).
      */
     @Test fun distortedLeadWithRoomInABandMix() {
         val (p, r) = bandScores(GuitarVoice.OVERDRIVE, room = true)
-        assertTrue(p > 0.6, "precision $p")
-        assertTrue(r > 0.55, "recall $r")
+        assertTrue(p > 0.85, "precision $p")
+        assertTrue(r > 0.88, "recall $r")
     }
 
     @Test fun composeFromServerNotes() {
@@ -275,5 +275,53 @@ class TranscriptionTest {
         assertEquals(Technique.NORMAL, body.notes[0].technique)
         assertEquals(1.0, body.notes[1].confidence)
         assertEquals(2, MelodyTranscriber.compose(body.notes, TranscriptionOptions(source = AudioSourceKind.FULL_SONG, tempo = 100), onDevice = false).composition.notes.size)
+    }
+
+    /**
+     * Same melodies, both detectors, from easy to hard conditions (as the Swift test of the same name).
+     * basic-pitch must never be clearly worse and must be better on average.
+     */
+    @Test fun basicPitchIsBetterThanTheClassicDetector() {
+        fun f1(s: Pair<Double, Double>) = if (s.first + s.second > 0) 2 * s.first * s.second / (s.first + s.second) else 0.0
+        class Case(val audio: FloatArray, val expected: List<NoteEvent>, val tempo: Int)
+        val rows = ArrayList<Triple<String, Double, Double>>()
+        fun run(name: String, source: AudioSourceKind, cases: List<Case>) {
+            var c = 0.0; var b = 0.0
+            for (k in cases) {
+                val options = TranscriptionOptions(source = source, tempo = k.tempo, gridOrigin = 0.0)
+                for (d in NoteDetector.values()) {
+                    val notes = runCatching { MelodyTranscriber.transcribe(k.audio, 22_050.0, options, d).composition.notes }.getOrDefault(emptyList())
+                    val s = f1(score(k.expected, notes))
+                    if (d == NoteDetector.CLASSIC) c += s else b += s
+                }
+            }
+            rows.add(Triple(name, c / cases.size, b / cases.size))
+        }
+        val noise = SeededRandom(77)
+        fun withNoise(x: FloatArray, level: Float) = FloatArray(x.size) { x[it] + level * (noise.nextDouble() * 2 - 1).toFloat() }
+        val clean = ArrayList<Case>(); val roomNoise = ArrayList<Case>(); val drive = ArrayList<Case>()
+        val band = ArrayList<Case>(); val bandDrive = ArrayList<Case>()
+        for ((tempo, seed) in listOf(84 to 7L, 104 to 19L, 118 to 29L)) {
+            val m = melody(tempo, seed)
+            clean.add(Case(render(m), m.notes, tempo))
+            roomNoise.add(Case(withNoise(renderPart(m, GuitarVoice.CLEAN, room = true), 0.02f), m.notes, tempo))
+            drive.add(Case(renderPart(m, GuitarVoice.OVERDRIVE, room = true), m.notes, tempo))
+            val gen = LocalMelodyGenerator().generate(GenerationRequest(genre = Genre.ROCK, mood = Mood.ENERGETIC, style = MelodyStyle.GUITAR_HOOK,
+                key = MusicKey(4, KeyMode.MINOR), scale = ScaleType.MINOR, tempo = tempo, bars = 8, difficulty = Difficulty.INTERMEDIATE, seed = seed)).composition
+            val plain = gen.notes.map { it.copy(technique = Technique.NORMAL, bendSemitones = null) }
+            val up = if (plain.map { it.pitch }.sorted()[plain.size / 2] < 62) 12 else 0
+            val lead = mapped(plain.map { it.copy(pitch = it.pitch + up) }, tempo)
+            band.add(Case(bandMix(lead, seed = seed), lead.notes, tempo))
+            bandDrive.add(Case(bandMix(lead, GuitarVoice.OVERDRIVE, room = true, seed = seed), lead.notes, tempo))
+        }
+        run("guitar, dry", AudioSourceKind.GUITAR, clean)
+        run("guitar, room + noise", AudioSourceKind.GUITAR, roomNoise)
+        run("overdrive, room", AudioSourceKind.GUITAR, drive)
+        run("full band, clean lead", AudioSourceKind.FULL_SONG, band)
+        run("full band, overdrive + room", AudioSourceKind.FULL_SONG, bandDrive)
+        println("detector comparison (note F1, onset within a 16th):")
+        for (r in rows) println("  ${r.first}: classic ${"%.3f".format(r.second)} → basic-pitch ${"%.3f".format(r.third)}")
+        for (r in rows) assertTrue(r.third > r.second - 0.03, r.first)
+        assertTrue(rows.sumOf { it.third - it.second } / rows.size > 0.03, "basic-pitch is better on average")
     }
 }

@@ -25,7 +25,7 @@ object TranscriptionService {
 
     fun onDevice(samples: FloatArray, sampleRate: Double, options: TranscriptionOptions): Outcome {
         val raw = MelodyTranscriber.detectNotes(samples, sampleRate, options.source)
-        val detail = if (options.source == AudioSourceKind.FULL_SONG) "Transcribed on this device · lead line followed in the full mix (no stem separation)" else "Transcribed on this device"
+        val detail = if (options.source == AudioSourceKind.FULL_SONG) "Transcribed on this device with basic-pitch · lead line followed in the full mix (no stem separation)" else "Transcribed on this device with basic-pitch"
         return Outcome(MelodyTranscriber.compose(raw, options, onDevice = true), detail, raw)
     }
 

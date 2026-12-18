@@ -262,16 +262,15 @@ final class TranscriptionTests: XCTestCase {
         let s = try bandScores(leadVoice: .clean, room: false)
         XCTAssertGreaterThan(s.precision, 0.85)
         // Lead notes that drop into the chords' register are the ones missed (see TEST_REPORT).
-        XCTAssertGreaterThan(s.recall, 0.75)
+        XCTAssertGreaterThan(s.recall, 0.82)
     }
 
-    /// A really distorted lead in a mix with reverb is harder: clipping puts most of the energy in
-    /// the harmonics and the room blurs note starts. This measures where the on-device mode stands
-    /// (the server's stem separation is the better path for such songs, see TEST_REPORT).
+    /// A distorted lead in a mix with reverb: clipping puts most of the energy in the harmonics and
+    /// the room blurs note starts. basic-pitch handles it (the earlier detector reached ~0.6–0.75).
     func testDistortedLeadWithRoomInABandMix() throws {
         let s = try bandScores(leadVoice: .overdrive, room: true)
-        XCTAssertGreaterThan(s.precision, 0.6)
-        XCTAssertGreaterThan(s.recall, 0.55)
+        XCTAssertGreaterThan(s.precision, 0.85)
+        XCTAssertGreaterThan(s.recall, 0.88)
     }
 
     /// The server returns RawNotes for full songs; quantization must be exact for clean input.
@@ -336,5 +335,62 @@ final class TranscriptionTests: XCTestCase {
         let result = try MelodyTranscriber.compose(notes, options: TranscriptionOptions(source: .fullSong, tempo: 100), onDevice: false)
         XCTAssertEqual(result.composition.notes.count, 2)
         XCTAssertEqual(result.composition.source, .transcription(onDevice: false, input: .fullSong))
+    }
+}
+
+// MARK: basic-pitch against the earlier detector
+
+extension TranscriptionTests {
+    /// Same melodies, both detectors, in conditions from easy to hard. basic-pitch must never be
+    /// clearly worse and must be better where the earlier detector struggled.
+    func testBasicPitchIsBetterThanTheClassicDetector() throws {
+        struct Row { var name: String; var classic: Double; var basicPitch: Double }
+        var rows: [Row] = []
+        func f1(_ s: (precision: Double, recall: Double)) -> Double {
+            s.precision + s.recall > 0 ? 2 * s.precision * s.recall / (s.precision + s.recall) : 0
+        }
+        func run(_ name: String, source: AudioSourceKind, cases: [(audio: [Float], expected: [NoteEvent], tempo: Int)]) throws {
+            var c = 0.0, b = 0.0
+            for k in cases {
+                let options = TranscriptionOptions(source: source, tempo: k.tempo, gridOrigin: 0)
+                for detector in NoteDetector.allCases {
+                    let notes = (try? MelodyTranscriber.transcribe(samples: k.audio, sampleRate: 22_050, options: options, detector: detector))?.composition.notes ?? []
+                    let s = f1(score(expected: k.expected, got: notes))
+                    if detector == .classic { c += s } else { b += s }
+                }
+            }
+            rows.append(Row(name: name, classic: c / Double(cases.count), basicPitch: b / Double(cases.count)))
+        }
+        let seeds: [(Int, UInt64)] = [(84, 7), (104, 19), (118, 29)]
+        var noise = SeededRandom(seed: 77)
+        func withNoise(_ x: [Float], level: Float) -> [Float] {
+            x.map { $0 + level * Float(Double.random(in: -1..<1, using: &noise)) }
+        }
+        var clean: [([Float], [NoteEvent], Int)] = [], roomNoise: [([Float], [NoteEvent], Int)] = []
+        var drive: [([Float], [NoteEvent], Int)] = [], band: [([Float], [NoteEvent], Int)] = [], bandDrive: [([Float], [NoteEvent], Int)] = []
+        for (tempo, seed) in seeds {
+            let m = try melody(tempo: tempo, seed: seed)
+            clean.append((render(m), m.notes, tempo))
+            roomNoise.append((withNoise(renderPart(m, voice: .clean, room: true), level: 0.02), m.notes, tempo))
+            drive.append((renderPart(m, voice: .overdrive, room: true), m.notes, tempo))
+            let req = GenerationRequest(genre: .rock, mood: .energetic, style: .guitarHook, key: MusicKey(tonic: 4, mode: .minor), scale: .minor,
+                                        tempo: tempo, bars: 8, difficulty: .intermediate, seed: seed)
+            var lead = try LocalMelodyGenerator().generate(req).composition
+            lead.notes = lead.notes.map { var n = $0; n.technique = .normal; n.bendSemitones = nil; return n }
+            let up = lead.notes.map(\.pitch).sorted()[lead.notes.count / 2] < 62 ? 12 : 0
+            lead = mapped(lead.notes.map { var n = $0; n.pitch += up; return n }, tempo: tempo)
+            band.append((bandMix(lead: lead, seed: seed), lead.notes, tempo))
+            bandDrive.append((bandMix(lead: lead, leadVoice: .overdrive, room: true, seed: seed), lead.notes, tempo))
+        }
+        try run("guitar, dry", source: .guitar, cases: clean)
+        try run("guitar, room + noise", source: .guitar, cases: roomNoise)
+        try run("overdrive, room", source: .guitar, cases: drive)
+        try run("full band, clean lead", source: .fullSong, cases: band)
+        try run("full band, overdrive + room", source: .fullSong, cases: bandDrive)
+        print("detector comparison (note F1, onset within a 16th):")
+        for r in rows { print("  \(r.name): classic \(String(format: "%.3f", r.classic)) → basic-pitch \(String(format: "%.3f", r.basicPitch))") }
+        for r in rows { XCTAssertGreaterThan(r.basicPitch, r.classic - 0.03, r.name) }
+        let gain = rows.map { $0.basicPitch - $0.classic }.reduce(0, +) / Double(rows.count)
+        XCTAssertGreaterThan(gain, 0.03, "basic-pitch is better on average")
     }
 }

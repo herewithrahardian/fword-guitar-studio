@@ -6,8 +6,9 @@
 |---|---|---|---|
 | Bravura (font simbol musik SMuFL) | Steinberg Media Technologies GmbH, `github.com/steinbergmedia/bravura` | SIL Open Font License 1.1 | Dibundel tanpa modifikasi sebagai `App/Resources/Bravura.otf`; teks lisensi lengkap di `App/Resources/Bravura-OFL.txt` dan ditampilkan di Settings → Licenses. |
 | Framework Apple (SwiftUI, SwiftData, AVFoundation, CoreText, Security, UIKit) | Apple | Bagian dari iOS SDK | — |
+| Bobot model basic-pitch (ICASSP 2022, `nmp`) | Spotify, `github.com/spotify/basic-pitch` (paket PyPI `basic-pitch` 0.4.0) | Apache-2.0 | Bobot jaringan deteksi not, tanpa perubahan, dalam format sendiri: `Packages/FWordCore/Sources/FWordCore/Resources/basic-pitch-nmp.bin` (diekspor oleh `tools/basic-pitch/export.py`). Kode inferensinya ditulis ulang di Swift dan Kotlin (bukan salinan kode basic-pitch); cara membaca not adalah port dari `note_creation.py` basic-pitch (Apache-2.0). Teks lisensi Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0 |
 
-Tidak ada paket Swift pihak ketiga. Kompatibilitas iOS 18: Bravura adalah file OpenType biasa yang dimuat lewat CoreText, tanpa kode.
+Tidak ada paket Swift pihak ketiga. Kompatibilitas iOS 18: Bravura adalah file OpenType biasa yang dimuat lewat CoreText, tanpa kode; bobot basic-pitch adalah file data biasa yang dihitung dengan Swift murni (memakai Accelerate bawaan iOS untuk perkalian matriks), tanpa Core ML atau runtime ML lain.
 
 ### Suara gitar
 
@@ -68,6 +69,7 @@ Lisensi diperiksa dari metadata PyPI. Paket ini berjalan di server Anda, tidak d
 | Kotlin stdlib, kotlinx.coroutines, kotlinx.serialization | Apache-2.0 | |
 | AndroidX (Core, Activity, Lifecycle), Jetpack Compose (UI, Material 3, Material Icons) | Apache-2.0 | Lewat Compose BOM 2024.12.01. |
 | Bravura | SIL OFL 1.1 | File yang sama dengan versi iOS (`res/font/bravura.otf`); teks lisensi dibundel di `assets/Bravura-OFL.txt` dan bisa dibuka di Settings. |
+| Bobot model basic-pitch (Spotify) | Apache-2.0 | File yang sama dengan versi iOS (dibaca dari folder Resources paket Swift saat build), dijalankan dengan Kotlin murni. |
 | Alat tes: JUnit 4, AndroidX Test, Compose UI Test | EPL-1.0 / Apache-2.0 | Hanya untuk tes, tidak masuk APK release. |
 
 Suara gitar di Android juga dibuat oleh synthesizer F WORD sendiri (port Kotlin), tanpa sampel.

@@ -191,7 +191,7 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
         if (granted) rec.start() else error = "F WORD needs the microphone to record. Allow it in Android Settings → Apps → F WORD → Permissions."
     }
     val pickLocal = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) run(if (source == AudioSourceKind.FULL_SONG) "Following the lead line… a full song takes a few seconds." else "Reading and transcribing the file…") {
+        if (uri != null) run(if (source == AudioSourceKind.FULL_SONG) "Finding the notes and following the lead line… about 10–30 seconds per minute of audio." else "Finding the notes…") {
             val d = AudioFileDecoder.decode(context, uri)
             TranscriptionService.onDevice(d.samples, d.sampleRate, options())
         }
@@ -213,8 +213,8 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
             }
         }
         Footnote(when (source) {
-            AudioSourceKind.GUITAR -> "One guitar line, one note at a time. Transcribed on this phone; works offline. Chords are not supported."
-            AudioSourceKind.VOICE -> "Hum, sing or whistle a melody. Transcribed on this phone and moved into the guitar's range."
+            AudioSourceKind.GUITAR -> "One guitar line. Notes are found on this phone by basic-pitch (Spotify's open note-detection model), offline. Ringing strings and overtones are cleaned up; chords become their strongest note."
+            AudioSourceKind.VOICE -> "Hum, sing or whistle a melody. Notes are found on this phone by basic-pitch and moved into the guitar's range."
             AudioSourceKind.FULL_SONG -> "A song or band recording with several instruments. F WORD follows the lead line (lead guitar) and ignores drums and bass as far as it can. Use it for songs you may use, e.g. for personal practice."
         })
         if (source == AudioSourceKind.FULL_SONG) {
@@ -231,7 +231,7 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
                     }
                     SmallLabel("Up to 25 MB by default (server setting). The file is sent to your F WORD server only. With Demucs the server separates a guitar stem, removes strummed chords and keeps the lead line; rhythm and lead guitar share that stem, so the lead is picked by register and loudness.")
                 } else {
-                    SmallLabel("On this phone, without uploading: drums are filtered out, bass is ignored and the strongest melodic line in the lead-guitar register is followed. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. Lead lines as low as the rhythm chords are often missed. The F WORD server is more accurate.")
+                    SmallLabel("On this phone, without uploading: basic-pitch finds every note in the mix, then F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. For songs like that, the F WORD server (stem separation) is more accurate.")
                 }
             }
         }

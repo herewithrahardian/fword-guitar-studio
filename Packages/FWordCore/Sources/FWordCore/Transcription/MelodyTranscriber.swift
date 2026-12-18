@@ -55,19 +55,38 @@ public enum TranscriptionError: Error, LocalizedError, Equatable {
     }
 }
 
-/// Audio → editable melody: pitch tracking, note segmentation, tempo and key estimation,
+/// How notes are found in a recording.
+public enum NoteDetector: String, CaseIterable, Codable, Sendable {
+    /// Spotify's basic-pitch network, on the device (see `BasicPitchModel`). The default.
+    case basicPitch
+    /// The earlier signal-processing detector (YIN pitch tracking), kept for comparison and as a
+    /// fallback if the network's weights cannot be loaded.
+    case classic
+}
+
+/// Audio → editable melody: note detection, tempo and key estimation,
 /// quantization to the rhythmic grid, octave fitting and fretboard mapping.
 public enum MelodyTranscriber {
 
     /// Full on-device transcription of a mono recording: a guitar, a voice, or a full band
-    /// (then the lead line in the guitar register is followed, see `LeadMelodyExtractor`).
-    public static func transcribe(samples: [Float], sampleRate: Double, options: TranscriptionOptions) throws -> TranscriptionResult {
-        let raw = detectNotes(samples: samples, sampleRate: sampleRate, source: options.source)
+    /// (then the lead line is followed, see `MelodyLineSelector`).
+    public static func transcribe(samples: [Float], sampleRate: Double, options: TranscriptionOptions,
+                                  detector: NoteDetector = .basicPitch) throws -> TranscriptionResult {
+        let raw = detectNotes(samples: samples, sampleRate: sampleRate, source: options.source, detector: detector)
         return try compose(raw, options: options, onDevice: true)
     }
 
-    /// Pitch tracking + segmentation only (seconds, no grid).
-    public static func detectNotes(samples: [Float], sampleRate: Double, source: AudioSourceKind) -> [RawNote] {
+    /// Note detection only (seconds, no grid).
+    public static func detectNotes(samples: [Float], sampleRate: Double, source: AudioSourceKind,
+                                   detector: NoteDetector = .basicPitch) -> [RawNote] {
+        if detector == .basicPitch, let analysis = try? BasicPitchTranscription.analyze(samples: samples, sampleRate: sampleRate, source: source) {
+            return BasicPitchTranscription.rawNotes(analysis.line)
+        }
+        return classicNotes(samples: samples, sampleRate: sampleRate, source: source)
+    }
+
+    /// The earlier detector: YIN pitch tracking (or the full-band salience tracker) + `NoteSegmenter`.
+    public static func classicNotes(samples: [Float], sampleRate: Double, source: AudioSourceKind) -> [RawNote] {
         let frames: [PitchFrame]
         if source == .fullSong {
             frames = LeadMelodyExtractor().analyze(normalized(samples), sampleRate: sampleRate)

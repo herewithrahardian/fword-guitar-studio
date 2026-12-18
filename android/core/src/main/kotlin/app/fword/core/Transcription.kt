@@ -386,12 +386,29 @@ sealed class TranscriptionError(message: String) : Exception(message) {
 }
 
 /** Audio → editable melody: pitch tracking, segmentation, tempo/key estimation, quantization, fretboard mapping. */
+/** How notes are found in a recording. */
+enum class NoteDetector {
+    /** Spotify's basic-pitch network on the device (BasicPitchModel). The default. */
+    BASIC_PITCH,
+    /** The earlier signal-processing detector (YIN pitch tracking), kept for comparison and as a fallback. */
+    CLASSIC,
+}
+
 object MelodyTranscriber {
-    fun transcribe(samples: FloatArray, sampleRate: Double, options: TranscriptionOptions): TranscriptionResult {
-        return compose(detectNotes(samples, sampleRate, options.source), options, onDevice = true)
+    fun transcribe(samples: FloatArray, sampleRate: Double, options: TranscriptionOptions, detector: NoteDetector = NoteDetector.BASIC_PITCH): TranscriptionResult {
+        return compose(detectNotes(samples, sampleRate, options.source, detector), options, onDevice = true)
     }
 
-    fun detectNotes(samples: FloatArray, sampleRate: Double, source: AudioSourceKind): List<RawNote> {
+    fun detectNotes(samples: FloatArray, sampleRate: Double, source: AudioSourceKind, detector: NoteDetector = NoteDetector.BASIC_PITCH): List<RawNote> {
+        if (detector == NoteDetector.BASIC_PITCH) {
+            val analysis = runCatching { BasicPitchTranscription.analyze(samples, sampleRate, source) }.getOrNull()
+            if (analysis != null) return BasicPitchTranscription.rawNotes(analysis.line)
+        }
+        return classicNotes(samples, sampleRate, source)
+    }
+
+    /** The earlier detector: YIN pitch tracking (or the full-band salience tracker) + NoteSegmenter. */
+    fun classicNotes(samples: FloatArray, sampleRate: Double, source: AudioSourceKind): List<RawNote> {
         // A full band: follow the lead line in the guitar register (LeadMelodyExtractor).
         if (source == AudioSourceKind.FULL_SONG) return NoteSegmenter(source).segment(LeadMelodyExtractor().analyze(normalized(samples), sampleRate))
         val tracker = PitchTracker()

@@ -115,8 +115,8 @@ struct AudioTranscribeView: View {
 
     private var sourceFooter: String {
         switch source {
-        case .guitar: "One guitar line, one note at a time. Transcribed on this iPhone; works offline. Chords are not supported."
-        case .voice: "Sing, hum or whistle a melody. Transcribed on this iPhone and moved into the guitar's range."
+        case .guitar: "One guitar line. Notes are found on this iPhone by basic-pitch (Spotify's open note-detection model), offline. Ringing strings and overtones are cleaned up; chords become their strongest note."
+        case .voice: "Sing, hum or whistle a melody. Notes are found on this iPhone by basic-pitch and moved into the guitar's range."
         case .fullSong: "A song or band recording with several instruments. F WORD follows the lead line (lead guitar) and ignores drums and bass as far as it can."
         }
     }
@@ -217,7 +217,7 @@ struct AudioTranscribeView: View {
             if fullSongOnServer {
                 Text("The file is uploaded to your F WORD server for this transcription only (up to 25 MB and 6 minutes). With Demucs installed the server separates a guitar stem, removes strummed chords and keeps the lead line. Rhythm and lead guitar share one stem, so the lead is picked by register and loudness. Links to YouTube, Instagram, TikTok or Spotify cannot be transcribed: those services do not allow downloading their audio.")
             } else {
-                Text("On this iPhone, without uploading: drums are filtered out, bass is ignored and the strongest melodic line in the lead-guitar register is followed. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. Lead lines that sit as low as the rhythm chords are often missed. For the most accurate result use the F WORD server.")
+                Text("On this iPhone, without uploading: basic-pitch finds every note in the mix, then F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. For songs like that, the F WORD server (stem separation) is more accurate.")
             }
         }
     }
@@ -283,7 +283,7 @@ struct AudioTranscribeView: View {
         let samples = recorder.samples()
         let rate = recorder.sampleRate
         let service = service
-        run(title: source == .voice ? "Sung Melody" : "Recorded Melody", message: "Listening to your recording…") { opts in
+        run(title: source == .voice ? "Sung Melody" : "Recorded Melody", message: "Finding the notes in your recording…") { opts in
             try await service.transcribeOnDevice(.samples(samples, sampleRate: rate), options: opts)
         }
     }
@@ -308,7 +308,7 @@ struct AudioTranscribeView: View {
                 try await service.transcribeOnServer(fileURL: copy, stem: stem, client: client, options: opts).0
             }
         } else {
-            run(title: title, message: source == .fullSong ? "Following the lead line… a full song takes a few seconds." : "Reading the audio file…", cleanup: copy) { opts in
+            run(title: title, message: source == .fullSong ? "Finding the notes and following the lead line… about 5–15 seconds per minute of audio." : "Finding the notes…", cleanup: copy) { opts in
                 try await service.transcribeOnDevice(.file(copy), options: opts)
             }
         }
