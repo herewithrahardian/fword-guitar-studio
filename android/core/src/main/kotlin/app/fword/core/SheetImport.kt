@@ -64,6 +64,9 @@ internal class SheetPartData(val id: String, val name: String, val program: Int?
     var keyMode: KeyMode? = null
     var time: TimeSignature? = null
     val marks = mutableListOf<Pair<Int, String>>()
+    /** Chord symbols (MusicXML `<harmony>`, or the chord track of an F WORD MIDI file). */
+    val chords = mutableListOf<Pair<Int, String>>()
+    var unreadableChords = 0
     val warnings = mutableListOf<String>()
     var skippedGrace = 0
     var skippedUnpitched = 0
@@ -86,6 +89,8 @@ internal class ParsedSheet(val format: SheetFormat) {
     var keyMode: KeyMode? = null
     var time: TimeSignature? = null
     val rehearsalMarks = mutableListOf<Pair<Int, String>>()
+    /** Chords that belong to no part (an F WORD MIDI chord track). */
+    val chords = mutableListOf<Pair<Int, String>>()
     var hasRepeats = false
     var timeChanges = 0
     var keyChanges = 0
@@ -144,6 +149,47 @@ internal object XmlTree {
 // MARK: - MusicXML
 
 internal object MusicXMLReader {
+    /** MusicXML kind values -> the app's chord suffixes. */
+    private val harmonySuffixes: Map<String, String> = mapOf(
+        "major-ninth" to "maj9", "augmented-ninth" to "9#5", "dominant-seventh" to "7", "major-minor" to "m(maj7)",
+        "Neapolitan" to "", "Italian" to "7", "French" to "7b5", "German" to "7", "Tristan" to "7b5", "pedal" to "", "none" to "",
+    ) + MusicXMLExporter.harmonyKinds.entries.associate { it.value to it.key }
+
+    /** A `<harmony>` element as a chord symbol the chord reader understands, or null. */
+    internal fun harmonySymbol(h: XNode, chromatic: Int): String? {
+        val root = h.child("root") ?: return null
+        val step = root.value("root-step") ?: return null
+        val kindNode = h.child("kind")
+        val kind = kindNode?.trimmedText ?: "major"
+        if (kind == "none") return null
+        fun name(step: String, alter: Double?): String? {
+            val pc = stepPC(step) ?: return null
+            val a = Math.round(alter ?: 0.0).toInt()
+            if (chromatic == 0) return step.uppercase() + if (a > 0) "#".repeat(a) else "b".repeat(-a)
+            return PitchSpeller.name(pc + a + chromatic, a < 0)
+        }
+        val rootName = name(step, root.double("root-alter")) ?: return null
+        var bass = ""
+        h.child("bass")?.let { b -> b.value("bass-step")?.let { bs -> name(bs, b.double("bass-alter"))?.let { bass = "/$it" } } }
+        val candidates = mutableListOf<String>()
+        val text = kindNode?.attributes?.get("text")?.trim()
+        if (!text.isNullOrEmpty() && kindNode.attributes["use-symbols"] != "yes") candidates += rootName + text + bass
+        var suffix = harmonySuffixes[kind] ?: ""
+        for (d in h.all("degree")) {
+            val v = d.int("degree-value") ?: continue
+            val type = d.value("degree-type") ?: continue
+            val alter = Math.round(d.double("degree-alter") ?: 0.0).toInt()
+            val acc = if (alter > 0) "#" else if (alter < 0) "b" else ""
+            when (type) {
+                "add" -> suffix += if (alter == 0) "add$v" else "$acc$v"
+                "alter" -> suffix += "$acc$v"
+            }
+        }
+        candidates += rootName + suffix + bass
+        for (c in candidates) ChordInfo.of(c)?.let { return it.symbol }
+        return null
+    }
+
     private fun stepPC(step: String): Int? = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)[step.uppercase()]
 
     fun read(data: ByteArray, format: SheetFormat): ParsedSheet {
@@ -196,6 +242,7 @@ internal object MusicXMLReader {
             val local = mutableListOf<Local>()
             val localMarks = mutableListOf<Triple<Int, Int, String>>()
             val localTempos = mutableListOf<Triple<Int, Int, Double>>()
+            val localChords = mutableListOf<Triple<Int, Int, String>>()
 
             for (el in measure.children) {
                 when (el.name) {
@@ -277,6 +324,10 @@ internal object MusicXMLReader {
                         el.child("sound")?.attributes?.get("tempo")?.toDoubleOrNull()?.takeIf { it > 0 }?.let { localTempos += Triple(cursor, divisions, it) }
                     }
                     "sound" -> el.attributes["tempo"]?.toDoubleOrNull()?.takeIf { it > 0 }?.let { localTempos += Triple(cursor, divisions, it) }
+                    "harmony" -> {
+                        val symbol = harmonySymbol(el, chromatic)
+                        if (symbol != null) localChords += Triple(maxOf(0, cursor + (el.int("offset") ?: 0)), divisions, symbol) else p.unreadableChords++
+                    }
                     "barline" -> if (el.child("repeat")?.attributes?.get("direction") == "backward" || el.has("ending")) sheet.hasRepeats = true
                 }
             }
@@ -307,6 +358,10 @@ internal object MusicXMLReader {
                 p.events += ev
             }
             for ((c, div, label) in localMarks) p.marks += (measureStartTicks + shift + c * Ticks.PER_QUARTER / div) to label
+            for ((c, div, symbol) in localChords) {
+                val t = measureStartTicks + shift + c * Ticks.PER_QUARTER / div
+                p.chords += (t / g * g) to symbol
+            }
             if (isFirstPart || !tempoSeen) {
                 for ((c, div, bpm) in localTempos) sheet.tempos += (measureStartTicks + shift + c * Ticks.PER_QUARTER / div) to bpm
             }
@@ -419,6 +474,7 @@ internal object MIDIReader {
         val times = mutableListOf<Pair<Int, TimeSignature>>()
         val keys = mutableListOf<Triple<Int, Int, KeyMode>>()
         val marks = mutableListOf<Pair<Int, String>>()
+        val texts = HashMap<Int, MutableList<Pair<Int, String>>>()
         var drums = 0
 
         for (t in 0 until trackCount) {
@@ -445,6 +501,7 @@ internal object MIDIReader {
                         when {
                             type == 0x03 -> trackNames[t] = String(payload, Charsets.UTF_8).trim()
                             type == 0x06 -> marks += tick to String(payload, Charsets.UTF_8)
+                            type == 0x01 -> texts.getOrPut(t) { mutableListOf() } += tick to String(payload, Charsets.UTF_8)
                             type == 0x51 && l == 3 -> {
                                 val us = ((payload[0].toInt() and 0xFF) shl 16) or ((payload[1].toInt() and 0xFF) shl 8) or (payload[2].toInt() and 0xFF)
                                 if (us > 0) tempos += tick to 60_000_000.0 / us
@@ -483,6 +540,17 @@ internal object MIDIReader {
             r.pos = end
         }
 
+        // An F WORD chord track (named "Chords", one text event per chord symbol) becomes the
+        // chord track again instead of a part.
+        val chordTicks = mutableListOf<Pair<Int, String>>()
+        for ((t, name) in trackNames) {
+            if (name != MIDIExporter.CHORD_TRACK_NAME) continue
+            val symbols = (texts[t] ?: emptyList()).mapNotNull { e -> ChordInfo.of(e.second)?.let { e.first to it.symbol } }
+            if (symbols.isEmpty()) continue
+            chordTicks += symbols
+            notes.keys.removeAll { it.track == t }
+        }
+
         val all = notes.values.flatten()
         fun scaled(t: Int) = t.toDouble() * Ticks.PER_QUARTER / ppq
         var grid = CompositionValidator.GRID_TICKS
@@ -518,6 +586,8 @@ internal object MIDIReader {
         sortedKeys.firstOrNull()?.let { sheet.keyFifths = it.second.coerceIn(-7, 7); sheet.keyMode = it.third }
         sheet.keyChanges = maxOf(0, sortedKeys.map { it.second }.toSet().size - 1)
         sheet.rehearsalMarks += marks.map { toTicks(it.first) to it.second }
+        val g = CompositionValidator.GRID_TICKS
+        sheet.chords += chordTicks.sortedBy { it.first }.map { toTicks(it.first) / g * g to it.second }
         val first = trackNames[0]
         sheet.title = if (first != null && notes.keys.none { it.track == 0 }) first.replace("F WORD – ", "").ifBlank { null } else null
         return sheet
@@ -808,7 +878,28 @@ object SheetImporter {
             if (end > m.first) sections += SongSection(kind = m.second, startBar = m.first, barCount = end - m.first)
         }
 
-        // 10. Fingering.
+        // 10. Chords: from this part, else from the first part that has them.
+        val chordSource = if (part.chords.isNotEmpty()) part else sheet.parts.firstOrNull { it.chords.isNotEmpty() } ?: part
+        val total = barCount * mt
+        val rawChords = if (chordSource.chords.isEmpty()) sheet.chords else chordSource.chords
+        val starts = rawChords.filter { it.first < total }.sortedBy { it.first }
+        val chordEvents = mutableListOf<ChordEvent>()
+        for ((i, ch) in starts.withIndex()) {
+            val end = if (i + 1 < starts.size) starts[i + 1].first else total
+            val last = chordEvents.lastOrNull()
+            if (last != null && last.symbol == ch.second && last.end == ch.first) {
+                chordEvents[chordEvents.size - 1] = last.copy(duration = end - last.start)
+            } else if (end > ch.first) {
+                chordEvents += ChordEvent(start = ch.first, duration = end - ch.first, symbol = ch.second)
+            }
+        }
+        val chords = tidyChords(chordEvents, total)
+        if (chordSource.unreadableChords > 0) {
+            val n = chordSource.unreadableChords
+            warnings += "${if (n == 1) "1 chord symbol" else "$n chord symbols"} couldn't be read and ${if (n == 1) "was" else "were"} left out."
+        }
+
+        // 11. Fingering.
         val mapper = FretboardMapper(tuning, capo, maxFret, difficulty)
         val mapped = mapper.map(notes, 60.0 / tempo / Ticks.PER_QUARTER, keepingValidPositions = true)
         notes = mapped.notes
@@ -840,7 +931,7 @@ object SheetImporter {
             title = title, genre = Genre.POP, mood = Mood.EMOTIONAL, style = MelodyStyle.MAIN_MELODY, key = key,
             scale = if (key.mode == KeyMode.MINOR) ScaleType.MINOR else ScaleType.MAJOR, tempo = tempo, timeSignature = time,
             barCount = barCount, difficulty = difficulty, guitarType = guitarType, tuning = tuning, capo = capo,
-            sections = sections, notes = notes, source = GenerationSource.Imported(sheet.format), sourceDetail = detail,
+            sections = sections, notes = notes, source = GenerationSource.Imported(sheet.format), sourceDetail = detail, chords = chords,
         )
         val report = CompositionValidator().validate(composition)
         if (!report.isValid) throw SheetImportError.malformed("The file could not be turned into a playable melody: ${report.errors.firstOrNull()?.message ?: "unknown problem"}.")

@@ -407,6 +407,8 @@ data class Composition(
     val source: GenerationSource,
     val sourceDetail: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    /** The chord track: sorted by start, non-overlapping. Songs saved before it existed have none. */
+    val chords: List<ChordEvent> = emptyList(),
 ) {
     val totalTicks: Int get() = barCount * timeSignature.measureTicks
     val maxFret: Int get() = minOf(guitarType.fretCount, difficulty.maxFret + 3)
@@ -422,6 +424,7 @@ data class Composition(
         createdAt = System.currentTimeMillis(),
         notes = notes.map { it.copy(id = newID()) },
         sections = sections.map { it.copy(id = newID()) },
+        chords = chords.map { it.copy(id = newID()) },
     )
 
     fun toJson(): String = FWordJson.encodeToString(serializer(), this)
@@ -482,6 +485,8 @@ data class GenerationRequest(
     val seed: Long? = null,
     /** Optional phrasing preset (null = the generator's own phrasing). */
     val influence: PlayerInfluence? = null,
+    /** Chords from the chord pad; null = the generator picks them from the mood and style. */
+    val chordProgression: ChordProgression? = null,
 ) {
     companion object {
         val tempoRange = 40..220
@@ -496,6 +501,11 @@ data class GenerationRequest(
         if (!timeSignature.isValid) throw Problem("Unsupported time signature.")
         if (!tuning.isValid) throw Problem("The custom tuning must have 6 ascending strings.")
         if (capo !in 0..12) throw Problem("Capo $capo is outside 0–12.")
+        chordProgression?.let { p ->
+            if (p.symbols.size !in ChordProgression.lengthRange) throw Problem("A chord progression has 1–16 chords (this one has ${p.symbols.size}).")
+            if (p.barsPerChord !in ChordProgression.barsPerChordRange) throw Problem("Each chord lasts 1–4 bars (not ${p.barsPerChord}).")
+            p.symbols.firstOrNull { ChordInfo.of(it) == null }?.let { throw Problem("“$it” is not a chord symbol the app can read.") }
+        }
     }
 }
 

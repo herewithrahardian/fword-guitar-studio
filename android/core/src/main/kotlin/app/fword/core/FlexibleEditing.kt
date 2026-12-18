@@ -232,7 +232,7 @@ fun CompositionEditor.insertBars(bar: Int, count: Int = 1) {
                 else -> s
             }
         }
-        d.c = d.c.copy(sections = sections, barCount = d.c.barCount + count)
+        d.c = d.c.copy(sections = sections, barCount = d.c.barCount + count, chords = chordsAfterInserting(d.c.chords, at, shift))
     }
 }
 
@@ -258,7 +258,7 @@ fun CompositionEditor.deleteBars(bars: IntRange) {
             val end = mapEnd(s.endBar)
             if (end > start) s.copy(startBar = start, barCount = end - start) else null
         }
-        d.c = d.c.copy(sections = sections, barCount = d.c.barCount - n)
+        d.c = d.c.copy(sections = sections, barCount = d.c.barCount - n, chords = chordsAfterDeleting(d.c.chords, a, b))
         for (i in d.notes.indices) CompositionEditor.sanitizeTechnique(d.notes, i)
     }
 }
@@ -266,10 +266,37 @@ fun CompositionEditor.deleteBars(bars: IntRange) {
 /** Repeats bars straight after themselves (one undo step). */
 fun CompositionEditor.duplicateBars(bars: IntRange): List<String> {
     val clip = copyBars(bars)
+    val mt = composition.timeSignature.measureTicks
+    val a = bars.first * mt
+    val b = (bars.last + 1) * mt
+    // The chords of the copied bars (cut to them) come along.
+    val chordCopies = composition.chords.mapNotNull { ch ->
+        val s = maxOf(ch.start, a)
+        val e = min(ch.end, b)
+        if (e > s) ChordEvent(start = s - a + b, duration = e - s, symbol = ch.symbol) else null
+    }
     beginGroup()
     try {
         insertBars(bars.last + 1, bars.last - bars.first + 1)
-        return paste(clip, (bars.last + 1) * composition.timeSignature.measureTicks)
+        val ids = paste(clip, b)
+        if (chordCopies.isNotEmpty()) {
+            commit { d ->
+                val length = b - a
+                // Inserting stretched a chord that crossed the insertion point over the new bars:
+                // split it around them so the copies fit in between.
+                val kept = mutableListOf<ChordEvent>()
+                for (ch in d.c.chords) {
+                    if (ch.start < b && ch.end > b + length) {
+                        kept += ChordEvent(start = ch.start, duration = b - ch.start, symbol = ch.symbol)
+                        kept += ChordEvent(start = b + length, duration = ch.end - b - length, symbol = ch.symbol)
+                    } else if (!(ch.start >= b && ch.start < b + length)) {
+                        kept += ch
+                    }
+                }
+                d.c = d.c.copy(chords = tidyChords(kept + chordCopies, d.c.totalTicks))
+            }
+        }
+        return ids
     } finally {
         endGroup()
     }
@@ -285,9 +312,12 @@ fun CompositionEditor.setKey(key: MusicKey, scale: ScaleType, transposeNotes: Bo
     var interval = mod12(key.tonic - composition.key.tonic)
     if (interval > 6) interval -= 12
     var warnings = emptyList<String>()
+    val oldKey = composition.key
     commit { d ->
         d.c = d.c.copy(key = key, scale = scale)
         if (!transposeNotes || interval == 0) return@commit
+        val cache = ChordInfo.Cache()
+        d.c = d.c.copy(chords = d.c.chords.map { ch -> cache.info(ch.symbol)?.let { ch.copy(symbol = it.transposed(oldKey, key)) } ?: ch })
         val m = FretboardMapper(d.c)
         for (i in d.notes.indices) {
             val x = d.notes[i]
@@ -320,6 +350,7 @@ fun CompositionEditor.setTimeSignature(ts: TimeSignature) {
             if (end > start) { lastEnd = end; s.copy(startBar = start, barCount = end - start) } else null
         }
         d.c = d.c.copy(timeSignature = ts, barCount = bars, sections = sections)
+        d.c = d.c.copy(chords = tidyChords(d.c.chords, d.c.totalTicks))
     }
 }
 

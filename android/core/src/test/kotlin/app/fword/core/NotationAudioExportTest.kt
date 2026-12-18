@@ -125,7 +125,13 @@ class ExportTest {
         tempo = 88, bars = bars, difficulty = Difficulty.ADVANCED, seed = seed)).composition
 
     @Test fun midiRoundTrip() {
-        val c = song()
+        val generated = song()
+        assertTrue(generated.chords.isNotEmpty(), "generated songs have a chord track")
+        val withChords = MIDIFileSummary(MIDIExporter.export(generated))
+        assertEquals(3, withChords.trackCount)
+        assertEquals(listOf(generated.guitarType.generalMIDIProgram, 89), withChords.programs)
+        // The guitar track alone (chord track tested in ChordTrackTest).
+        val c = generated.copy(chords = emptyList())
         val m = MIDIFileSummary(MIDIExporter.export(c))
         assertEquals(1, m.format); assertEquals(2, m.trackCount); assertEquals(480, m.division)
         assertEquals(60_000_000 / 88, m.tempoMicroseconds)

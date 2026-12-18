@@ -23,7 +23,7 @@ class LocalMelodyGenerator {
         val ctx = GenContext(request)
 
         val sections = SectionPlanner.plan(request.bars, request.style)
-        val chords = Harmony.chordsPerBar(request, sections, rng)
+        val chords = Harmony.chordsPerBar(request, sections, ctx.poolScale.type)
 
         val notes = mutableListOf<NoteEvent>()
         val motifs = mutableMapOf<SectionKind, Phrase>()
@@ -68,6 +68,7 @@ class LocalMelodyGenerator {
             tempo = request.tempo, timeSignature = request.timeSignature, barCount = request.bars,
             difficulty = request.difficulty, guitarType = request.guitarType, tuning = request.tuning, capo = request.capo,
             sections = sections, notes = notes, source = GenerationSource.LocalAlgorithmic(seed),
+            chords = ChordPad.mergeBars(chords.map { it.symbol }, request.timeSignature),
         )
         val mapped = FretboardMapper(composition).map(composition.notes, composition.secondsPerTick)
         composition = composition.copy(notes = mapped.notes)
@@ -77,6 +78,30 @@ class LocalMelodyGenerator {
         if (report.errors.isNotEmpty()) throw ValidationFailure(report.errors)
         return GenerationResult(composition, warnings)
     }
+
+    companion object {
+        /**
+         * The chords a request will be generated over: the user's progression laid over the bars, or
+         * the progression the generator picks for the mood and style ("Auto"). The chord pad shows this.
+         */
+        fun plannedChords(request: GenerationRequest): List<ChordEvent> {
+            val r = request.copy(bars = request.bars.coerceIn(GenerationRequest.barRange))
+            val sections = SectionPlanner.plan(r.bars, r.style)
+            return ChordPad.mergeBars(Harmony.chordsPerBar(r, sections, r.scale).map { it.symbol }, r.timeSignature)
+        }
+    }
+}
+
+/** The chord of one bar as the generator uses it. */
+internal class HarmonyBar(
+    val symbol: String,
+    val root: Int,
+    /** Pitch classes (absolute, 0-11) the melody aims for on strong beats. */
+    val tones: Set<Int>,
+    /** Only for chords the user chose: the scale fitted to the chord. Null for the generator's own chords. */
+    val chordScale: ChordScale?,
+) {
+    operator fun contains(pc: Int) = pc in tones
 }
 
 internal data class PhraseEvent(val start: Int, val duration: Int, val isRest: Boolean, var pitch: Int, val strong: Boolean)
@@ -113,17 +138,27 @@ internal object SectionPlanner {
 }
 
 internal object Harmony {
-    fun chordsPerBar(request: GenerationRequest, sections: List<SongSection>, rng: SeededRandom): List<Set<Int>> {
+    /** The chord for each bar. */
+    fun chordsPerBar(request: GenerationRequest, sections: List<SongSection>, poolScale: ScaleType): List<HarmonyBar> {
         val tonic = request.key.tonic
+        val prog = request.chordProgression
+        if (prog != null && prog.symbols.isNotEmpty()) {
+            val cache = ChordInfo.Cache()
+            val span = maxOf(1, prog.barsPerChord)
+            return (0 until request.bars).map { bar ->
+                val symbol = prog.symbols[(bar / span) % prog.symbols.size]
+                val info = cache.info(symbol) ?: return@map HarmonyBar(symbol, tonic, setOf(tonic), null)
+                HarmonyBar(info.symbol, info.root, info.pitchClasses, ChordScale(info, request.key, poolScale))
+            }
+        }
         val blues = request.genre == Genre.BLUES || request.style == MelodyStyle.BLUES_LICKS
-        val result = mutableListOf<Set<Int>>()
+        val result = mutableListOf<HarmonyBar>()
+        // The melody aims for root, 5th and b7: the blues lead plays both the minor and major 3rd.
+        fun dominant(root: Int) = HarmonyBar(ChordSpelling.rootName(root, request.key) + "7", root, setOf(root, (root + 7) % 12, (root + 10) % 12), null)
         if (blues) {
             val twelveBar = intArrayOf(0, 5, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7)
-            for (bar in 0 until request.bars) {
-                val root = (tonic + twelveBar[bar % 12]) % 12
-                result += setOf(root, (root + 7) % 12, (root + 10) % 12)
-            }
-            if (request.bars > 0) result[request.bars - 1] = setOf(tonic, (tonic + 7) % 12, (tonic + 10) % 12)
+            for (bar in 0 until request.bars) result += dominant((tonic + twelveBar[bar % 12]) % 12)
+            if (request.bars > 0) result[request.bars - 1] = dominant(tonic)
             return result
         }
         val diatonic = if (request.scale.intervals.size == 7) request.scale.intervals
@@ -131,10 +166,13 @@ internal object Harmony {
         // In natural minor the dominant (V) borrows the raised seventh from harmonic minor, the
         // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v.
         val raisedSeventh = request.key.mode == KeyMode.MINOR && request.scale == ScaleType.MINOR
-        fun triad(degree: Int): Set<Int> {
+        fun triad(degree: Int): HarmonyBar {
             val chord = setOf(diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]).map { (tonic + it) % 12 }.toMutableSet()
             if (raisedSeventh && degree % 7 == 4) { chord.remove((tonic + 10) % 12); chord.add((tonic + 11) % 12) }
-            return chord
+            val root = (tonic + diatonic[degree % 7]) % 12
+            val quality = ChordPad.qualitySuffix(if ((root + 4) % 12 in chord) 4 else 3,
+                if ((root + 7) % 12 in chord) 7 else if ((root + 6) % 12 in chord) 6 else 8, null)
+            return HarmonyBar(ChordSpelling.degreeName(root, degree % 7, request.key) + quality, root, chord, null)
         }
         val mode = request.key.mode
         val verse = if (mode == KeyMode.MAJOR) when (request.mood) {
@@ -283,15 +321,17 @@ internal class GenContext(val request: GenerationRequest) {
      * over a dominant with a raised seventh, the flat seventh becomes the leading tone and the flat
      * sixth (which would make an augmented second with it) drops to the fifth.
      */
-    fun fit(pitch: Int, chord: Set<Int>): Int {
+    fun fit(pitch: Int, chord: HarmonyBar): Int {
         val tonic = request.key.tonic
         val leading = (tonic + 11) % 12
-        if (leading !in chord || poolScale.contains(leading)) return pitch
-        return when (mod12(pitch - tonic)) {
-            10 -> pitch + 1
-            8 -> pitch - 1
-            else -> pitch
+        if (leading in chord && !poolScale.contains(leading)) {
+            when (mod12(pitch - tonic)) {
+                10 -> return pitch + 1
+                8 -> return pitch - 1
+            }
         }
+        // A chord the user chose may borrow notes from outside the key: use its version of the scale note.
+        return chord.chordScale?.fit(pitch) ?: pitch
     }
 
     class Cell(val durations: List<Int>, val minDifficulty: Difficulty = Difficulty.BEGINNER, val styles: Set<MelodyStyle>? = null, val genres: Set<Genre>? = null) {
@@ -373,9 +413,26 @@ internal class GenContext(val request: GenerationRequest) {
         return pool.indices.filter { isCore(it) }.ifEmpty { pool.indices.toList() }
     }
 
+    /** Pool notes that are tones of the bar's chord (after fitting the scale to the chord). */
+    fun chordIndices(bar: HarmonyBar): List<Int> {
+        val cs = bar.chordScale ?: return chordIndices(bar.tones)
+        val tones = pool.indices.filter { mod12(cs.fit(pool[it])) in bar.tones }
+        val core = tones.filter { isCore(it) }
+        if (core.isNotEmpty()) return core
+        if (tones.isNotEmpty()) return tones
+        return chordIndices(bar.tones)
+    }
+
+    /** Where a phrase that ends a section lands: the tonic, or (over a chosen chord without the tonic) the chord's root. */
+    fun endTargets(bar: HarmonyBar): List<Int> {
+        if (bar.chordScale == null || request.key.tonic in bar.tones) return chordIndices(setOf(request.key.tonic))
+        val roots = chordIndices(bar).filter { mod12(fit(pool[it], bar)) == bar.root }
+        return roots.ifEmpty { chordIndices(bar) }
+    }
+
     fun nearest(candidates: List<Int>, idx: Int): Int = candidates.minByOrNull { abs(it - idx) } ?: idx
 
-    fun makePhrase(bars: Int, chords: List<Set<Int>>, section: SectionKind, startIndex: Int, endsSection: Boolean, endsSong: Boolean, rng: SeededRandom): Phrase {
+    fun makePhrase(bars: Int, chords: List<HarmonyBar>, section: SectionKind, startIndex: Int, endsSection: Boolean, endsSong: Boolean, rng: SeededRandom): Phrase {
         val rhythm = makeRhythm(bars, rng)
         val noteCount = rhythm.count { !it.isRest }
         var idx = startIndex
@@ -426,7 +483,7 @@ internal class GenContext(val request: GenerationRequest) {
             if (r != null && !isLastNote) {
                 idx = settle(idx + r, r)
             } else if (isLastNote) {
-                val targets = if (endsSong || (endsSection && rng.chance(0.6))) chordIndices(setOf(request.key.tonic)) else chord
+                val targets = if (endsSong || (endsSection && rng.chance(0.6))) endTargets(chords[bar]) else chord
                 val moving = targets.filter { it != idx && abs(it - idx) <= 4 }
                 idx = if (moving.isEmpty()) nearest(targets, idx) else nearest(moving, idx + dir)
             } else if (runPattern != null) {
@@ -466,7 +523,7 @@ internal class GenContext(val request: GenerationRequest) {
         return Phrase(bars, events)
     }
 
-    fun vary(base: Phrase, chords: List<Set<Int>>, endsSection: Boolean, endsSong: Boolean, amount: Double, rng: SeededRandom, shift: Int = 0): Phrase {
+    fun vary(base: Phrase, chords: List<HarmonyBar>, endsSection: Boolean, endsSong: Boolean, amount: Double, rng: SeededRandom, shift: Int = 0): Phrase {
         val events = base.events.map { it.copy() }
         val noteIdx = events.indices.filter { !events[it].isRest }
         val tailStart = (noteIdx.size * (1 - amount)).toInt()
@@ -481,7 +538,7 @@ internal class GenContext(val request: GenerationRequest) {
                 if (abs(c - idx) <= 2) idx = c
             }
             if (n == noteIdx.size - 1) {
-                idx = if (endsSong || endsSection) nearest(chordIndices(setOf(request.key.tonic)), idx) else nearest(chord, idx)
+                idx = if (endsSong || endsSection) nearest(endTargets(chords[bar]), idx) else nearest(chord, idx)
             }
             idx = min(pool.size - 1, max(0, idx))
             if (!isCore(idx)) {
@@ -499,7 +556,7 @@ internal class GenContext(val request: GenerationRequest) {
      * Chromatic approach: a short off-beat note a whole step or minor third below a chord tone on the
      * next beat becomes the semitone below it (a common pop/rock/jazz/blues lead device).
      */
-    fun applyApproachTones(notes: MutableList<NoteEvent>, chords: List<Set<Int>>, rng: SeededRandom) {
+    fun applyApproachTones(notes: MutableList<NoteEvent>, chords: List<HarmonyBar>, rng: SeededRandom) {
         if (request.difficulty == Difficulty.BEGINNER || notes.size < 2 || chords.isEmpty()) return
         if (profile.enclosure > 0) applyEnclosures(notes, chords, rng)
         val p = profile.approach ?: when (request.genre) {
@@ -514,6 +571,9 @@ internal class GenContext(val request: GenerationRequest) {
             val chord = chords[min(chords.size - 1, cur.start / ts.measureTicks)]
             if (mod12(cur.pitch) !in chord || !rng.chance(p)) continue
             if (i >= 2 && notes[i - 2].pitch == cur.pitch - 1) continue
+            // Over a chord the user chose, the approach note must not bring back a note that chord changes.
+            val under = chords[min(chords.size - 1, prev.start / ts.measureTicks)]
+            if (under.chordScale?.alterations?.containsKey(mod12(cur.pitch - 1)) == true) continue
             notes[i - 1] = prev.copy(pitch = cur.pitch - 1)
         }
     }
@@ -522,7 +582,7 @@ internal class GenContext(val request: GenerationRequest) {
      * Enclosure: two short off-beat notes before a chord tone on the beat become the scale note above
      * the target and then the semitone below it (a jazz / gospel / neo-soul device).
      */
-    fun applyEnclosures(notes: MutableList<NoteEvent>, chords: List<Set<Int>>, rng: SeededRandom) {
+    fun applyEnclosures(notes: MutableList<NoteEvent>, chords: List<HarmonyBar>, rng: SeededRandom) {
         if (notes.size <= 2) return
         for (i in 2 until notes.size) {
             val a = notes[i - 2]; val b = notes[i - 1]; val cur = notes[i]
@@ -530,7 +590,12 @@ internal class GenContext(val request: GenerationRequest) {
                 a.duration > Ticks.EIGHTH || b.duration > Ticks.EIGHTH || a.technique != Technique.NORMAL || b.technique != Technique.NORMAL) continue
             val chord = chords[min(chords.size - 1, cur.start / ts.measureTicks)]
             if (mod12(cur.pitch) !in chord || !rng.chance(profile.enclosure)) continue
-            val above = listOf(cur.pitch + 1, cur.pitch + 2).firstOrNull { scale.contains(it) } ?: continue
+            val under = chords[min(chords.size - 1, a.start / ts.measureTicks)]
+            val above = listOf(cur.pitch + 1, cur.pitch + 2).firstOrNull {
+                scale.contains(it) && chord.chordScale?.alterations?.containsKey(mod12(it)) != true &&
+                    under.chordScale?.alterations?.containsKey(mod12(it)) != true
+            } ?: continue
+            if (under.chordScale?.alterations?.containsKey(mod12(cur.pitch - 1)) == true) continue
             notes[i - 2] = a.copy(pitch = above)
             notes[i - 1] = b.copy(pitch = cur.pitch - 1)
         }

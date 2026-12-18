@@ -273,7 +273,9 @@ object AIContract {
     @Serializable data class RangeDTO(val lowestMidi: Int, val highestMidi: Int)
     @Serializable data class SectionDTO(val name: String, val startBar: Int, val bars: Int)
     @Serializable data class NoteDTO(val pitchMidi: Int, val startBeat: Double, val durationBeats: Double, val velocity: Int, val technique: String, val bendSemitones: Double? = null)
-    @Serializable data class Song(val title: String, val genre: String, val key: KeyDTO, val scale: String, val bpm: Int, val timeSignature: TimeSignatureDTO, val bars: Int, val sections: List<SectionDTO>, val notes: List<NoteDTO>)
+    @Serializable data class ChordDTO(val symbol: String, val startBeat: Double, val durationBeats: Double)
+    /** [chords]: the chords the melody is written over (absent from older servers). */
+    @Serializable data class Song(val title: String, val genre: String, val key: KeyDTO, val scale: String, val bpm: Int, val timeSignature: TimeSignatureDTO, val bars: Int, val sections: List<SectionDTO>, val notes: List<NoteDTO>, val chords: List<ChordDTO>? = null)
     @Serializable data class Response(val song: Song, val model: String, val contractVersion: Int)
 
     @Serializable
@@ -283,13 +285,19 @@ object AIContract {
         val tuning: TuningDTO, val capo: Int, val playableRange: RangeDTO,
         /** Optional phrasing preset id. The server keeps its own description; no player name is sent. */
         val influence: String? = null,
+        /** Chords the user chose on the chord pad, laid over the bars. Null = the AI chooses. */
+        val chords: List<ChordDTO>? = null,
     ) {
         companion object {
             fun from(r: GenerationRequest): Request {
                 val m = FretboardMapper(r.tuning, r.capo, min(r.guitarType.fretCount, r.difficulty.maxFret), r.difficulty)
+                val chords = r.chordProgression?.takeIf { it.symbols.isNotEmpty() }?.let { p ->
+                    ChordPad.layout(p.symbols, p.barsPerChord, r.bars, r.timeSignature)
+                        .map { ChordDTO(it.symbol, Ticks.toBeats(it.start), Ticks.toBeats(it.duration)) }
+                }
                 return Request(VERSION, r.genre.raw, r.mood.raw, r.style.raw, KeyDTO(r.key.tonicName, r.key.mode.raw), r.scale.raw,
                     r.tempo, TimeSignatureDTO(r.timeSignature.beats, r.timeSignature.beatUnit), r.bars, r.difficulty.raw, r.guitarType.raw,
-                    TuningDTO(r.tuning.name, r.tuning.openStrings), r.capo, RangeDTO(m.lowestPitch, m.highestPitch), r.influence?.raw)
+                    TuningDTO(r.tuning.name, r.tuning.openStrings), r.capo, RangeDTO(m.lowestPitch, m.highestPitch), r.influence?.raw, chords)
             }
         }
     }
@@ -357,6 +365,22 @@ object AIContract {
             difficulty = request.difficulty, guitarType = request.guitarType, tuning = request.tuning, capo = request.capo,
             sections = sections, notes = mono, source = GenerationSource.CloudAI(response.model),
         )
+        val progression = request.chordProgression
+        if (progression != null && progression.symbols.isNotEmpty()) {
+            // The user's chords stay authoritative.
+            comp = comp.copy(chords = ChordPad.layout(progression.symbols, progression.barsPerChord, song.bars, ts))
+        } else if (song.chords != null) {
+            val cache = ChordInfo.Cache()
+            val eighth = Ticks.QUARTER / 2
+            val events = song.chords.mapNotNull { d ->
+                val info = cache.info(d.symbol) ?: return@mapNotNull null
+                val start = Math.round(Ticks.fromBeats(d.startBeat).toDouble() / eighth).toInt() * eighth
+                val length = max(eighth, Math.round(Ticks.fromBeats(d.durationBeats).toDouble() / eighth).toInt() * eighth)
+                if (start >= 0) ChordEvent(start = start, duration = length, symbol = info.symbol) else null
+            }
+            comp = comp.copy(chords = tidyChords(events, totalTicks))
+            if (events.size < song.chords.size) warnings += "${song.chords.size - events.size} chord symbol(s) from the AI could not be read and were left out."
+        }
         val mapped = FretboardMapper(comp).map(comp.notes, comp.secondsPerTick)
         comp = comp.copy(notes = mapped.notes)
         warnings += mapped.warnings.map { it.message }
@@ -371,5 +395,6 @@ object AIContract {
         TimeSignatureDTO(c.timeSignature.beats, c.timeSignature.beatUnit), c.barCount,
         c.sections.map { SectionDTO(it.kind.raw, it.startBar, it.barCount) },
         c.notes.map { NoteDTO(it.pitch, Ticks.toBeats(it.start), Ticks.toBeats(it.duration), it.velocity, it.technique.raw, it.bendSemitones) },
+        c.chords.map { ChordDTO(it.symbol, Ticks.toBeats(it.start), Ticks.toBeats(it.duration)) },
     )
 }

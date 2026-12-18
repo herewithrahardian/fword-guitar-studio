@@ -15,6 +15,8 @@ import kotlin.math.min
  */
 object MIDIExporter {
     const val TICKS_PER_QUARTER = 480
+    /** Name of the chord track; the MIDI reader turns a track with this name back into chords. */
+    const val CHORD_TRACK_NAME = "Chords"
     private const val BEND_RANGE = 4.0
 
     private class TrackWriter {
@@ -101,11 +103,38 @@ object MIDIExporter {
         track.event((notes.lastOrNull()?.end ?: 0) * scale, pitchBend(ch, 0.0))
         track.meta(max(c.totalTicks * scale, track.lastTick), 0x2F, ByteArray(0))
 
+        val tracks = mutableListOf(conductor, track)
+        if (c.chords.isNotEmpty()) {
+            // A soft pad (General MIDI program 90, warm pad) with each chord symbol as a text event.
+            val pad = TrackWriter()
+            val pch = 1
+            pad.meta(0, 0x03, CHORD_TRACK_NAME.toByteArray())
+            pad.event(0, bytes(0xC0 or pch, 89))
+            val cache = ChordInfo.Cache()
+            var previous: List<Int>? = null
+            class PadEv(val tick: Int, val order: Int, val text: String?, val b: ByteArray)
+            val all = mutableListOf<PadEv>()
+            for (chord in c.chords.sortedBy { it.start }) {
+                val info = cache.info(chord.symbol) ?: continue
+                val voicing = PadVoicer.voice(info, previous)
+                previous = voicing
+                all += PadEv(chord.start * scale, 2, info.symbol, ByteArray(0))
+                for (p in voicing) {
+                    all += PadEv(chord.start * scale, 1, null, bytes(0x90 or pch, p, 62))
+                    all += PadEv(chord.end * scale, 0, null, bytes(0x80 or pch, p, 0))
+                }
+            }
+            all.sortWith(compareBy<PadEv>({ it.tick }, { it.order }))
+            for (e in all) if (e.text != null) pad.meta(e.tick, 0x01, e.text.toByteArray(Charsets.UTF_8)) else pad.event(e.tick, e.b)
+            pad.meta(max(c.totalTicks * scale, pad.lastTick), 0x2F, ByteArray(0))
+            tracks += pad
+        }
+
         val out = ByteArrayOutputStream()
         fun be32(v: Int) { out.write((v shr 24) and 0xFF); out.write((v shr 16) and 0xFF); out.write((v shr 8) and 0xFF); out.write(v and 0xFF) }
         fun be16(v: Int) { out.write((v shr 8) and 0xFF); out.write(v and 0xFF) }
-        out.write("MThd".toByteArray()); be32(6); be16(1); be16(2); be16(TICKS_PER_QUARTER)
-        for (t in listOf(conductor, track)) {
+        out.write("MThd".toByteArray()); be32(6); be16(1); be16(tracks.size); be16(TICKS_PER_QUARTER)
+        for (t in tracks) {
             val b = t.bytes.toByteArray()
             out.write("MTrk".toByteArray()); be32(b.size); out.write(b)
         }
@@ -214,10 +243,18 @@ object MusicXMLExporter {
 """)
             }
             m.sectionLabel?.let { x.append("      <direction placement=\"above\"><direction-type><rehearsal>${esc(it)}</rehearsal></direction-type><staff>1</staff></direction>\n") }
+            val measureChords = c.chords.filter { it.start >= m.startTick && it.start < m.endTick }
             for (staff in 1..2) {
                 if (staff == 2) x.append("      <backup><duration>$mt</duration></backup>\n")
                 val openTriplet = booleanArrayOf(false)
-                for (it in m.items) {
+                for ((k, it) in m.items.withIndex()) {
+                    if (staff == 1) {
+                        // Chord symbols go just before the note or rest they start under.
+                        val last = k == m.items.size - 1
+                        for (ch in measureChords) {
+                            if (ch.start >= it.start && (ch.start < it.start + it.duration || last)) x.append(harmony(ch.symbol, ch.start - it.start))
+                        }
+                    }
                     x.append(note(it, staff, it.noteID?.let { id -> byID[id] }, c, m.items, it.noteID?.let { id -> nextTechnique[id] }, openTriplet))
                 }
             }
@@ -340,6 +377,32 @@ $tuning$capo        </staff-details>
     }
 
     internal fun formatNumber(v: Double): String = if (v == Math.rint(v)) v.toInt().toString() else String.format(Locale.US, "%.1f", v)
+
+    /** MusicXML kind values for the chord types the app writes (anything else is "other" with the symbol as its display text). */
+    internal val harmonyKinds = mapOf(
+        "" to "major", "m" to "minor", "aug" to "augmented", "dim" to "diminished", "7" to "dominant", "maj7" to "major-seventh",
+        "m7" to "minor-seventh", "dim7" to "diminished-seventh", "7#5" to "augmented-seventh", "m7b5" to "half-diminished",
+        "m(maj7)" to "major-minor", "6" to "major-sixth", "m6" to "minor-sixth", "9" to "dominant-ninth", "maj9" to "major-ninth",
+        "m9" to "minor-ninth", "11" to "dominant-11th", "m11" to "minor-11th", "13" to "dominant-13th", "maj13" to "major-13th",
+        "m13" to "minor-13th", "sus2" to "suspended-second", "sus4" to "suspended-fourth", "5" to "power",
+    )
+
+    internal fun harmony(symbol: String, offset: Int): String {
+        val info = ChordInfo.of(symbol) ?: return ""
+        fun step(name: String, tag: String): String {
+            val letter = name.take(1)
+            val rest = name.drop(1)
+            val alter = rest.count { it == '#' } - rest.count { it == 'b' }
+            return "<$tag-step>$letter</$tag-step>" + if (alter != 0) "<$tag-alter>$alter</$tag-alter>" else ""
+        }
+        val h = StringBuilder("      <harmony print-frame=\"no\">\n")
+        h.append("        <root>${step(info.rootName, "root")}</root>\n")
+        h.append("        <kind text=\"${esc(info.suffix)}\">${harmonyKinds[info.suffix] ?: "other"}</kind>\n")
+        info.bassName?.let { h.append("        <bass>${step(it, "bass")}</bass>\n") }
+        if (offset != 0) h.append("        <offset>$offset</offset>\n")
+        h.append("        <staff>1</staff>\n      </harmony>\n")
+        return h.toString()
+    }
 
     fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 

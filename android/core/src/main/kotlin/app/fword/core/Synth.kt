@@ -72,11 +72,16 @@ data class PlaybackOptions(
     val loop: Boolean = false,
     val countInBars: Int = 0,
     val metronome: Boolean = false,
+    /** Plays the chord track as a soft keyboard pad under the guitar. */
+    val chordPad: Boolean = false,
 )
 
 private fun roundToInt(x: Double): Int = Math.round(x).toInt()
 
-/** Converts a Composition into sample-accurate events: guitar notes and optional clicks only. */
+/**
+ * Converts a Composition into sample-accurate events: the guitar notes, optional metronome
+ * clicks and, when asked for, the chord track as a keyboard pad. Nothing else (no drums or bass).
+ */
 class PlaybackSchedule private constructor(c: Composition?, options: PlaybackOptions, val sampleRate: Double, chord: List<ScheduledNote>?, chordLength: Int) {
     constructor(c: Composition, options: PlaybackOptions, sampleRate: Double) : this(c, options, sampleRate, null, 0)
 
@@ -91,6 +96,8 @@ class PlaybackSchedule private constructor(c: Composition?, options: PlaybackOpt
     val metronomeClicks: List<Click>
     /** True for a strummed chord: every string keeps ringing instead of being damped by the next note. */
     var ringsTogether: Boolean = chord != null
+    /** Chord-track pad chords (empty unless [PlaybackOptions.chordPad]). */
+    var chords: List<ScheduledChord> = emptyList()
 
     init {
         if (c == null || chord != null) {
@@ -139,6 +146,19 @@ class PlaybackSchedule private constructor(c: Composition?, options: PlaybackOpt
         countInSamples = roundToInt(options.countInBars * mt * spt)
         countInClicks = (0 until options.countInBars * pulses).map { Click(roundToInt(it * pulse * spt), it % pulses == 0) }
         metronomeClicks = if (options.metronome) (rs until re step pulse).map { Click(sample(it), it % mt == 0) } else emptyList()
+        if (options.chordPad) {
+            val cache = ChordInfo.Cache()
+            var previous: List<Int>? = null
+            val out2 = mutableListOf<ScheduledChord>()
+            for (ch in c.chords.sortedBy { it.start }) {
+                if (ch.end <= rs || ch.start >= re) continue
+                val info = cache.info(ch.symbol) ?: continue
+                val voicing = PadVoicer.voice(info, previous)
+                previous = voicing
+                out2 += ScheduledChord(ch.id, sample(max(ch.start, rs)), sample(min(ch.end, re)), voicing)
+            }
+            chords = out2
+        }
         }
     }
 
@@ -160,6 +180,39 @@ class PlaybackSchedule private constructor(c: Composition?, options: PlaybackOpt
                     Technique.NORMAL, 0.0, false, false, null)
             }
             return PlaybackSchedule(null, PlaybackOptions(), sampleRate, notes, end)
+        }
+
+        /** One chord on the pad, for trying a chord on the chord pad. */
+        fun padPreview(symbol: String, sampleRate: Double, seconds: Double = 1.8): PlaybackSchedule? {
+            val info = ChordInfo.of(symbol) ?: return null
+            val length = (seconds * sampleRate).toInt()
+            val s = PlaybackSchedule(null, PlaybackOptions(), sampleRate, emptyList(), length)
+            s.ringsTogether = false
+            s.chords = listOf(ScheduledChord(newID(), 0, (length * 0.7).toInt(), PadVoicer.voice(info, null)))
+            return s
+        }
+
+        /**
+         * A progression on the pad, each chord `secondsPerChord` long and voice-led from the last
+         * (the chord pad's Play button). Unreadable symbols are skipped; null if none can be read.
+         */
+        fun padProgression(symbols: List<String>, secondsPerChord: Double, sampleRate: Double): PlaybackSchedule? {
+            val cache = ChordInfo.Cache()
+            val per = max(1, (secondsPerChord * sampleRate).toInt())
+            val chords = mutableListOf<ScheduledChord>()
+            var previous: List<Int>? = null
+            for (symbol in symbols) {
+                val info = cache.info(symbol) ?: continue
+                val pitches = PadVoicer.voice(info, previous)
+                previous = pitches
+                val start = chords.size * per
+                chords += ScheduledChord(newID(), start, start + per, pitches)
+            }
+            if (chords.isEmpty()) return null
+            val s = PlaybackSchedule(null, PlaybackOptions(), sampleRate, emptyList(), chords.size * per + (0.6 * sampleRate).toInt())
+            s.ringsTogether = false
+            s.chords = chords
+            return s
         }
     }
 
@@ -220,6 +273,9 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
     private var countInIndex = 0
     private var metronomeIndex = 0
     private var offIndex = 0
+    private var padIndex = 0
+    private var padOffSample = Int.MAX_VALUE
+    private val pad = PadEngine(sampleRate)
     private var noteOffOrder: IntArray = IntArray(0)
     private val rng = SeededRandom(7)
     // Body or amp, cabinet and room.
@@ -239,6 +295,7 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         set(value) = locked { amp.roomEnabled = value }
     @Volatile var guitarVolume = 0.9
     @Volatile var metronomeVolume = 0.6
+    @Volatile var padVolume = 0.55
 
     private inline fun <T> locked(block: () -> T): T { lock.lock(); try { return block() } finally { lock.unlock() } }
 
@@ -247,6 +304,7 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
     fun load(s: PlaybackSchedule, startPosition: Int? = null) = locked {
         schedule = s
         strings.forEach { it.silence() }
+        pad.silence()
         amp.reset()
         noteOffOrder = s.notes.indices.sortedBy { s.notes[it].endSample }.toIntArray()
         seekLocked(startPosition ?: -s.countInSamples)
@@ -258,9 +316,10 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
     fun stop() = locked {
         isPlaying = false
         strings.forEach { it.silence() }
+        pad.silence()
         schedule?.let { seekLocked(-it.countInSamples) }
     }
-    fun seek(pos: Int) = locked { strings.forEach { it.silence() }; seekLocked(pos) }
+    fun seek(pos: Int) = locked { strings.forEach { it.silence() }; pad.silence(); seekLocked(pos) }
 
     private fun seekLocked(pos: Int) {
         val s = schedule ?: return
@@ -271,6 +330,9 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         offIndex = noteOffOrder.indexOfFirst { s.notes[it].endSample >= rel }.let { if (it < 0) noteOffOrder.size else it }
         countInIndex = if (pos < 0) s.countInClicks.indexOfFirst { it.sample - s.countInSamples >= pos }.let { if (it < 0) s.countInClicks.size else it } else s.countInClicks.size
         metronomeIndex = s.metronomeClicks.indexOfFirst { it.sample >= rel }.let { if (it < 0) s.metronomeClicks.size else it }
+        // A chord already sounding at the new position starts straight away.
+        padIndex = s.chords.indexOfFirst { it.endSample > rel }.let { if (it < 0) s.chords.size else it }
+        padOffSample = Int.MAX_VALUE
     }
 
     val currentTick: Double? get() = schedule?.tickAt(position)
@@ -288,6 +350,7 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
                 if (position >= s.regionLengthSamples + (if (s.loop) 0 else (sampleRate * 1.5).toInt())) {
                     if (s.loop) {
                         for (v in strings) { v.muting = true; v.muteGain = muteGain(v, 0.03) }
+                        pad.releaseAll()
                         seekLocked(0)
                     } else {
                         isPlaying = false
@@ -338,6 +401,15 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
             while (noteIndex < s.notes.size && s.notes[noteIndex].startSample <= position) {
                 noteOn(s.notes[noteIndex], s.ringsTogether); noteIndex++
             }
+            if (position >= padOffSample) {
+                pad.releaseAll()
+                padOffSample = Int.MAX_VALUE
+            }
+            while (padIndex < s.chords.size && s.chords[padIndex].startSample <= position) {
+                pad.play(s.chords[padIndex].pitches)
+                padOffSample = s.chords[padIndex].endSample
+                padIndex++
+            }
         }
         if (clickRemaining > 0) {
             val env = clickRemaining.toDouble() / clickLength
@@ -347,7 +419,7 @@ class GuitarSynth(val sampleRate: Double, voice: GuitarVoice) {
         }
         var sum = 0.0
         for (v in strings) if (v.active) sum += tickString(v)
-        return process(sum) * guitarVolume + click
+        return process(sum) * guitarVolume + pad.next() * padVolume + click
     }
 
     private fun startClick(accent: Boolean) {

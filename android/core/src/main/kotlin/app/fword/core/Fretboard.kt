@@ -278,6 +278,7 @@ class CompositionValidator {
         val mapper = FretboardMapper(c)
         val scale = Scale(c.key.tonic, c.scale)
         var outOfScale = 0
+        val chordCache = ChordInfo.Cache()
         var previous: NoteEvent? = null
         for (n in c.notes) {
             if (n.duration <= 0) err("duration", "A note has zero or negative length.", n.id)
@@ -305,7 +306,12 @@ class CompositionValidator {
                 if (amount < 0.5 || amount > c.guitarType.maxBend) err("bend", "Bend of $amount semitones is not realistic on a ${c.guitarType.displayName}.", n.id)
             }
             val bend = if (n.technique == Technique.BEND) (n.bendSemitones ?: 0.0).toInt() else 0
-            if (!scale.contains(n.pitch + bend)) outOfScale++
+            val sounding = n.pitch + bend
+            if (!scale.contains(sounding)) {
+                // A note that belongs to the chord under it (a borrowed chord's tone) is in place.
+                val chordPCs = c.chordAt(n.start)?.let { chordCache.info(it.symbol) }?.let { ChordScale(it, c.key, c.scale).pitchClasses }
+                if (chordPCs == null || mod12(sounding) !in chordPCs) outOfScale++
+            }
             previous = n
         }
         if (c.notes.isNotEmpty() && outOfScale.toDouble() / c.notes.size > 0.25) {

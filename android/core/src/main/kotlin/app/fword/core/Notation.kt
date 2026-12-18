@@ -53,7 +53,12 @@ class LayoutMeasure(
     var headerWidth = 0.0
 }
 
+/** A chord symbol placed above the staff; [x] is its left edge within the system. */
+data class LayoutChord(val id: String, val symbol: String, val start: Int, val x: Double)
+
 class LayoutSystem(val index: Int, val measures: List<LayoutMeasure>, var width: Double) {
+    /** Chord symbols that start in this system. */
+    val chords = mutableListOf<LayoutChord>()
     val startTick: Int get() = measures.firstOrNull()?.startTick ?: 0
     val endTick: Int get() = measures.lastOrNull()?.endTick ?: 0
 
@@ -100,6 +105,9 @@ class LayoutSystem(val index: Int, val measures: List<LayoutMeasure>, var width:
 class NotationLayout(c: Composition, availableWidth: Double, scale: Double = 1.0) {
     companion object {
         const val MEASURE_PADDING = 10.0
+
+        /** Approximate width of a chord symbol at 13 pt (for spacing labels). */
+        fun chordWidth(symbol: String): Double = symbol.length * 7.6 + 2
 
         internal data class Seg(val start: Int, val end: Int, val note: NoteEvent?, val fromPrev: Boolean, val toNext: Boolean)
         data class Piece(val start: Int, val length: Int, val value: NoteValue, val dots: Int, val triplet: Boolean)
@@ -300,7 +308,13 @@ class NotationLayout(c: Composition, availableWidth: Double, scale: Double = 1.0
 
     init {
         val measures = buildMeasures(c)
-        for (m in measures) m.width = contentWidth(m) * scale
+        for (m in measures) {
+            m.width = contentWidth(m) * scale
+            // Room for the chord symbols that start in the measure.
+            val labels = c.chords.filter { it.start >= m.startTick && it.start < m.endTick }
+                .fold(MEASURE_PADDING * 2) { acc, ch -> acc + chordWidth(ch.symbol) + 6 }
+            if (labels > MEASURE_PADDING * 2) m.width = max(m.width, labels * scale)
+        }
         val headerBase = (28.0 + abs(fifths) * 8.0) * scale
         val timeSigWidth = 20.0 * scale
         val out = mutableListOf<LayoutSystem>()
@@ -337,6 +351,15 @@ class NotationLayout(c: Composition, availableWidth: Double, scale: Double = 1.0
                 x += m.width
             }
             sys.width = if (isLast && stretch == 1.0) x else availableWidth
+            // Chord symbols over the beat they start on; a symbol that would run into the one
+            // before it moves right just enough to stay readable.
+            var minX = Double.NEGATIVE_INFINITY
+            for (ch in c.chords) {
+                if (ch.start < sys.startTick || ch.start >= sys.endTick) continue
+                val cx = max(sys.xForTick(ch.start) - 5 * scale, minX)
+                sys.chords += LayoutChord(ch.id, ch.symbol, ch.start, cx)
+                minX = cx + chordWidth(ch.symbol) * scale + 4 * scale
+            }
         }
         systems = out
     }
