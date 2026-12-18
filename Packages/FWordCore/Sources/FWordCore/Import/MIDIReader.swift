@@ -31,6 +31,7 @@ enum MIDIReader {
         var times: [(Int, TimeSignature)] = []
         var keys: [(Int, Int, KeyMode)] = []
         var marks: [(Int, String)] = []
+        var texts: [Int: [(Int, String)]] = [:]
         var drumsSkipped = 0
 
         for t in 0..<trackCount {
@@ -60,6 +61,7 @@ enum MIDIReader {
                     switch type {
                     case 0x03: trackNames[t] = String(decoding: payload, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
                     case 0x06: marks.append((tick, String(decoding: payload, as: UTF8.self)))
+                    case 0x01: texts[t, default: []].append((tick, String(decoding: payload, as: UTF8.self)))
                     case 0x51 where l == 3:
                         let us = Int(payload[0]) << 16 | Int(payload[1]) << 8 | Int(payload[2])
                         if us > 0 { tempos.append((tick, 60_000_000.0 / Double(us))) }
@@ -108,6 +110,17 @@ enum MIDIReader {
             r.pos = end
         }
 
+        // An F WORD chord track (named "Chords", one text event per chord symbol) becomes the
+        // chord track again instead of a part.
+        var chordTicks: [(Int, String)] = []
+        for (t, name) in trackNames where name == MIDIExporter.chordTrackName {
+            let symbols = (texts[t] ?? []).compactMap { e in ChordInfo(symbol: e.1).map { (e.0, $0.symbol) } }
+            guard !symbols.isEmpty else { continue }
+            chordTicks += symbols
+            for k in order where k.track == t { notes[k] = nil }
+            order.removeAll { $0.track == t }
+        }
+
         // Ticks: file PPQ → 48 per quarter. Notation-exported files land exactly on the grid;
         // played-in files are quantized to the coarsest grid that keeps them close.
         let all = notes.values.flatMap { $0 }
@@ -154,6 +167,7 @@ enum MIDIReader {
         if let k = sortedKeys.first { sheet.keyFifths = max(-7, min(7, k.1)); sheet.keyMode = k.2 }
         sheet.keyChanges = max(0, Set(sortedKeys.map(\.1)).count - 1)
         sheet.rehearsalMarks = marks.map { (toTicks($0.0), $0.1) }
+        sheet.chords = chordTicks.map { (toTicks($0.0) / CompositionValidator.gridTicks * CompositionValidator.gridTicks, $0.1) }
         sheet.title = trackNames[0].flatMap { name in
             // In format 1 files the first track is the conductor track and its name is the song title.
             notes.keys.contains { $0.track == 0 } ? nil : name.replacingOccurrences(of: "F WORD – ", with: "")

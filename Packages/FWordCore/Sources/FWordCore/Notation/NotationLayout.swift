@@ -61,11 +61,22 @@ public struct LayoutMeasure: Sendable, Identifiable {
     public var sectionLabel: String?
 }
 
+/// A chord symbol placed above the staff.
+public struct LayoutChord: Sendable, Identifiable, Hashable {
+    public var id: UUID
+    public var symbol: String
+    public var start: Int
+    /// Left edge of the symbol within the system.
+    public var x: Double
+}
+
 public struct LayoutSystem: Sendable, Identifiable {
     public var id: Int { index }
     public var index: Int
     public var measures: [LayoutMeasure]
     public var width: Double
+    /// Chord symbols that start in this system.
+    public var chords: [LayoutChord] = []
     public var startTick: Int { measures.first?.startTick ?? 0 }
     public var endTick: Int { measures.last?.endTick ?? 0 }
 
@@ -120,6 +131,10 @@ public struct NotationLayout: Sendable {
         // Widths.
         for i in measures.indices {
             measures[i].width = Self.contentWidth(measures[i]) * scale
+            // Room for the chord symbols that start in the measure.
+            let labels = c.chords.filter { $0.start >= measures[i].startTick && $0.start < measures[i].endTick }
+                .reduce(Self.measurePadding * 2) { $0 + Self.chordWidth($1.symbol) + 6 }
+            if labels > Self.measurePadding * 2 { measures[i].width = max(measures[i].width, labels * scale) }
         }
         let headerBase = (28.0 + Double(abs(fifths)) * 8.0) * scale
         let timeSigWidth = 20.0 * scale
@@ -162,9 +177,20 @@ public struct NotationLayout: Sendable {
                 x += m.width
             }
             systems[s].width = isLast && stretch == 1.0 ? x : availableWidth
+            // Chord symbols over the beat they start on; a symbol that would run into the one
+            // before it moves right just enough to stay readable.
+            var minX = -Double.infinity
+            for ch in c.chords where ch.start >= systems[s].startTick && ch.start < systems[s].endTick {
+                let x = max(systems[s].x(forTick: ch.start) - 5 * scale, minX)
+                systems[s].chords.append(LayoutChord(id: ch.id, symbol: ch.symbol, start: ch.start, x: x))
+                minX = x + Self.chordWidth(ch.symbol) * scale + 4 * scale
+            }
         }
         self.systems = systems
     }
+
+    /// Approximate width of a chord symbol at 13 pt (for spacing labels).
+    public static func chordWidth(_ symbol: String) -> Double { Double(symbol.count) * 7.6 + 2 }
 
     // MARK: Building measures
 

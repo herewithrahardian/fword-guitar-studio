@@ -1,0 +1,475 @@
+{
+  "request" : {
+    "bars" : 8,
+    "bpm" : 100,
+    "capo" : 0,
+    "chords" : [
+      {
+        "durationBeats" : 4,
+        "startBeat" : 0,
+        "symbol" : "C"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 4,
+        "symbol" : "G"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 8,
+        "symbol" : "Am7"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 12,
+        "symbol" : "Fmaj7"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 16,
+        "symbol" : "C"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 20,
+        "symbol" : "G"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 24,
+        "symbol" : "Am7"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 28,
+        "symbol" : "Fmaj7"
+      }
+    ],
+    "contractVersion" : 1,
+    "difficulty" : "intermediate",
+    "genre" : "pop",
+    "guitarType" : "cleanElectric",
+    "key" : {
+      "mode" : "major",
+      "root" : "C"
+    },
+    "mood" : "happy",
+    "playableRange" : {
+      "highestMidi" : 79,
+      "lowestMidi" : 40
+    },
+    "scale" : "major",
+    "style" : "mainMelody",
+    "timeSignature" : {
+      "beats" : 4,
+      "beatUnit" : 4
+    },
+    "tuning" : {
+      "name" : "Standard EADGBE",
+      "openStringsMidi" : [
+        40,
+        45,
+        50,
+        55,
+        59,
+        64
+      ]
+    }
+  },
+  "song" : {
+    "bars" : 8,
+    "bpm" : 100,
+    "chords" : [
+      {
+        "durationBeats" : 4,
+        "startBeat" : 0,
+        "symbol" : "C"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 4,
+        "symbol" : "G"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 8,
+        "symbol" : "Am7"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 12,
+        "symbol" : "Fmaj7"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 16,
+        "symbol" : "C"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 20,
+        "symbol" : "G"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 24,
+        "symbol" : "Am7"
+      },
+      {
+        "durationBeats" : 4,
+        "startBeat" : 28,
+        "symbol" : "Fmaj7"
+      }
+    ],
+    "genre" : "pop",
+    "key" : {
+      "mode" : "major",
+      "root" : "C"
+    },
+    "notes" : [
+      {
+        "bendSemitones" : 2,
+        "durationBeats" : 0.75,
+        "pitchMidi" : 60,
+        "startBeat" : 0,
+        "technique" : "bend",
+        "velocity" : 100
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 64,
+        "startBeat" : 0.75,
+        "technique" : "normal",
+        "velocity" : 84
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 64,
+        "startBeat" : 1,
+        "technique" : "normal",
+        "velocity" : 86
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 65,
+        "startBeat" : 1.5,
+        "technique" : "normal",
+        "velocity" : 81
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 67,
+        "startBeat" : 2.5,
+        "technique" : "normal",
+        "velocity" : 80
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 71,
+        "startBeat" : 3,
+        "technique" : "normal",
+        "velocity" : 88
+      },
+      {
+        "bendSemitones" : 2,
+        "durationBeats" : 0.5,
+        "pitchMidi" : 67,
+        "startBeat" : 3.5,
+        "technique" : "bend",
+        "velocity" : 80
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 74,
+        "startBeat" : 4,
+        "technique" : "normal",
+        "velocity" : 93
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 72,
+        "startBeat" : 4.5,
+        "technique" : "normal",
+        "velocity" : 78
+      },
+      {
+        "durationBeats" : 0.75,
+        "pitchMidi" : 67,
+        "startBeat" : 5,
+        "technique" : "normal",
+        "velocity" : 96
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 64,
+        "startBeat" : 5.75,
+        "technique" : "normal",
+        "velocity" : 82
+      },
+      {
+        "durationBeats" : 2,
+        "pitchMidi" : 62,
+        "startBeat" : 6,
+        "technique" : "vibrato",
+        "velocity" : 95
+      },
+      {
+        "durationBeats" : 0.75,
+        "pitchMidi" : 64,
+        "startBeat" : 8,
+        "technique" : "normal",
+        "velocity" : 94
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 67,
+        "startBeat" : 8.75,
+        "technique" : "normal",
+        "velocity" : 86
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 67,
+        "startBeat" : 9,
+        "technique" : "normal",
+        "velocity" : 87
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 69,
+        "startBeat" : 9.5,
+        "technique" : "normal",
+        "velocity" : 80
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 71,
+        "startBeat" : 10.5,
+        "technique" : "normal",
+        "velocity" : 81
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 74,
+        "startBeat" : 11,
+        "technique" : "normal",
+        "velocity" : 93
+      },
+      {
+        "bendSemitones" : 2,
+        "durationBeats" : 0.5,
+        "pitchMidi" : 69,
+        "startBeat" : 11.5,
+        "technique" : "bend",
+        "velocity" : 83
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 77,
+        "startBeat" : 12,
+        "technique" : "normal",
+        "velocity" : 99
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 77,
+        "startBeat" : 12.5,
+        "technique" : "normal",
+        "velocity" : 84
+      },
+      {
+        "durationBeats" : 0.75,
+        "pitchMidi" : 67,
+        "startBeat" : 13,
+        "technique" : "normal",
+        "velocity" : 93
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 64,
+        "startBeat" : 13.75,
+        "technique" : "normal",
+        "velocity" : 85
+      },
+      {
+        "durationBeats" : 2,
+        "pitchMidi" : 60,
+        "startBeat" : 14,
+        "technique" : "vibrato",
+        "velocity" : 91
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 64,
+        "startBeat" : 16,
+        "technique" : "normal",
+        "velocity" : 94
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 60,
+        "startBeat" : 16.25,
+        "technique" : "normal",
+        "velocity" : 84
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 64,
+        "startBeat" : 16.5,
+        "technique" : "normal",
+        "velocity" : 83
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 60,
+        "startBeat" : 16.75,
+        "technique" : "normal",
+        "velocity" : 85
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 59,
+        "startBeat" : 17,
+        "technique" : "normal",
+        "velocity" : 96
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 64,
+        "startBeat" : 17.5,
+        "technique" : "normal",
+        "velocity" : 84
+      },
+      {
+        "durationBeats" : 2,
+        "pitchMidi" : 65,
+        "startBeat" : 18,
+        "technique" : "vibrato",
+        "velocity" : 89
+      },
+      {
+        "durationBeats" : 0.75,
+        "pitchMidi" : 67,
+        "startBeat" : 20,
+        "technique" : "normal",
+        "velocity" : 97
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 67,
+        "startBeat" : 20.75,
+        "technique" : "normal",
+        "velocity" : 76
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 62,
+        "startBeat" : 21.5,
+        "technique" : "normal",
+        "velocity" : 84
+      },
+      {
+        "durationBeats" : 1,
+        "pitchMidi" : 67,
+        "startBeat" : 22,
+        "technique" : "slide",
+        "velocity" : 92
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 60,
+        "startBeat" : 24,
+        "technique" : "normal",
+        "velocity" : 98
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 59,
+        "startBeat" : 24.25,
+        "technique" : "normal",
+        "velocity" : 83
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 62,
+        "startBeat" : 24.5,
+        "technique" : "normal",
+        "velocity" : 79
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 59,
+        "startBeat" : 24.75,
+        "technique" : "normal",
+        "velocity" : 83
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 57,
+        "startBeat" : 25,
+        "technique" : "normal",
+        "velocity" : 94
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 59,
+        "startBeat" : 25.5,
+        "technique" : "slide",
+        "velocity" : 85
+      },
+      {
+        "durationBeats" : 2,
+        "pitchMidi" : 64,
+        "startBeat" : 26,
+        "technique" : "vibrato",
+        "velocity" : 91
+      },
+      {
+        "durationBeats" : 0.75,
+        "pitchMidi" : 65,
+        "startBeat" : 28,
+        "technique" : "normal",
+        "velocity" : 94
+      },
+      {
+        "durationBeats" : 0.25,
+        "pitchMidi" : 67,
+        "startBeat" : 28.75,
+        "technique" : "normal",
+        "velocity" : 80
+      },
+      {
+        "durationBeats" : 0.5,
+        "pitchMidi" : 59,
+        "startBeat" : 29.5,
+        "technique" : "normal",
+        "velocity" : 78
+      },
+      {
+        "durationBeats" : 1,
+        "pitchMidi" : 60,
+        "startBeat" : 30,
+        "technique" : "vibrato",
+        "velocity" : 93
+      }
+    ],
+    "scale" : "major",
+    "sections" : [
+      {
+        "bars" : 4,
+        "name" : "verse",
+        "startBar" : 0
+      },
+      {
+        "bars" : 4,
+        "name" : "chorus",
+        "startBar" : 4
+      }
+    ],
+    "timeSignature" : {
+      "beats" : 4,
+      "beatUnit" : 4
+    },
+    "title" : "Open Line"
+  }
+}

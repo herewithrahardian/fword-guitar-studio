@@ -63,6 +63,7 @@ enum MusicXMLReader {
             var localDivisions: [Int] = []
             var localMarks: [(Int, Int, String)] = []
             var localTempos: [(Int, Int, Double)] = []
+            var localChords: [(Int, Int, String)] = []
 
             for el in measure.children {
                 switch el.name {
@@ -150,6 +151,12 @@ enum MusicXMLReader {
                     if let s = el.child("sound"), let t = s.attributes["tempo"].flatMap(Double.init), t > 0 {
                         localTempos.append((cursor, divisions, t))
                     }
+                case "harmony":
+                    if let symbol = harmonySymbol(el, chromatic: chromatic) {
+                        localChords.append((max(0, cursor + (el.int("offset") ?? 0)), divisions, symbol))
+                    } else {
+                        p.unreadableChords += 1
+                    }
                 case "sound":
                     if let t = el.attributes["tempo"].flatMap(Double.init), t > 0 { localTempos.append((cursor, divisions, t)) }
                 case "barline":
@@ -190,6 +197,10 @@ enum MusicXMLReader {
             }
             for (c, div, label) in localMarks {
                 p.marks.append((measureStartTicks + shift + c * Ticks.perQuarter / div, label))
+            }
+            for (c, div, symbol) in localChords {
+                let t = measureStartTicks + shift + c * Ticks.perQuarter / div
+                p.chords.append((t / CompositionValidator.gridTicks * CompositionValidator.gridTicks, symbol))
             }
             if isFirstPart || !tempoSeen {
                 for (c, div, bpm) in localTempos {
@@ -246,6 +257,50 @@ enum MusicXMLReader {
     }
 
     // MARK: Helpers
+
+    /// MusicXML kind values -> the app's chord suffixes.
+    static let harmonySuffixes: [String: String] = Dictionary(uniqueKeysWithValues: MusicXMLExporter.harmonyKinds.map { ($1, $0) })
+        .merging(["major-ninth": "maj9", "augmented-ninth": "9#5", "dominant-seventh": "7", "major-minor": "m(maj7)",
+                  "Neapolitan": "", "Italian": "7", "French": "7b5", "German": "7", "Tristan": "7b5", "pedal": "", "none": ""]) { a, _ in a }
+
+    /// A `<harmony>` element as a chord symbol the chord reader understands, or nil.
+    static func harmonySymbol(_ h: XNode, chromatic: Int) -> String? {
+        guard let root = h.child("root"), let step = root.value("root-step") else { return nil }
+        let kindNode = h.child("kind")
+        let kind = kindNode?.trimmedText ?? "major"
+        if kind == "none" { return nil }
+        func name(_ step: String, _ alter: Double?) -> String? {
+            guard let pc = stepPC(step) else { return nil }
+            let a = Int((alter ?? 0).rounded())
+            if chromatic == 0 {
+                return step.uppercased() + (a > 0 ? String(repeating: "#", count: a) : String(repeating: "b", count: -a))
+            }
+            return PitchSpeller.name(pitchClass: pc + a + chromatic, preferFlats: a < 0)
+        }
+        guard let rootName = name(step, root.double("root-alter")) else { return nil }
+        var bass = ""
+        if let b = h.child("bass"), let bs = b.value("bass-step"), let bn = name(bs, b.double("bass-alter")) { bass = "/" + bn }
+        var candidates: [String] = []
+        if let text = kindNode?.attributes["text"], !text.trimmingCharacters(in: .whitespaces).isEmpty, kindNode?.attributes["use-symbols"] != "yes" {
+            candidates.append(rootName + text.trimmingCharacters(in: .whitespaces) + bass)
+        }
+        var suffix = harmonySuffixes[kind] ?? ""
+        for d in h.all("degree") {
+            guard let v = d.int("degree-value"), let type = d.value("degree-type") else { continue }
+            let alter = Int((d.double("degree-alter") ?? 0).rounded())
+            let acc = alter > 0 ? "#" : alter < 0 ? "b" : ""
+            switch type {
+            case "add": suffix += alter == 0 ? "add\(v)" : "\(acc)\(v)"
+            case "alter": suffix += "\(acc)\(v)"
+            default: break
+            }
+        }
+        candidates.append(rootName + suffix + bass)
+        for c in candidates {
+            if let info = ChordInfo(symbol: c) { return info.symbol }
+        }
+        return nil
+    }
 
     static func stepPC(_ step: String) -> Int? {
         ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][step.uppercased()]

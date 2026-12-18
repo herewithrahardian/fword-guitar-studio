@@ -15,6 +15,11 @@ struct StudioView: View {
     @State private var showPlaybackSettings = false
     @State private var showSongSettings = false
     @State private var importingSheet = false
+    /// The chord whose symbol was tapped above the staff (opens Change Chord).
+    @State private var changingChord: ChordRef?
+    @State private var showChords = false
+
+    struct ChordRef: Identifiable { let id: UUID }
 
     var body: some View {
         NavigationStack {
@@ -59,7 +64,8 @@ struct StudioView: View {
             infoBar(session)
             ScoreView(composition: c, revision: session.revision, zoom: CGFloat(model.settings.scoreZoom),
                       highlight: highlight(session), autoScroll: model.settings.autoScroll && !session.editMode,
-                      editGrid: editGrid(session.inputDuration), onEditTap: onEditTap) { item in
+                      editGrid: editGrid(session.inputDuration), onEditTap: onEditTap,
+                      onChordTap: { id in changingChord = ChordRef(id: id) }) { item in
                 select(item, in: session)
             }
             if let err = session.lastError {
@@ -92,6 +98,8 @@ struct StudioView: View {
         }
         .sheet(isPresented: $showWarnings) { WarningsSheet(session: session) }
         .sheet(isPresented: $showSongSettings) { SongSettingsSheet(session: session) }
+        .sheet(item: $changingChord) { ref in ChordChangeSheet(session: session, chordID: ref.id) }
+        .sheet(isPresented: $showChords) { ChordTrackSheet(session: session) }
         .sheet(isPresented: $showPlaybackSettings) { PlaybackSettingsSheet().presentationDetents([.medium, .large]) }
         .sheet(item: $exportedFile) { file in ShareSheet(url: file.url) }
         .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
@@ -159,6 +167,7 @@ struct StudioView: View {
                 Button { model.save(in: context) } label: { Label(session.recordID == nil ? "Save to Library" : "Save", systemImage: "square.and.arrow.down") }
                 Button { newTitle = session.composition.title; renaming = true } label: { Label("Rename", systemImage: "pencil") }
                 Button { showSongSettings = true } label: { Label("Song Settings", systemImage: "slider.horizontal.3") }
+                Button { showChords = true } label: { Label("Chords…", systemImage: "pianokeys") }
                 Button { importingSheet = true } label: { Label("Import Sheet…", systemImage: "doc.badge.plus") }
                 Button { model.openBlankSheet() } label: { Label("New Blank Sheet", systemImage: "square.and.pencil") }
                 Menu {
@@ -186,6 +195,7 @@ struct StudioView: View {
         case .rest(_, _, let itemID): h.selectedItemID = itemID
         case nil: break
         }
+        h.selectedChordID = changingChord?.id
         if session.editMode {
             h.cursorTick = session.cursor?.tick
             h.cursorString = session.cursor?.string

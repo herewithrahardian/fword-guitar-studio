@@ -11,6 +11,8 @@ struct ScoreMetrics {
     var staffTop: CGFloat { (38 + extraTop) * zoom }
     /// Baseline for the tempo mark and section labels, always above every notehead.
     var labelY: CGFloat { 12 * zoom }
+    /// Centre line of the chord symbols (systems with chords get extra room for them).
+    var chordY: CGFloat { 30 * zoom }
     var staffBottom: CGFloat { staffTop + 4 * space }
     var tabTop: CGFloat { staffBottom + 70 * zoom }
     var tabBottom: CGFloat { tabTop + 5 * tabSpace }
@@ -25,7 +27,8 @@ struct ScoreMetrics {
     static func forSystem(_ system: LayoutSystem, zoom: CGFloat) -> ScoreMetrics {
         let highest = system.measures.flatMap(\.items).filter { !$0.isRest }.map(\.staffStep).max() ?? 0
         // Step 8 is the top line; noteheads up to step 11 fit under the label without extra room.
-        return ScoreMetrics(zoom: zoom, extraTop: CGFloat(max(0, highest - 11)) * 4)
+        // A row of chord symbols needs 16 more points between the section label and the staff.
+        return ScoreMetrics(zoom: zoom, extraTop: CGFloat(max(0, highest - 11)) * 4 + (system.chords.isEmpty ? 0 : 16))
     }
     func tabY(string: Int) -> CGFloat { tabTop + CGFloat(string - 1) * tabSpace }
 }
@@ -55,6 +58,8 @@ struct ScoreHighlight {
     var cursorString: Int?
     /// Edit mode: notes picked for copy, transpose, delete and so on.
     var selectedNoteIDs: Set<UUID> = []
+    /// The chord picked for a chord change.
+    var selectedChordID: UUID?
 }
 
 enum ScoreRenderer {
@@ -82,6 +87,18 @@ enum ScoreRenderer {
         ctx.stroke(bracket, with: .color(palette.ink), lineWidth: lineW * 1.6)
 
         if isFirstSystem { drawTempo(ctx, m: m, info: info, palette: palette, glyphs: glyphs) }
+
+        // Chord symbols.
+        for ch in system.chords {
+            let text = Text(ch.symbol).font(.system(size: 13 * m.zoom, weight: .semibold))
+            if highlight.selectedChordID == ch.id {
+                let w = CGFloat(NotationLayout.chordWidth(ch.symbol)) * m.zoom + 8 * m.zoom
+                let r = CGRect(x: ch.x - 4 * m.zoom, y: m.chordY - 10 * m.zoom, width: w, height: 20 * m.zoom)
+                ctx.fill(Path(roundedRect: r, cornerRadius: 5 * m.zoom), with: .color(palette.selection.opacity(0.45)))
+            }
+            ctx.draw(text.foregroundColor(highlight.selectedChordID == ch.id ? palette.highlight : palette.ink),
+                     at: CGPoint(x: ch.x, y: m.chordY), anchor: .leading)
+        }
 
         let allItems = system.measures.flatMap(\.items)
         for (mi, measure) in system.measures.enumerated() {

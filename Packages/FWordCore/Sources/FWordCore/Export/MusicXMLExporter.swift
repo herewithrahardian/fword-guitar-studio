@@ -48,10 +48,18 @@ public enum MusicXMLExporter {
             if let label = m.sectionLabel {
                 x += "      <direction placement=\"above\"><direction-type><rehearsal>\(esc(label))</rehearsal></direction-type><staff>1</staff></direction>\n"
             }
+            let measureChords = c.chords.filter { $0.start >= m.startTick && $0.start < m.endTick }
             for staff in 1...2 {
                 if staff == 2 { x += "      <backup><duration>\(mt)</duration></backup>\n" }
                 var openTriplet = false
                 for (k, it) in m.items.enumerated() {
+                    if staff == 1 {
+                        // Chord symbols go just before the note or rest they start under.
+                        let last = k == m.items.count - 1
+                        for ch in measureChords where ch.start >= it.start && (ch.start < it.start + it.duration || last) {
+                            x += harmony(ch.symbol, offset: ch.start - it.start)
+                        }
+                    }
                     x += note(it, staff: staff, note: it.noteID.flatMap { byID[$0] }, c: c, items: m.items, k: k,
                               nextTechnique: it.noteID.flatMap { nextTechnique[$0] }, openTriplet: &openTriplet)
                 }
@@ -63,6 +71,32 @@ public enum MusicXMLExporter {
         }
         x += "  </part>\n</score-partwise>\n"
         return x
+    }
+
+    /// MusicXML kind values for the chord types the app writes (anything else is "other" with
+    /// the symbol as its display text).
+    static let harmonyKinds: [String: String] = [
+        "": "major", "m": "minor", "aug": "augmented", "dim": "diminished", "7": "dominant", "maj7": "major-seventh",
+        "m7": "minor-seventh", "dim7": "diminished-seventh", "7#5": "augmented-seventh", "m7b5": "half-diminished",
+        "m(maj7)": "major-minor", "6": "major-sixth", "m6": "minor-sixth", "9": "dominant-ninth", "maj9": "major-ninth",
+        "m9": "minor-ninth", "11": "dominant-11th", "m11": "minor-11th", "13": "dominant-13th", "maj13": "major-13th",
+        "m13": "minor-13th", "sus2": "suspended-second", "sus4": "suspended-fourth", "5": "power",
+    ]
+
+    static func harmony(_ symbol: String, offset: Int) -> String {
+        guard let info = ChordInfo(symbol: symbol) else { return "" }
+        func step(_ name: String, tag: String) -> String {
+            let letter = String(name.prefix(1))
+            let alter = name.dropFirst().reduce(0) { $0 + ($1 == "#" ? 1 : $1 == "b" ? -1 : 0) }
+            return "<\(tag)-step>\(letter)</\(tag)-step>" + (alter != 0 ? "<\(tag)-alter>\(alter)</\(tag)-alter>" : "")
+        }
+        var h = "      <harmony print-frame=\"no\">\n"
+        h += "        <root>\(step(info.rootName, tag: "root"))</root>\n"
+        h += "        <kind text=\"\(esc(info.suffix))\">\(harmonyKinds[info.suffix] ?? "other")</kind>\n"
+        if let b = info.bassName { h += "        <bass>\(step(b, tag: "bass"))</bass>\n" }
+        if offset != 0 { h += "        <offset>\(offset)</offset>\n" }
+        h += "        <staff>1</staff>\n      </harmony>\n"
+        return h
     }
 
     static func attributes(_ c: Composition) -> String {

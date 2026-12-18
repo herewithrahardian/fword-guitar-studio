@@ -45,6 +45,8 @@ struct ScoreView: View {
     /// Snap for edit taps that do not land on a note (ticks).
     var editGrid: Int = Ticks.sixteenth
     var onEditTap: ((ScoreTap) -> Void)? = nil
+    /// A tap on a chord symbol above the staff (chord change).
+    var onChordTap: ((UUID) -> Void)? = nil
     var onSelect: (LayoutItem?) -> Void
 
     @State private var cache = LayoutCache()
@@ -62,7 +64,7 @@ struct ScoreView: View {
                             let metrics = ScoreMetrics.forSystem(system, zoom: zoom)
                             SystemCanvas(system: system, metrics: metrics, info: info, highlight: highlight,
                                          isFirst: system.index == 0, songEndTick: composition.totalTicks,
-                                         editGrid: editGrid, onEditTap: onEditTap, onSelect: onSelect)
+                                         editGrid: editGrid, onEditTap: onEditTap, onChordTap: onChordTap, onSelect: onSelect)
                                 .frame(width: width, height: metrics.height)
                                 .id(system.index)
                         }
@@ -91,6 +93,7 @@ private struct SystemCanvas: View {
     let songEndTick: Int
     let editGrid: Int
     let onEditTap: ((ScoreTap) -> Void)?
+    let onChordTap: ((UUID) -> Void)?
     let onSelect: (LayoutItem?) -> Void
 
     var body: some View {
@@ -100,6 +103,10 @@ private struct SystemCanvas: View {
         }
         .contentShape(Rectangle())
         .gesture(SpatialTapGesture().onEnded { value in
+            if let onChordTap, let chord = chordHit(value.location) {
+                onChordTap(chord)
+                return
+            }
             if let onEditTap {
                 if let tap = editTap(value.location) { onEditTap(tap) }
             } else {
@@ -127,6 +134,14 @@ private struct SystemCanvas: View {
             region = .rhythm
         }
         return ScoreTap(tick: tick, region: region, item: near)
+    }
+
+    /// The chord symbol under a tap in the chord row.
+    private func chordHit(_ p: CGPoint) -> UUID? {
+        guard !system.chords.isEmpty, abs(p.y - metrics.chordY) <= 14 * metrics.zoom else { return nil }
+        return system.chords.last { ch in
+            p.x >= ch.x - 8 * metrics.zoom && p.x <= ch.x + (CGFloat(NotationLayout.chordWidth(ch.symbol)) + 10) * metrics.zoom
+        }?.id
     }
 
     private func hitTest(_ p: CGPoint) -> LayoutItem? {

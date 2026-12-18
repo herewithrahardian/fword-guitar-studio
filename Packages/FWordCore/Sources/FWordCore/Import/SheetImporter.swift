@@ -294,7 +294,26 @@ public enum SheetImporter {
             if end > m.bar { sections.append(SongSection(kind: m.kind, startBar: m.bar, barCount: end - m.bar)) }
         }
 
-        // 10. Fingering.
+        // 10. Chords: from this part, else from the first part that has them.
+        let chordSource = !part.chords.isEmpty ? part : (sheet.parts.first { !$0.chords.isEmpty } ?? part)
+        let total = barCount * mt
+        let rawChords = chordSource.chords.isEmpty ? sheet.chords : chordSource.chords
+        let starts = rawChords.filter { $0.tick < total }.sorted { $0.tick < $1.tick }
+        var chordEvents: [ChordEvent] = []
+        for (i, ch) in starts.enumerated() {
+            let end = i + 1 < starts.count ? starts[i + 1].tick : total
+            if let last = chordEvents.last, last.symbol == ch.symbol, last.end == ch.tick {
+                chordEvents[chordEvents.count - 1].duration = end - last.start
+            } else if end > ch.tick {
+                chordEvents.append(ChordEvent(start: ch.tick, duration: end - ch.tick, symbol: ch.symbol))
+            }
+        }
+        chordEvents = Composition.tidy(chordEvents, totalTicks: total)
+        if chordSource.unreadableChords > 0 {
+            warnings.append("\(chordSource.unreadableChords == 1 ? "1 chord symbol" : "\(chordSource.unreadableChords) chord symbols") couldn't be read and \(chordSource.unreadableChords == 1 ? "was" : "were") left out.")
+        }
+
+        // 11. Fingering.
         let mapper = FretboardMapper(tuning: tuning, capo: capo, maxFret: maxFret, difficulty: difficulty)
         let secondsPerTick = 60.0 / Double(tempo) / Double(Ticks.perQuarter)
         let mapped = mapper.map(notes, secondsPerTick: secondsPerTick, keepingValidPositions: true)
@@ -327,7 +346,7 @@ public enum SheetImporter {
             title: title, genre: .pop, mood: .emotional, style: .mainMelody, key: key,
             scale: key.mode == .minor ? .minor : .major, tempo: tempo, timeSignature: time, barCount: barCount,
             difficulty: difficulty, guitarType: guitarType, tuning: tuning, capo: capo, sections: sections,
-            notes: notes, source: .imported(format: sheet.format),
+            notes: notes, chords: chordEvents, source: .imported(format: sheet.format),
             sourceDetail: [fileName, sheet.parts.count > 1 ? "part: \(part.name)" : nil].compactMap { $0 }.joined(separator: " · ").nonEmptyString)
         let report = CompositionValidator().validate(composition)
         if !report.isValid {

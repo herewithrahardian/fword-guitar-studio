@@ -333,4 +333,123 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertEqual(symbol.label, "Cmaj7")
         shot("26-chord-frets-cmaj7")
     }
+
+    /// Swipes up until the element can be tapped (Form rows below the fold are created lazily).
+    @discardableResult
+    private func reveal(_ element: XCUIElement, swipes: Int = 8) -> Bool {
+        for _ in 0..<swipes {
+            if element.exists && element.isHittable { return true }
+            app.swipeUp()
+            usleep(400_000)
+        }
+        return element.exists && element.isHittable
+    }
+
+    /// Chord pad: choose chords on Generate (pads, typed chord), generate over them, then change a
+    /// chord in the Studio with the melody following, and replace the whole progression.
+    func testChordPadAndChordChange() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        tab("Generate")
+        let mode = app.segmentedControls["chordMode"]
+        XCTAssertTrue(reveal(mode), "chord section missing on Generate")
+        XCTAssertTrue(app.descendants(matching: .any)["autoChords"].exists, "Auto chord preview missing")
+        mode.buttons["Choose chords"].tap()
+        XCTAssertTrue(app.buttons["progressionChord.0"].waitForExistence(timeout: 5), "choosing chords did not start from a preset")
+
+        let clear = app.buttons["progressionClear"]
+        XCTAssertTrue(reveal(clear))
+        clear.tap()
+        // E minor (the default key): i, bVI, iv, then the borrowed V7.
+        for symbol in ["Em", "C", "Am", "B7"] {
+            let pad = app.buttons["chordPad.\(symbol)"]
+            XCTAssertTrue(reveal(pad), "pad \(symbol) missing")
+            pad.tap()
+        }
+        let field = app.textFields["chordTextField"]
+        XCTAssertTrue(reveal(field), "chord text field missing")
+        field.tap()
+        field.typeText("Dsus4\n")
+        app.swipeDown()
+        app.swipeDown()
+        let fifth = app.buttons["progressionChord.4"]
+        XCTAssertTrue(reveal(fifth), "typed chord not added")
+        XCTAssertTrue(fifth.label.contains("Dsus4"), fifth.label)
+        XCTAssertTrue(app.buttons["progressionChord.3"].label.contains("B7"), app.buttons["progressionChord.3"].label)
+        shot("26-generate-chord-pad")
+        let play = app.buttons["progressionPlay"]
+        if play.exists && play.isHittable {
+            play.tap()
+            sleep(1)
+            if play.exists && play.isHittable { play.tap() }
+        }
+
+        let generate = app.buttons["GENERATE MELODY"]
+        XCTAssertTrue(generate.waitForExistence(timeout: 5))
+        generate.tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 60), "Studio did not open after generating")
+        XCTAssertTrue(app.buttons["Chord pad"].exists, "chord pad toggle missing for a song with chords")
+        shot("27-studio-chords")
+
+        // Tapping a chord symbol above the staff opens Change Chord (walk the chord row).
+        let score = app.descendants(matching: .any)["Score and guitar tab"].firstMatch
+        let changeBar = app.navigationBars["Change Chord"]
+        if score.exists {
+            outer: for dy in stride(from: 0.02, through: 0.12, by: 0.01) {
+                for dx in [0.12, 0.2, 0.3] {
+                    score.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: dy)).tap()
+                    if changeBar.waitForExistence(timeout: 1) { break outer }
+                    // A miss can open the note editor; close it before the next try.
+                    if app.buttons["Close editor"].exists { app.buttons["Close editor"].tap() }
+                }
+            }
+        }
+        if changeBar.exists {
+            shot("28-change-chord-from-score")
+            app.buttons["Done"].tap()
+            sleep(1)
+        } else {
+            XCTFail("tapping the chord row did not open Change Chord")
+        }
+
+        // The song menu lists the chords; change the first Em to G with the melody following.
+        let menu = app.buttons["Song menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        choose("Chords…", from: menu)
+        XCTAssertTrue(app.navigationBars["Chords"].waitForExistence(timeout: 5), "chord list did not open")
+        let row = app.buttons["chordRow.Em"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Em missing from the chord list")
+        shot("29-chord-list")
+        row.tap()
+        XCTAssertTrue(changeBar.waitForExistence(timeout: 5), "Change Chord did not open from the list")
+        let g = app.buttons["chordPad.G"]
+        XCTAssertTrue(reveal(g))
+        g.tap()
+        let apply = app.buttons["chordChangeApply"]
+        XCTAssertTrue(reveal(apply), "apply button missing")
+        XCTAssertTrue(apply.label.contains("Em → G"), apply.label)
+        apply.tap()
+        let report = app.staticTexts["chordChangeReport"]
+        XCTAssertTrue(report.waitForExistence(timeout: 5), "no report after changing the chord")
+        XCTAssertTrue(report.label.contains("Em → G"), report.label)
+        shot("30-chord-changed")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        // Replace the whole progression with a preset.
+        let replace = app.buttons["replaceProgression"]
+        XCTAssertTrue(reveal(replace), "replace progression missing")
+        replace.tap()
+        let presets = app.buttons["progressionPresets"]
+        XCTAssertTrue(reveal(presets), "presets menu missing")
+        press(presets)
+        choose("Andalusian i–bVII–bVI–V", from: presets, menuIsOpen: true)
+        let replaceApply = app.buttons["replaceProgressionApply"]
+        XCTAssertTrue(reveal(replaceApply))
+        replaceApply.tap()
+        XCTAssertTrue(app.staticTexts["replaceProgressionReport"].waitForExistence(timeout: 5), "no report after replacing")
+        shot("31-progression-replaced")
+        app.buttons["Done"].tap()
+
+        // One undo step brings the previous chords back.
+        app.buttons["Undo"].tap()
+    }
 }

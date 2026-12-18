@@ -30,7 +30,11 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
   "tuning": { "name": "Standard EADGBE", "openStringsMidi": [40, 45, 50, 55, 59, 64] },
   "capo": 0,
   "playableRange": { "lowestMidi": 40, "highestMidi": 79 },
-  "influence": "classicBluesRock"
+  "influence": "classicBluesRock",
+  "chords": [
+    { "symbol": "Em", "startBeat": 0, "durationBeats": 4 },
+    { "symbol": "Cmaj7", "startBeat": 4, "durationBeats": 4 }
+  ]
 }
 ```
 
@@ -51,6 +55,7 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
 | `capo` | 0–12 |
 | `playableRange` | Rentang nada yang bisa dimainkan dengan tuning, capo dan tingkat kesulitan ini (dihitung aplikasi). |
 | `influence` | Opsional: bluesPopSoul, neoSoulLegato, cascadingPentatonic, progShred, jazzGospel, psychedelicBlues, modernBluesRock, classicBluesRock. Server menambahkan deskripsi ciri frasa umum ke prompt (`INFLUENCE_TRAITS`, sama dengan teks di aplikasi); nama pemain tidak pernah dikirim ke model. Nilai lain ditolak; server lama yang belum mengenal field ini mengabaikannya. |
+| `chords` | Opsional: progresi chord yang dipilih di chord pad, sudah disusun per bar (`symbol`, `startBeat`, `durationBeats`; maks. 256). Simbol harus bisa dibaca (huruf A–G, lalu sufiks seperti m7, maj7, sus4, 7b9, /B). Bila ada, model menulis melodi di atas chord ini dan server menyalinnya apa adanya ke `song.chords`. Bila tidak ada, model memilih progresi sendiri. |
 
 ## Response 200
 
@@ -74,6 +79,10 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
       { "pitchMidi": 69, "startBeat": 0, "durationBeats": 0.5, "velocity": 91, "technique": "normal" },
       { "pitchMidi": 76, "startBeat": 0.5, "durationBeats": 0.5, "velocity": 71, "technique": "normal" },
       { "pitchMidi": 79, "startBeat": 1, "durationBeats": 1, "velocity": 80, "technique": "normal" }
+    ],
+    "chords": [
+      { "symbol": "Em", "startBeat": 0, "durationBeats": 4 },
+      { "symbol": "Cmaj7", "startBeat": 4, "durationBeats": 4 }
     ]
   }
 }
@@ -81,6 +90,7 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
 
 - `sections[].name`: intro, verse, preChorus, chorus, bridge, guitarSolo, outro. `startBar` mulai dari 0.
 - `notes[].technique`: normal, hammerOn, pullOff, slide, bend, vibrato, palmMute. `bendSemitones` hanya untuk bend (opsional, default 2).
+- `chords`: wajib (boleh kosong). Server membuang simbol yang tidak terbaca, menempelkan waktu ke grid 1/24 ketuk dan memotong chord di akhir lagu; bila request membawa `chords`, isinya diganti dengan chord dari request. Aplikasi membaca simbol dengan parser chord yang sama dengan Chord Finder, menempel ke grid 1/8 dan memberi peringatan untuk simbol yang tidak terbaca.
 - `model`: model yang benar-benar menjawab (bisa model fallback).
 
 ## Error

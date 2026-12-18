@@ -1,5 +1,18 @@
 import Foundation
 
+/// Chords chosen on the chord pad: each symbol lasts `barsPerChord` bars and the progression
+/// repeats to the end of the song.
+public struct ChordProgression: Codable, Hashable, Sendable {
+    public var symbols: [String]
+    public var barsPerChord: Int
+    public init(symbols: [String], barsPerChord: Int = 1) {
+        self.symbols = symbols
+        self.barsPerChord = barsPerChord
+    }
+    public static let lengthRange = 1...16
+    public static let barsPerChordRange = 1...4
+}
+
 /// Everything the user chooses on the Generate screen.
 public struct GenerationRequest: Codable, Hashable, Sendable {
     public var genre: Genre
@@ -16,6 +29,8 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
     public var capo: Int
     /// Optional phrasing preset (nil = the generator's own phrasing).
     public var influence: PlayerInfluence?
+    /// Chords from the chord pad; nil = the generator picks them from the mood and style.
+    public var chordProgression: ChordProgression?
     /// Optional seed for reproducible local generation.
     public var seed: UInt64?
 
@@ -23,7 +38,8 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
                 key: MusicKey = MusicKey(tonic: 4, mode: .minor), scale: ScaleType = .minor,
                 tempo: Int = 96, timeSignature: TimeSignature = .fourFour, bars: Int = 8,
                 difficulty: Difficulty = .intermediate, guitarType: GuitarType = .cleanElectric,
-                tuning: Tuning = .standard, capo: Int = 0, influence: PlayerInfluence? = nil, seed: UInt64? = nil) {
+                tuning: Tuning = .standard, capo: Int = 0, influence: PlayerInfluence? = nil,
+                chordProgression: ChordProgression? = nil, seed: UInt64? = nil) {
         self.genre = genre
         self.mood = mood
         self.style = style
@@ -37,6 +53,7 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
         self.tuning = tuning
         self.capo = capo
         self.influence = influence
+        self.chordProgression = chordProgression
         self.seed = seed
     }
 
@@ -45,6 +62,7 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
 
     public enum Problem: Error, Equatable, Sendable, CustomStringConvertible {
         case tempoOutOfRange(Int), barsOutOfRange(Int), invalidTimeSignature, invalidTuning, capoOutOfRange(Int)
+        case invalidChord(String), progressionLength(Int), barsPerChord(Int)
         public var description: String {
             switch self {
             case .tempoOutOfRange(let t): "Tempo \(t) BPM is outside 40–220 BPM."
@@ -52,6 +70,9 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
             case .invalidTimeSignature: "Unsupported time signature."
             case .invalidTuning: "The custom tuning must have 6 ascending strings."
             case .capoOutOfRange(let c): "Capo \(c) is outside 0–12."
+            case .invalidChord(let s): "“\(s)” is not a chord symbol the app can read."
+            case .progressionLength(let n): "A chord progression has 1–16 chords (this one has \(n))."
+            case .barsPerChord(let n): "Each chord lasts 1–4 bars (not \(n))."
             }
         }
     }
@@ -62,6 +83,11 @@ public struct GenerationRequest: Codable, Hashable, Sendable {
         guard timeSignature.isValid else { throw Problem.invalidTimeSignature }
         guard tuning.isValid else { throw Problem.invalidTuning }
         guard (0...12).contains(capo) else { throw Problem.capoOutOfRange(capo) }
+        if let p = chordProgression {
+            guard ChordProgression.lengthRange.contains(p.symbols.count) else { throw Problem.progressionLength(p.symbols.count) }
+            guard ChordProgression.barsPerChordRange.contains(p.barsPerChord) else { throw Problem.barsPerChord(p.barsPerChord) }
+            for s in p.symbols where ChordInfo(symbol: s) == nil { throw Problem.invalidChord(s) }
+        }
     }
 }
 

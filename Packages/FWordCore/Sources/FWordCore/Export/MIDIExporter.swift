@@ -2,9 +2,12 @@ import Foundation
 
 /// Standard MIDI File (format 1) export: a conductor track (tempo, meter, key) and one guitar track.
 /// Bends and slides are written as pitch-bend events (bend range set to 4 semitones via RPN 0),
-/// vibrato as modulation (CC1). Only the guitar melody is written.
+/// vibrato as modulation (CC1). When the song has chords, a third track "Chords" holds them as a
+/// soft pad (General MIDI program 90, warm pad) with each chord symbol as a text event.
 public enum MIDIExporter {
     public static let ticksPerQuarter: UInt16 = 480
+    /// Name of the chord track; the MIDI reader turns a track with this name back into chords.
+    public static let chordTrackName = "Chords"
     static let bendRange = 4.0
 
     public static func export(_ c: Composition) -> Data {
@@ -67,13 +70,43 @@ public enum MIDIExporter {
         track.event((notes.last?.end ?? 0) * scale, pitchBend(ch, semitones: 0))
         track.meta(max(c.totalTicks * scale, track.lastTick), type: 0x2F, [])
 
+        var tracks = [conductor, track]
+        if !c.chords.isEmpty {
+            var pad = TrackWriter()
+            let pch: UInt8 = 1
+            pad.meta(0, type: 0x03, Array(chordTrackName.utf8))
+            pad.event(0, [0xC0 | pch, 89])
+            var cache = ChordInfo.Cache()
+            var previous: [Int]?
+            var padEvents: [(Int, Int, [UInt8])] = []
+            var texts: [(Int, String)] = []
+            for ch in c.chords.sorted(by: { $0.start < $1.start }) {
+                guard let info = cache.info(ch.symbol) else { continue }
+                let voicing = PadVoicer.voice(info, previous: previous)
+                previous = voicing
+                texts.append((ch.start * scale, info.symbol))
+                for p in voicing {
+                    padEvents.append((ch.start * scale, 1, [0x90 | pch, UInt8(p), 62]))
+                    padEvents.append((ch.end * scale, 0, [0x80 | pch, UInt8(p), 0]))
+                }
+            }
+            var all: [(tick: Int, order: Int, text: String?, bytes: [UInt8])] = texts.map { ($0.0, 2, $0.1, []) }
+            all += padEvents.map { ($0.0, $0.1, nil, $0.2) }
+            all.sort { $0.tick != $1.tick ? $0.tick < $1.tick : $0.order < $1.order }
+            for e in all {
+                if let t = e.text { pad.meta(e.tick, type: 0x01, Array(t.utf8)) } else { pad.event(e.tick, e.bytes) }
+            }
+            pad.meta(max(c.totalTicks * scale, pad.lastTick), type: 0x2F, [])
+            tracks.append(pad)
+        }
+
         var data = Data()
         data.append(contentsOf: Array("MThd".utf8))
         data.append(contentsOf: be32(6))
         data.append(contentsOf: be16(1))
-        data.append(contentsOf: be16(2))
+        data.append(contentsOf: be16(UInt16(tracks.count)))
         data.append(contentsOf: be16(ticksPerQuarter))
-        for t in [conductor, track] {
+        for t in tracks {
             data.append(contentsOf: Array("MTrk".utf8))
             data.append(contentsOf: be32(UInt32(t.bytes.count)))
             data.append(contentsOf: t.bytes)

@@ -13,6 +13,9 @@ struct GenerateView: View {
     @State private var mode: Mode = .parameters
     /// "“Title” by Author on YouTube" when the settings came from a link.
     @State private var inspiration: String?
+    /// "Choose chords" on the chord pad; off = Auto (the generator picks the chords).
+    @State private var customChords = false
+    @State private var progression = ChordProgression(symbols: [])
 
     enum Mode: String, CaseIterable, Identifiable { case parameters = "Parameters", audio = "Audio", link = "Link"; var id: String { rawValue } }
 
@@ -50,7 +53,9 @@ struct GenerateView: View {
     }
 
     private func applyLink(_ info: BackendClient.LinkInfo) {
+        let oldKey = request.key
         info.suggestion.apply(to: &request)
+        moveChords(from: oldKey)
         keyKind = MusicKey.majorPresets.contains(request.key) ? .major : (MusicKey.minorPresets.contains(request.key) ? .minor : .custom)
         let title = info.metadata.title.map { "“\($0)”" } ?? "a \(info.metadata.platform) link"
         inspiration = [title, info.metadata.author.map { "by \($0)" }, "on \(info.metadata.platform)"].compactMap { $0 }.joined(separator: " ")
@@ -135,6 +140,8 @@ struct GenerateView: View {
                     }
                 }
 
+                ChordProgressionSection(useCustom: $customChords, progression: $progression, request: effectiveRequest)
+
                 Section("Rhythm") {
                     VStack(alignment: .leading) {
                         HStack {
@@ -198,8 +205,8 @@ struct GenerateView: View {
                         Text("GENERATE MELODY")
                     }
                 }
-                .buttonStyle(PrimaryButtonStyle(enabled: !model.isGenerating && tuningIsValid))
-                .disabled(model.isGenerating || !tuningIsValid)
+                .buttonStyle(PrimaryButtonStyle(enabled: !model.isGenerating && canGenerate))
+                .disabled(model.isGenerating || !canGenerate)
                 .overlay(alignment: .top) {
                     if model.isGenerating && model.settings.useCloudAI && model.settings.backendBaseURL != nil {
                         Text("Cloud AI is composing — this can take a minute or two.")
@@ -214,6 +221,23 @@ struct GenerateView: View {
     }
 
     private var tuningIsValid: Bool { !useCustomTuning || Tuning.custom(customTuning).isValid }
+    /// A custom tuning must be playable, and "Choose chords" needs at least one chord.
+    private var canGenerate: Bool { tuningIsValid && (!customChords || !progression.symbols.isEmpty) }
+
+    /// The request as it would be generated now (used for the chord pad and its Auto preview).
+    private var effectiveRequest: GenerationRequest {
+        var r = request
+        r.bars = lengthChoice == .custom ? customBars : lengthChoice.rawValue
+        r.tuning = useCustomTuning ? Tuning.custom(customTuning) : r.tuning
+        r.chordProgression = customChords && !progression.symbols.isEmpty ? progression : nil
+        return r
+    }
+
+    /// Keeps a chosen progression in step when the key changes (each chord keeps its numeral).
+    private func moveChords(from oldKey: MusicKey) {
+        guard oldKey != request.key, !progression.symbols.isEmpty else { return }
+        progression = progression.transposed(from: oldKey, to: request.key)
+    }
 
     private func loadLastRequest() {
         guard !loaded else { return }
@@ -224,12 +248,16 @@ struct GenerateView: View {
         customBars = request.bars
         useCustomTuning = request.tuning.id == "custom"
         customTuning = request.tuning.openStrings
+        if let p = request.chordProgression, !p.symbols.isEmpty {
+            progression = p
+            customChords = true
+        }
+        request.chordProgression = nil
     }
 
     private func generate() async {
-        var r = request
-        r.bars = lengthChoice == .custom ? customBars : lengthChoice.rawValue
-        r.tuning = useCustomTuning ? Tuning.custom(customTuning) : r.tuning
+        model.playback.stopPreview()
+        var r = effectiveRequest
         r.seed = nil
         await model.generate(r, inspiration: inspiration)
     }
@@ -243,7 +271,9 @@ struct GenerateView: View {
     private var influenceBinding: Binding<PlayerInfluence?> {
         Binding(get: { request.influence }, set: { influence in
             guard let influence else { request.influence = nil; return }
+            let oldKey = request.key
             request = influence.applySuggestions(to: request)
+            moveChords(from: oldKey)
             keyKind = MusicKey.majorPresets.contains(request.key) ? .major : (MusicKey.minorPresets.contains(request.key) ? .minor : .custom)
         })
     }
@@ -261,7 +291,9 @@ struct GenerateView: View {
     }
 
     private func setKey(_ k: MusicKey) {
+        let oldKey = request.key
         request.key = k
+        moveChords(from: oldKey)
         // Keep the scale compatible with the key's mode.
         if request.scale.impliedMode != k.mode { request.scale = k.mode == .major ? .major : .minor }
     }

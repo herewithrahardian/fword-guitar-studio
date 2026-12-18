@@ -106,7 +106,10 @@ final class BasicPitchTests: XCTestCase {
         for (n, d) in zip(notes, f.decoded) {
             XCTAssertEqual(n.pitch, d.midi)
             XCTAssertEqual(n.startFrame, d.start, accuracy: 1)
-            XCTAssertEqual(n.endFrame, d.end, accuracy: 1)
+            // A note's end is where a slowly fading activation crosses the threshold, so the last
+            // digits of the network's arithmetic (Apple's and Linux's math libraries differ) can move
+            // it by a couple of frames (~12 ms each); starts and pitches must match.
+            XCTAssertEqual(n.endFrame, d.end, accuracy: 3)
             XCTAssertEqual(n.amplitude, d.amplitude, accuracy: 0.01)
         }
     }

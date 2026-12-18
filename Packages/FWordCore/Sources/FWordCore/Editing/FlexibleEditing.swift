@@ -259,6 +259,7 @@ extension CompositionEditor {
                 if c.sections[i].startBar >= bar { c.sections[i].startBar += count }
                 else if c.sections[i].endBar > bar { c.sections[i].barCount += count }
             }
+            c.chords = Self.chordsAfterInserting(c.chords, at: at, shift: shift)
             c.barCount += count
         }
     }
@@ -287,6 +288,7 @@ extension CompositionEditor {
                 return x
             }
             c.barCount -= n
+            c.chords = Self.chordsAfterDeleting(c.chords, from: a, to: b)
             for i in c.notes.indices { Self.sanitizeTechnique(&c.notes, at: i) }
         }
     }
@@ -295,10 +297,34 @@ extension CompositionEditor {
     @discardableResult
     public mutating func duplicateBars(_ bars: ClosedRange<Int>) throws -> [UUID] {
         let clip = copyBars(bars)
+        let mt = composition.timeSignature.measureTicks
+        let a = bars.lowerBound * mt, b = (bars.upperBound + 1) * mt
+        // The chords of the copied bars (cut to them) come along.
+        let chordCopies = composition.chords.compactMap { ch -> ChordEvent? in
+            let s = max(ch.start, a), e = min(ch.end, b)
+            return e > s ? ChordEvent(start: s - a + b, duration: e - s, symbol: ch.symbol) : nil
+        }
         beginGroup()
         defer { endGroup() }
         try insertBars(at: bars.upperBound + 1, count: bars.count)
-        let ids = try paste(clip, at: (bars.upperBound + 1) * composition.timeSignature.measureTicks)
+        let ids = try paste(clip, at: b)
+        if !chordCopies.isEmpty {
+            try commit { c in
+                let length = b - a
+                // Inserting stretched a chord that crossed the insertion point over the new bars:
+                // split it around them so the copies fit in between.
+                var kept: [ChordEvent] = []
+                for ch in c.chords {
+                    if ch.start < b && ch.end > b + length {
+                        kept.append(ChordEvent(start: ch.start, duration: b - ch.start, symbol: ch.symbol))
+                        kept.append(ChordEvent(start: b + length, duration: ch.end - b - length, symbol: ch.symbol))
+                    } else if !(ch.start >= b && ch.start < b + length) {
+                        kept.append(ch)
+                    }
+                }
+                c.chords = Composition.tidy(kept + chordCopies, totalTicks: c.totalTicks)
+            }
+        }
         return ids
     }
 
@@ -311,10 +337,15 @@ extension CompositionEditor {
         var interval = ((key.tonic - composition.key.tonic) % 12 + 12) % 12
         if interval > 6 { interval -= 12 }
         var warnings: [String] = []
+        let oldKey = composition.key
         try commit { c in
             c.key = key
             c.scale = scale
             guard transposeNotes, interval != 0 else { return }
+            var cache = ChordInfo.Cache()
+            for i in c.chords.indices {
+                if let info = cache.info(c.chords[i].symbol) { c.chords[i].symbol = info.transposed(from: oldKey, to: key) }
+            }
             let m = FretboardMapper(composition: c)
             for i in c.notes.indices {
                 let p = c.notes[i].pitch + interval
@@ -341,6 +372,7 @@ extension CompositionEditor {
         try commit { c in
             c.timeSignature = ts
             c.barCount = bars
+            c.chords = Composition.tidy(c.chords, totalTicks: c.totalTicks)
             var lastEnd = 0
             c.sections = c.sections.sorted { $0.startBar < $1.startBar }.compactMap { s in
                 let start = max(lastEnd, s.startBar * oldMT / newMT)

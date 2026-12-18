@@ -154,6 +154,9 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
     public var sections: [SongSection]
     /// Sorted by start, non-overlapping (monophonic).
     public var notes: [NoteEvent]
+    /// The chord track (sorted, non-overlapping). Empty when the song has no chords; songs saved
+    /// by older versions have none.
+    public var chords: [ChordEvent]
     public var source: GenerationSource
     /// Extra provenance shown to the user, e.g. "Inspired by: <title> (YouTube)" or the file name
     /// a transcription came from. Optional; absent in songs saved by older versions.
@@ -163,7 +166,7 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
     public init(id: UUID = UUID(), title: String, genre: Genre, mood: Mood, style: MelodyStyle, key: MusicKey,
                 scale: ScaleType, tempo: Int, timeSignature: TimeSignature, barCount: Int, difficulty: Difficulty,
                 guitarType: GuitarType, tuning: Tuning, capo: Int, sections: [SongSection], notes: [NoteEvent],
-                source: GenerationSource, sourceDetail: String? = nil, createdAt: Date = Date()) {
+                chords: [ChordEvent] = [], source: GenerationSource, sourceDetail: String? = nil, createdAt: Date = Date()) {
         self.id = id
         self.title = title
         self.genre = genre
@@ -180,6 +183,7 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
         self.capo = capo
         self.sections = sections
         self.notes = notes
+        self.chords = chords
         self.source = source
         self.sourceDetail = sourceDetail
         self.createdAt = createdAt
@@ -209,7 +213,38 @@ public struct Composition: Codable, Hashable, Sendable, Identifiable {
         copy.createdAt = Date()
         copy.notes = notes.map { var n = $0; n.id = UUID(); return n }
         copy.sections = sections.map { var s = $0; s.id = UUID(); return s }
+        copy.chords = chords.map { var c = $0; c.id = UUID(); return c }
         return copy
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, genre, mood, style, key, scale, tempo, timeSignature, barCount, difficulty, guitarType, tuning, capo,
+             sections, notes, chords, source, sourceDetail, createdAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        genre = try c.decode(Genre.self, forKey: .genre)
+        mood = try c.decode(Mood.self, forKey: .mood)
+        style = try c.decode(MelodyStyle.self, forKey: .style)
+        key = try c.decode(MusicKey.self, forKey: .key)
+        scale = try c.decode(ScaleType.self, forKey: .scale)
+        tempo = try c.decode(Int.self, forKey: .tempo)
+        timeSignature = try c.decode(TimeSignature.self, forKey: .timeSignature)
+        barCount = try c.decode(Int.self, forKey: .barCount)
+        difficulty = try c.decode(Difficulty.self, forKey: .difficulty)
+        guitarType = try c.decode(GuitarType.self, forKey: .guitarType)
+        tuning = try c.decode(Tuning.self, forKey: .tuning)
+        capo = try c.decode(Int.self, forKey: .capo)
+        sections = try c.decode([SongSection].self, forKey: .sections)
+        notes = try c.decode([NoteEvent].self, forKey: .notes)
+        // Added in version 1.1: songs saved before have no chord track.
+        chords = try c.decodeIfPresent([ChordEvent].self, forKey: .chords) ?? []
+        source = try c.decode(GenerationSource.self, forKey: .source)
+        sourceDetail = try c.decodeIfPresent(String.self, forKey: .sourceDetail)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
     }
 }
 

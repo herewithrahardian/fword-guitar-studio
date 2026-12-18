@@ -119,3 +119,30 @@ test("influence traits match the ones the apps show (FWordCore PlayerInfluence)"
   const found = Object.fromEntries([...block.matchAll(/case \.(\w+):\n\s+"([^"]+)"/g)].map((m) => [m[1], m[2]]));
   assert.deepEqual(found, INFLUENCE_TRAITS);
 });
+
+test("the user's chords win over the model's, and the model's chords are cleaned", () => {
+  const chordCase = loadFixtures().find((x) => x.request.chords && x.request.chords.length > 0);
+  assert.ok(chordCase, "a fixture with a chord progression");
+  const song = clone(chordCase.song);
+  song.chords = [{ symbol: "Bb", startBeat: 0, durationBeats: 32 }];
+  assert.deepEqual(normalise(song, chordCase.request).chords, chordCase.request.chords);
+
+  const free = clone(f.song);
+  free.chords = [
+    { symbol: " Am7 ", startBeat: 4.01, durationBeats: 4 },
+    { symbol: "not a chord", startBeat: 0, durationBeats: 4 },
+    { symbol: "E7", startBeat: 0, durationBeats: 4 },
+    { symbol: "C", startBeat: 1000, durationBeats: 4 },
+  ];
+  const n = normalise(free, f.request);
+  assert.deepEqual(n.chords.map((c) => c.symbol), ["E7", "Am7"]);
+  assert.equal(n.chords[1].startBeat, 4);
+});
+
+test("the prompt lists fixed chords, or asks the model to choose them", () => {
+  const chordCase = loadFixtures().find((x) => x.request.chords && x.request.chords.length > 0)!;
+  const fixed = userPrompt(chordCase.request);
+  assert.match(fixed, /fixed by the user/);
+  assert.match(fixed, /Am7 at beat 8 for 4 beats/);
+  assert.match(userPrompt(f.request), /Choose a chord progression/);
+});

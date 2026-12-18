@@ -39,7 +39,8 @@ What makes a good result:
 - Melody first: memorable motifs that repeat and develop (statement, repetition, variation, contrast), clear phrases of 2 or 4 bars with breathing room (rests) between them, a sense of arrival at section ends (land on chord tones / the tonic at cadences).
 - It must sound like the requested genre, mood and melody style, and stay in the requested key and scale (chromatic passing notes are fine in moderation, e.g. blue notes in blues/rock).
 - It must be idiomatic and playable on guitar at the given tempo and difficulty: sensible ranges, no awkward huge leaps in fast passages, techniques used where a guitarist would use them.
-- Only the guitar melody: no chords, no harmony notes, no bass line, no drums. Never two notes at the same time.
+- The notes are only the guitar melody: no chord notes, no harmony notes, no bass line, no drums. Never two notes at the same time.
+- Separately, list the chords the melody is written over in chords (symbols such as Am, Fmaj7, G/B, E7, Dsus2). If the request gives chords, copy them exactly and write the melody over them: chord tones on strong beats, other notes as passing or neighbour tones, notes a chord borrows from outside the key (e.g. Eb in C major) used in place of the key's version while that chord sounds.
 
 Data rules (they are checked by software; a song that breaks them is sent back to you):
 - Time is in quarter-note beats from the start of the song (beat 0). Every startBeat and durationBeats must be a multiple of 1/24 beat (use 0.25 for a 16th, 0.5 for an 8th, 1/3 for an 8th-note triplet, 0.75 for a dotted 8th, etc.). Write decimal values with enough precision (e.g. 0.3333333333 for 1/3).
@@ -70,12 +71,21 @@ export function userPrompt(req: GenerateRequest): string {
     `- Guitar: ${req.guitarType}, tuning ${req.tuning.name} (open strings low to high, MIDI ${req.tuning.openStringsMidi.join(", ")}), ${capo}. Playable sounding range: MIDI ${req.playableRange.lowestMidi}-${req.playableRange.highestMidi}. Maximum bend on this guitar: ${maxBendFor(req.guitarType)} semitones.`,
     `- ${DIFFICULTY_NOTES[req.difficulty]}`,
     `- ${structure}`,
+    ...(req.chords && req.chords.length > 0
+      ? [
+          `- Chords (fixed by the user; copy them into chords unchanged): ${req.chords
+            .map((c) => `${c.symbol} at beat ${round(c.startBeat)} for ${round(c.durationBeats)} beats`)
+            .join(", ")}.`,
+        ]
+      : ["- Choose a chord progression that suits the genre and mood, and list it in chords (start beats from 0, covering the song)."]),
     ...(req.influence
       ? [`- Phrasing: ${INFLUENCE_TRAITS[req.influence]} Use these as general stylistic traits only; the melody itself must be new.`]
       : []),
     "Give the melody a short, original title (no real song titles).",
   ].join("\n");
 }
+
+const round = (x: number) => Math.round(x * 1000) / 1000;
 
 export function repairPrompt(errors: string[]): string {
   return [

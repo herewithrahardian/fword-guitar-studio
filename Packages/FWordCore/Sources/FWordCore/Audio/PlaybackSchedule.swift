@@ -32,17 +32,21 @@ public struct PlaybackOptions: Sendable, Hashable {
     public var countInBars: Int = 0
     /// Metronome clicks during playback (separate from the guitar sound).
     public var metronome: Bool = false
-    public init(speed: Double = 1.0, bars: Range<Int>? = nil, loop: Bool = false, countInBars: Int = 0, metronome: Bool = false) {
+    /// Plays the chord track as a soft keyboard pad under the guitar.
+    public var chordPad: Bool = false
+    public init(speed: Double = 1.0, bars: Range<Int>? = nil, loop: Bool = false, countInBars: Int = 0, metronome: Bool = false,
+                chordPad: Bool = false) {
         self.speed = speed
         self.bars = bars
         self.loop = loop
         self.countInBars = countInBars
         self.metronome = metronome
+        self.chordPad = chordPad
     }
 }
 
-/// Converts a Composition into sample-accurate events. Contains only guitar notes and
-/// optional metronome clicks — never drums, bass, keys or any accompaniment.
+/// Converts a Composition into sample-accurate events: the guitar notes, optional metronome
+/// clicks and, when asked for, the chord track as a keyboard pad. Nothing else (no drums or bass).
 public struct PlaybackSchedule: Sendable {
     public var sampleRate: Double
     public var samplesPerTick: Double
@@ -58,6 +62,8 @@ public struct PlaybackSchedule: Sendable {
     public var metronomeClicks: [Click]
     /// True for a strummed chord: every string keeps ringing instead of being damped by the next note.
     public var ringsTogether = false
+    /// Chord-track pad chords (empty unless `PlaybackOptions.chordPad`).
+    public var chords: [ScheduledChord] = []
 
     public init(composition c: Composition, options: PlaybackOptions, sampleRate: Double) {
         self.sampleRate = sampleRate
@@ -107,6 +113,49 @@ public struct PlaybackSchedule: Sendable {
         } else {
             metronomeClicks = []
         }
+        if options.chordPad {
+            var cache = ChordInfo.Cache()
+            var previous: [Int]?
+            for ch in c.chords.sorted(by: { $0.start < $1.start }) where ch.end > rs && ch.start < re {
+                guard let info = cache.info(ch.symbol) else { continue }
+                let voicing = PadVoicer.voice(info, previous: previous)
+                previous = voicing
+                chords.append(ScheduledChord(chordID: ch.id, startSample: sample(max(ch.start, rs)), endSample: sample(min(ch.end, re)),
+                                             pitches: voicing))
+            }
+        }
+    }
+
+    /// One chord on the pad, for trying a chord on the chord pad.
+    public static func padPreview(symbol: String, sampleRate: Double, seconds: Double = 1.8) -> PlaybackSchedule? {
+        guard let info = ChordInfo(symbol: symbol) else { return nil }
+        let length = Int(seconds * sampleRate)
+        var s = PlaybackSchedule(chordNotes: [], lengthSamples: length, sampleRate: sampleRate)
+        s.ringsTogether = false
+        s.chords = [ScheduledChord(chordID: UUID(), startSample: 0, endSample: Int(Double(length) * 0.7),
+                                   pitches: PadVoicer.voice(info, previous: nil))]
+        return s
+    }
+
+    /// A progression on the pad, each chord `secondsPerChord` long and voice-led from the last
+    /// (the chord pad's "Play" button). Unreadable symbols are skipped; nil if none can be read.
+    public static func padProgression(_ symbols: [String], secondsPerChord: Double, sampleRate: Double) -> PlaybackSchedule? {
+        var cache = ChordInfo.Cache()
+        let per = max(1, Int(secondsPerChord * sampleRate))
+        var chords: [ScheduledChord] = []
+        var previous: [Int]?
+        for symbol in symbols {
+            guard let info = cache.info(symbol) else { continue }
+            let pitches = PadVoicer.voice(info, previous: previous)
+            previous = pitches
+            let start = chords.count * per
+            chords.append(ScheduledChord(chordID: UUID(), startSample: start, endSample: start + per, pitches: pitches))
+        }
+        guard !chords.isEmpty else { return nil }
+        var s = PlaybackSchedule(chordNotes: [], lengthSamples: chords.count * per + Int(0.6 * sampleRate), sampleRate: sampleRate)
+        s.ringsTogether = false
+        s.chords = chords
+        return s
     }
 
     /// A chord shape strummed once from the lowest sounding string to the highest, every string

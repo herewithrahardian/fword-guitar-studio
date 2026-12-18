@@ -32,6 +32,9 @@ struct TransportBar: View {
                 .frame(maxWidth: .infinity)
                 toggleButton("repeat", "Loop", isOn: playback.loopEnabled) { playback.setLoopEnabled(!playback.loopEnabled) }
                 toggleButton("metronome.fill", "Metronome", isOn: playback.metronome) { playback.setMetronome(!playback.metronome) }
+                if !(model.session?.composition.chords.isEmpty ?? true) {
+                    toggleButton("pianokeys", "Chord pad", isOn: playback.chordPad) { playback.setChordPad(!playback.chordPad) }
+                }
                 iconButton("slider.horizontal.3", "Playback settings") { showSettings = true }
             }
             if let error = playback.lastError {
@@ -130,6 +133,15 @@ struct PlaybackSettingsSheet: View {
                         Text("Plays at \(Int((Double(c.tempo) * playback.speed).rounded())) BPM. The song's tempo stays \(c.tempo) BPM.")
                             .font(.caption).foregroundStyle(Theme.textSecondary)
                     }
+                }
+                Section {
+                    Toggle("Chord pad", isOn: Binding(get: { playback.chordPad }, set: { playback.setChordPad($0) }))
+                    LabeledSlider(title: "Pad volume", value: Binding(get: { playback.padVolume }, set: { playback.setPadVolume($0) }),
+                                  range: 0...1, format: { "\(Int($0 * 100))%" })
+                } header: {
+                    Text("Chord pad")
+                } footer: {
+                    Text("Plays the song's chords as a soft keyboard pad under the guitar, so you hear where the harmony goes. Songs without chords play the guitar only.")
                 }
                 Section("Count-in & metronome") {
                     Picker("Count-in", selection: Binding(get: { playback.countInBars }, set: { playback.setCountInBars($0) })) {

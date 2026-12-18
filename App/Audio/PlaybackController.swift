@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Plays the guitar melody through AVAudioEngine. The sound is produced by FWordCore's
 /// physical-model guitar synthesizer inside an AVAudioSourceNode render callback, so playback
-/// works fully offline and contains nothing but the guitar line (plus an optional metronome).
+/// works fully offline. It plays the guitar line, an optional metronome and, when switched on,
+/// the chord track as a soft keyboard pad.
 @MainActor
 @Observable
 final class PlaybackController {
@@ -25,6 +26,8 @@ final class PlaybackController {
     private(set) var countInBars: Int = 1
     private(set) var metronome = false
     private(set) var loopEnabled = false
+    /// Plays the chord track as a keyboard pad under the guitar (songs without chords are unaffected).
+    private(set) var chordPad = UserDefaults.standard.object(forKey: "chordPad") as? Bool ?? true
     /// Bars to loop or practise (0-based, end exclusive). nil = whole song.
     private(set) var loopBars: Range<Int>?
 
@@ -36,9 +39,17 @@ final class PlaybackController {
     }
     func setVolume(_ v: Double) { volume = v; synth.guitarVolume = v }
     func setMetronomeVolume(_ v: Double) { metronomeVolume = v; synth.metronomeVolume = v }
+    private(set) var padVolume: Double = 0.55
+    func setPadVolume(_ v: Double) { padVolume = v; synth.padVolume = v }
     func setVoice(_ v: GuitarVoice) { voice = v; synth.setVoice(v) }
     func setCountInBars(_ v: Int) { countInBars = max(0, min(2, v)); reloadKeepingPosition() }
     func setMetronome(_ on: Bool) { guard on != metronome else { return }; metronome = on; reloadKeepingPosition() }
+    func setChordPad(_ on: Bool) {
+        guard on != chordPad else { return }
+        chordPad = on
+        UserDefaults.standard.set(on, forKey: "chordPad")
+        reloadKeepingPosition()
+    }
     func setLoopEnabled(_ on: Bool) { guard on != loopEnabled else { return }; loopEnabled = on; reloadKeepingPosition() }
     func setLoopBars(_ bars: Range<Int>?) { guard bars != loopBars else { return }; loopBars = bars; reloadKeepingPosition() }
 
@@ -77,6 +88,7 @@ final class PlaybackController {
             let newSynth = GuitarSynth(sampleRate: sampleRate, voice: voice)
             newSynth.guitarVolume = volume
             newSynth.metronomeVolume = metronomeVolume
+            newSynth.padVolume = padVolume
             synth = newSynth
             let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
             let node = AVAudioSourceNode(format: format) { [newSynth] _, _, frameCount, audioBufferList -> OSStatus in
@@ -121,7 +133,7 @@ final class PlaybackController {
     }
 
     private func options() -> PlaybackOptions {
-        PlaybackOptions(speed: speed, bars: loopBars, loop: loopEnabled, countInBars: countInBars, metronome: metronome)
+        PlaybackOptions(speed: speed, bars: loopBars, loop: loopEnabled, countInBars: countInBars, metronome: metronome, chordPad: chordPad)
     }
 
     // MARK: Loading
@@ -156,6 +168,7 @@ final class PlaybackController {
         do {
             try ensureEngine()
             restoreSongSound()
+            isPreviewingProgression = false
             if state == .stopped, let s = schedule {
                 if let t = pendingStartTick, t > s.regionStartTick {
                     synth.load(s, startPosition: s.position(forTick: t))
@@ -252,6 +265,7 @@ final class PlaybackController {
             try ensureEngine()
             synth.setVoice(chordVoice)
             chordSoundActive = true
+            isPreviewingProgression = false
             let s = PlaybackSchedule.strum(frets: frets, tuning: tuning, capo: capo, sampleRate: synth.sampleRate)
             synth.load(s)
             synth.play()
@@ -267,6 +281,66 @@ final class PlaybackController {
         } catch {
             lastError = "Audio could not start: \(error.localizedDescription)"
         }
+    }
+
+    /// Plays one chord on the pad (chord pad and chord change), then gives the synth back to the song.
+    func previewChord(_ symbol: String) {
+        if state != .stopped { stop() }
+        do {
+            try ensureEngine()
+            guard let s = PlaybackSchedule.padPreview(symbol: symbol, sampleRate: synth.sampleRate) else { return }
+            isPreviewingProgression = false
+            synth.load(s)
+            synth.play()
+            strumCount += 1
+            let mine = strumCount
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(s.durationSeconds + 0.6))
+                guard let self, mine == self.strumCount, self.state == .stopped else { return }
+                self.synth.pause()
+                if let full = self.schedule { self.synth.load(full) }
+            }
+        } catch {
+            lastError = "Audio could not start: \(error.localizedDescription)"
+        }
+    }
+
+    /// Plays a progression on the pad, one chord per `secondsPerChord` (the chord pad's Play button).
+    /// Calling `previewChord`, `stopPreview` or playing the song stops it.
+    func previewProgression(_ symbols: [String], secondsPerChord: Double) {
+        if state != .stopped { stop() }
+        do {
+            try ensureEngine()
+            guard let s = PlaybackSchedule.padProgression(symbols, secondsPerChord: secondsPerChord, sampleRate: synth.sampleRate) else { return }
+            synth.load(s)
+            synth.play()
+            strumCount += 1
+            let mine = strumCount
+            isPreviewingProgression = true
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(s.durationSeconds + 0.6))
+                guard let self, mine == self.strumCount else { return }
+                self.endPreview()
+            }
+        } catch {
+            lastError = "Audio could not start: \(error.localizedDescription)"
+        }
+    }
+
+    /// True while `previewProgression` is playing.
+    private(set) var isPreviewingProgression = false
+
+    func stopPreview() {
+        guard isPreviewingProgression else { return }
+        strumCount += 1
+        endPreview()
+    }
+
+    private func endPreview() {
+        isPreviewingProgression = false
+        guard state == .stopped else { return }
+        synth.pause()
+        if let full = schedule { synth.load(full) }
     }
 
     private func restoreSongSound() {

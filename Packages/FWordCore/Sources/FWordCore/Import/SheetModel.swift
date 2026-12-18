@@ -100,6 +100,9 @@ struct SheetPartData {
     var time: TimeSignature?
     /// Rehearsal marks (section names) written in this part.
     var marks: [(tick: Int, label: String)] = []
+    /// Chord symbols (MusicXML `<harmony>`, or the chord track of an F WORD MIDI file).
+    var chords: [(tick: Int, symbol: String)] = []
+    var unreadableChords = 0
     var warnings: [String] = []
     var skippedGrace = 0
     var skippedUnpitched = 0
@@ -123,6 +126,8 @@ struct ParsedSheet {
     var keyMode: KeyMode?
     var time: TimeSignature?
     var rehearsalMarks: [(tick: Int, label: String)] = []
+    /// Chords that belong to no part (an F WORD MIDI chord track).
+    var chords: [(tick: Int, symbol: String)] = []
     var hasRepeats = false
     var timeChanges = 0
     var keyChanges = 0

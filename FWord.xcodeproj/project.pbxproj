@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2767C26D090A3EDB6F438967 /* ChordChangeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44278B893E4ECC6E766F1724 /* ChordChangeSheet.swift */; };
+		025E22430CA9B7337488F300 /* ChordPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3980D907A4DE936161414AF /* ChordPadView.swift */; };
 		DDDD1F1877F84D49B5A1CDC5 /* ChordFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92004270CF612AB935A7737 /* ChordFinderView.swift */; };
 		A3F107698EF2B856DC950362 /* SheetImportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */; };
 		AD0F7EAD1D537E986F6F1545 /* SongSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220271CB78765635E2101564 /* SongSettingsSheet.swift */; };
@@ -62,6 +64,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		44278B893E4ECC6E766F1724 /* ChordChangeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordChangeSheet.swift; sourceTree = "<group>"; };
+		B3980D907A4DE936161414AF /* ChordPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordPadView.swift; sourceTree = "<group>"; };
 		F92004270CF612AB935A7737 /* ChordFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordFinderView.swift; sourceTree = "<group>"; };
 		3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetImportFlow.swift; sourceTree = "<group>"; };
 		220271CB78765635E2101564 /* SongSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongSettingsSheet.swift; sourceTree = "<group>"; };
@@ -234,6 +238,8 @@
 		C7912B10E69C4C325E96542A /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				44278B893E4ECC6E766F1724 /* ChordChangeSheet.swift */,
+				B3980D907A4DE936161414AF /* ChordPadView.swift */,
 				F92004270CF612AB935A7737 /* ChordFinderView.swift */,
 				3BFB1025C12B9A3626D19E59 /* SheetImportFlow.swift */,
 				220271CB78765635E2101564 /* SongSettingsSheet.swift */,
@@ -378,6 +384,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2767C26D090A3EDB6F438967 /* ChordChangeSheet.swift in Sources */,
+				025E22430CA9B7337488F300 /* ChordPadView.swift in Sources */,
 				DDDD1F1877F84D49B5A1CDC5 /* ChordFinderView.swift in Sources */,
 				A3F107698EF2B856DC950362 /* SheetImportFlow.swift in Sources */,
 				AD0F7EAD1D537E986F6F1545 /* SongSettingsSheet.swift in Sources */,

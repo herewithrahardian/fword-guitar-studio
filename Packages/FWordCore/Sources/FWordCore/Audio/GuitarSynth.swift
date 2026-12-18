@@ -69,6 +69,9 @@ public final class GuitarSynth: @unchecked Sendable {
     private var countInIndex = 0
     private var metronomeIndex = 0
     private var offIndex = 0
+    private var padIndex = 0
+    private var padOffSample = Int.max
+    private var pad: PadEngine
     private var noteOffOrder: [Int] = []
     private var rng = SeededRandom(seed: 7)
     // Body or amp, cabinet and room.
@@ -88,6 +91,7 @@ public final class GuitarSynth: @unchecked Sendable {
     }
     public var guitarVolume: Double = 0.9
     public var metronomeVolume: Double = 0.6
+    public var padVolume: Double = 0.55
 
     public init(sampleRate: Double, voice: GuitarVoice) {
         self.sampleRate = sampleRate
@@ -95,6 +99,7 @@ public final class GuitarSynth: @unchecked Sendable {
         self.model = VoiceModel.model(for: voice)
         strings = (0..<6).map { _ in StringVoice() }
         amp = AmpChain(sampleRate: sampleRate, voice: voice)
+        pad = PadEngine(sampleRate: sampleRate)
         noteOffOrder.reserveCapacity(4096)
     }
 
@@ -112,6 +117,7 @@ public final class GuitarSynth: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         schedule = s
         for i in strings.indices { strings[i].silence() }
+        pad.silence()
         amp.reset()
         noteOffOrder = s.notes.indices.sorted { s.notes[$0].endSample < s.notes[$1].endSample }
         seekLocked(to: startPosition ?? -s.countInSamples)
@@ -125,12 +131,14 @@ public final class GuitarSynth: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         isPlaying = false
         for i in strings.indices { strings[i].silence() }
+        pad.silence()
         if let s = schedule { seekLocked(to: -s.countInSamples) }
     }
 
     public func seek(to pos: Int) {
         lock.lock(); defer { lock.unlock() }
         for i in strings.indices { strings[i].silence() }
+        pad.silence()
         seekLocked(to: pos)
     }
 
@@ -143,6 +151,9 @@ public final class GuitarSynth: @unchecked Sendable {
         offIndex = noteOffOrder.firstIndex { s.notes[$0].endSample >= rel } ?? noteOffOrder.count
         countInIndex = pos < 0 ? (s.countInClicks.firstIndex { $0.sample - s.countInSamples >= pos } ?? s.countInClicks.count) : s.countInClicks.count
         metronomeIndex = s.metronomeClicks.firstIndex { $0.sample >= rel } ?? s.metronomeClicks.count
+        // A chord already sounding at the new position starts straight away.
+        padIndex = s.chords.firstIndex { $0.endSample > rel } ?? s.chords.count
+        padOffSample = Int.max
     }
 
     /// Current song tick (for the playhead), or nil when nothing is loaded.
@@ -170,6 +181,7 @@ public final class GuitarSynth: @unchecked Sendable {
             if position >= s.regionLengthSamples + (s.loop ? 0 : Int(sampleRate * 1.5)) {
                 if s.loop {
                     for i in strings.indices { strings[i].muting = true; strings[i].muteGain = muteGain(for: strings[i], seconds: 0.03) }
+                    pad.releaseAll()
                     seekLocked(to: 0)
                 } else {
                     isPlaying = false
@@ -226,6 +238,15 @@ public final class GuitarSynth: @unchecked Sendable {
                 noteOn(s.notes[noteIndex], schedule: s)
                 noteIndex += 1
             }
+            if position >= padOffSample {
+                pad.releaseAll()
+                padOffSample = Int.max
+            }
+            while padIndex < s.chords.count && s.chords[padIndex].startSample <= position {
+                pad.play(s.chords[padIndex].pitches)
+                padOffSample = s.chords[padIndex].endSample
+                padIndex += 1
+            }
         }
         if clickRemaining > 0 {
             let env = Double(clickRemaining) / Double(clickLength)
@@ -238,7 +259,7 @@ public final class GuitarSynth: @unchecked Sendable {
         for i in strings.indices where strings[i].active {
             sum += tickString(&strings[i])
         }
-        return process(sum) * guitarVolume + click
+        return process(sum) * guitarVolume + pad.next() * padVolume + click
     }
 
     private func startClick(accent: Bool) {

@@ -20,7 +20,7 @@ public struct LocalMelodyGenerator: Sendable {
         let ctx = Context(request: request)
 
         let sections = SectionPlanner.plan(bars: request.bars, style: request.style)
-        let chords = Harmony.chordsPerBar(request: request, sections: sections, rng: &rng)
+        let chords = Harmony.chordsPerBar(request: request, sections: sections, poolScale: ctx.poolScale.type)
 
         var notes: [NoteEvent] = []
         var motifs: [SectionKind: Phrase] = [:]
@@ -69,7 +69,9 @@ public struct LocalMelodyGenerator: Sendable {
             genre: request.genre, mood: request.mood, style: request.style, key: request.key, scale: request.scale,
             tempo: request.tempo, timeSignature: request.timeSignature, barCount: request.bars,
             difficulty: request.difficulty, guitarType: request.guitarType, tuning: request.tuning, capo: request.capo,
-            sections: sections, notes: notes, source: .localAlgorithmic(seed: seed))
+            sections: sections, notes: notes,
+            chords: ChordPad.mergeBars(chords.map(\.symbol), timeSignature: request.timeSignature),
+            source: .localAlgorithmic(seed: seed))
 
         let mapper = FretboardMapper(composition: composition)
         let mapped = mapper.map(composition.notes, secondsPerTick: composition.secondsPerTick)
@@ -81,6 +83,18 @@ public struct LocalMelodyGenerator: Sendable {
             throw ValidationFailure(issues: report.errors)
         }
         return GenerationResult(composition: composition, warnings: warnings)
+    }
+
+    /// The chords a request will be generated over: the user's progression laid over the bars,
+    /// or the progression the generator picks for the mood and style ("Auto"). The chord pad
+    /// shows this before generating.
+    public static func plannedChords(for request: GenerationRequest) -> [ChordEvent] {
+        let bars = min(max(request.bars, GenerationRequest.barRange.lowerBound), GenerationRequest.barRange.upperBound)
+        var r = request
+        r.bars = bars
+        let sections = SectionPlanner.plan(bars: bars, style: r.style)
+        let chords = Harmony.chordsPerBar(request: r, sections: sections, poolScale: r.scale)
+        return ChordPad.mergeBars(chords.map(\.symbol), timeSignature: r.timeSignature)
     }
 }
 
@@ -131,19 +145,47 @@ enum SectionPlanner {
     }
 }
 
+/// The chord of one bar as the generator uses it.
+struct HarmonyBar: Sendable {
+    var symbol: String
+    var root: Int
+    /// Pitch classes (absolute, 0-11) the melody aims for on strong beats.
+    var tones: Set<Int>
+    /// Only for chords the user chose: the scale fitted to the chord (Eb over C major turns E
+    /// into Eb). Nil for the generator's own chords, which stay inside the key.
+    var chordScale: ChordScale?
+    func contains(_ pc: Int) -> Bool { tones.contains(pc) }
+}
+
 enum Harmony {
-    /// Pitch classes (absolute, 0-11) of the chord for each bar.
-    static func chordsPerBar(request: GenerationRequest, sections: [SongSection], rng: inout SeededRandom) -> [Set<Int>] {
+    /// The chord for each bar.
+    static func chordsPerBar(request: GenerationRequest, sections: [SongSection], poolScale: ScaleType) -> [HarmonyBar] {
         let tonic = request.key.tonic
+        if let prog = request.chordProgression, !prog.symbols.isEmpty {
+            var cache = ChordInfo.Cache()
+            let span = max(1, prog.barsPerChord)
+            return (0..<request.bars).map { bar in
+                let symbol = prog.symbols[(bar / span) % prog.symbols.count]
+                guard let info = cache.info(symbol) else {
+                    return HarmonyBar(symbol: symbol, root: tonic, tones: [tonic], chordScale: nil)
+                }
+                return HarmonyBar(symbol: info.symbol, root: info.root, tones: info.pitchClasses,
+                                  chordScale: ChordScale(chord: info, key: request.key, scale: poolScale))
+            }
+        }
         let blues = request.genre == .blues || request.style == .bluesLicks
-        var result: [Set<Int>] = []
+        var result: [HarmonyBar] = []
+        func dominant(_ root: Int) -> HarmonyBar {
+            // The melody aims for root, 5th and b7: the blues lead plays both the minor and major 3rd.
+            HarmonyBar(symbol: ChordSpelling.rootName(root, in: request.key) + "7", root: root,
+                       tones: [root, (root + 7) % 12, (root + 10) % 12], chordScale: nil)
+        }
         if blues {
             let twelveBar = [0, 5, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7]
             for bar in 0..<request.bars {
-                let root = (tonic + twelveBar[bar % 12]) % 12
-                result.append([root, (root + 7) % 12, (root + 10) % 12])
+                result.append(dominant((tonic + twelveBar[bar % 12]) % 12))
             }
-            if request.bars > 0 { result[request.bars - 1] = [tonic, (tonic + 7) % 12, (tonic + 10) % 12] }
+            if request.bars > 0 { result[request.bars - 1] = dominant(tonic) }
             return result
         }
         let diatonic: [Int] = request.scale.intervals.count == 7 ? request.scale.intervals
@@ -151,7 +193,7 @@ enum Harmony {
         // In natural minor the dominant (V) borrows the raised seventh from harmonic minor, the
         // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v.
         let raisedSeventh = request.key.mode == .minor && request.scale == .minor
-        func triad(_ degree: Int) -> Set<Int> {
+        func triad(_ degree: Int) -> HarmonyBar {
             var chord = [diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]].reduce(into: Set<Int>()) {
                 $0.insert((tonic + $1) % 12)
             }
@@ -159,7 +201,11 @@ enum Harmony {
                 chord.remove((tonic + 10) % 12)
                 chord.insert((tonic + 11) % 12)
             }
-            return chord
+            let root = (tonic + diatonic[degree % 7]) % 12
+            let quality = ChordPad.qualitySuffix(third: chord.contains((root + 4) % 12) ? 4 : 3,
+                                                 fifth: chord.contains((root + 7) % 12) ? 7 : (chord.contains((root + 6) % 12) ? 6 : 8),
+                                                 seventh: nil)
+            return HarmonyBar(symbol: ChordSpelling.degreeName(root, degree: degree % 7, in: request.key) + quality, root: root, tones: chord, chordScale: nil)
         }
         let verse: [Int]
         let mode = request.key.mode
@@ -321,15 +367,18 @@ struct Context {
     /// Adjusts a pool pitch to the bar's chord when the chord borrows a note from outside the
     /// scale: over a dominant with a raised seventh, the flat seventh becomes the leading tone
     /// and the flat sixth (which would make an augmented second with it) drops to the fifth.
-    func fit(_ pitch: Int, chord: Set<Int>) -> Int {
+    func fit(_ pitch: Int, chord: HarmonyBar) -> Int {
         let tonic = request.key.tonic
         let leading = (tonic + 11) % 12
-        guard chord.contains(leading), !poolScale.contains(leading) else { return pitch }
-        switch (((pitch - tonic) % 12) + 12) % 12 {
-        case 10: return pitch + 1
-        case 8: return pitch - 1
-        default: return pitch
+        if chord.contains(leading), !poolScale.contains(leading) {
+            switch (((pitch - tonic) % 12) + 12) % 12 {
+            case 10: return pitch + 1
+            case 8: return pitch - 1
+            default: break
+            }
         }
+        // A chord the user chose may borrow notes from outside the key: use its version of the scale note.
+        return chord.chordScale?.fit(pitch) ?? pitch
     }
 
     // MARK: Rhythm
@@ -429,11 +478,29 @@ struct Context {
         return all.isEmpty ? Array(pool.indices) : all
     }
 
+    /// Pool notes that are tones of the bar's chord (after fitting the scale to the chord).
+    func chordIndices(_ bar: HarmonyBar) -> [Int] {
+        guard let cs = bar.chordScale else { return chordIndices(bar.tones) }
+        let tones = pool.indices.filter { bar.tones.contains(Chords.mod12(cs.fit(pool[$0]))) }
+        let core = tones.filter(isCore)
+        if !core.isEmpty { return core }
+        if !tones.isEmpty { return tones }
+        return chordIndices(bar.tones)
+    }
+
+    /// Where a phrase that ends a section lands: the tonic, or (over a chord the user chose that
+    /// does not contain the tonic) the chord's root.
+    func endTargets(_ bar: HarmonyBar) -> [Int] {
+        guard bar.chordScale != nil, !bar.tones.contains(request.key.tonic) else { return chordIndices([request.key.tonic]) }
+        let roots = chordIndices(bar).filter { Chords.mod12(fit(pool[$0], chord: bar)) == bar.root }
+        return roots.isEmpty ? chordIndices(bar) : roots
+    }
+
     func nearest(_ candidates: [Int], to idx: Int) -> Int {
         candidates.min { abs($0 - idx) < abs($1 - idx) } ?? idx
     }
 
-    func makePhrase(bars: Int, chords: [Set<Int>], section: SectionKind, startIndex: Int,
+    func makePhrase(bars: Int, chords: [HarmonyBar], section: SectionKind, startIndex: Int,
                     endsSection: Bool, endsSong: Bool, rng: inout SeededRandom) -> Phrase {
         let rhythm = makeRhythm(bars: bars, rng: &rng)
         let noteCount = rhythm.filter { !$0.2 }.count
@@ -489,7 +556,7 @@ struct Context {
                 idx = settle(idx + r, dir: r)
             } else if isLastNote {
                 // Resolve to the tonic at section/song ends, otherwise to a chord tone; prefer moving.
-                let targets = (endsSong || (endsSection && rng.chance(0.6))) ? chordIndices([request.key.tonic]) : chord
+                let targets = (endsSong || (endsSection && rng.chance(0.6))) ? endTargets(chords[bar]) : chord
                 let moving = targets.filter { $0 != idx && abs($0 - idx) <= 4 }
                 idx = moving.isEmpty ? nearest(targets, to: idx) : nearest(moving, to: idx + Int(dir))
             } else if let pattern = runPattern {
@@ -540,7 +607,7 @@ struct Context {
 
     /// Repeats a phrase with variation: keeps the rhythm, re-targets strong beats to the new chords
     /// and regenerates a portion of the ending.
-    func vary(_ base: Phrase, chords: [Set<Int>], endsSection: Bool, endsSong: Bool, amount: Double, shift: Int = 0,
+    func vary(_ base: Phrase, chords: [HarmonyBar], endsSection: Bool, endsSong: Bool, amount: Double, shift: Int = 0,
               rng: inout SeededRandom) -> Phrase {
         var p = base
         let noteIdx = p.events.indices.filter { !p.events[$0].isRest }
@@ -558,7 +625,7 @@ struct Context {
                 if abs(c - idx) <= 2 { idx = c }
             }
             if n == noteIdx.count - 1 {
-                idx = endsSong || endsSection ? nearest(chordIndices([request.key.tonic]), to: idx) : nearest(chord, to: idx)
+                idx = endsSong || endsSection ? nearest(endTargets(chords[bar]), to: idx) : nearest(chord, to: idx)
             }
             idx = min(pool.count - 1, max(0, idx))
             if !isCore(idx) {
@@ -576,7 +643,7 @@ struct Context {
 
     /// Chromatic approach: a short off-beat note a whole step or minor third below a chord tone on
     /// the next beat becomes the semitone below it (a common pop/rock/jazz/blues lead device).
-    func applyApproachTones(_ notes: inout [NoteEvent], chords: [Set<Int>], rng: inout SeededRandom) {
+    func applyApproachTones(_ notes: inout [NoteEvent], chords: [HarmonyBar], rng: inout SeededRandom) {
         guard request.difficulty != .beginner, notes.count > 1, !chords.isEmpty else { return }
         if profile.enclosure > 0 { applyEnclosures(&notes, chords: chords, rng: &rng) }
         let genreP: Double = switch request.genre {
@@ -592,13 +659,16 @@ struct Context {
             let chord = chords[min(chords.count - 1, cur.start / ts.measureTicks)]
             guard chord.contains(((cur.pitch % 12) + 12) % 12), rng.chance(p) else { continue }
             if i >= 2 && notes[i - 2].pitch == cur.pitch - 1 { continue }
+            // Over a chord the user chose, the approach note must not bring back a note that chord changes.
+            let under = chords[min(chords.count - 1, prev.start / ts.measureTicks)]
+            if under.chordScale?.alterations[Chords.mod12(cur.pitch - 1)] != nil { continue }
             notes[i - 1].pitch = cur.pitch - 1
         }
     }
 
     /// Enclosure: two short off-beat notes before a chord tone on the beat become the scale note
     /// above the target and then the semitone below it (a jazz / gospel / neo-soul device).
-    func applyEnclosures(_ notes: inout [NoteEvent], chords: [Set<Int>], rng: inout SeededRandom) {
+    func applyEnclosures(_ notes: inout [NoteEvent], chords: [HarmonyBar], rng: inout SeededRandom) {
         guard notes.count > 2 else { return }
         for i in 2..<notes.count {
             let a = notes[i - 2], b = notes[i - 1], cur = notes[i]
@@ -606,7 +676,12 @@ struct Context {
                   a.duration <= Ticks.eighth, b.duration <= Ticks.eighth, a.technique == .normal, b.technique == .normal else { continue }
             let chord = chords[min(chords.count - 1, cur.start / ts.measureTicks)]
             guard chord.contains(((cur.pitch % 12) + 12) % 12), rng.chance(profile.enclosure) else { continue }
-            guard let above = [cur.pitch + 1, cur.pitch + 2].first(where: scale.contains) else { continue }
+            let under = chords[min(chords.count - 1, a.start / ts.measureTicks)]
+            guard let above = [cur.pitch + 1, cur.pitch + 2].first(where: {
+                scale.contains($0) && chord.chordScale?.alterations[Chords.mod12($0)] == nil
+                    && under.chordScale?.alterations[Chords.mod12($0)] == nil
+            }) else { continue }
+            if under.chordScale?.alterations[Chords.mod12(cur.pitch - 1)] != nil { continue }
             notes[i - 2].pitch = above
             notes[i - 1].pitch = cur.pitch - 1
         }

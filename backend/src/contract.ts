@@ -22,6 +22,17 @@ export const GRID_BEATS = 1 / 24;
 
 const int = () => z.number().int();
 
+/** A chord symbol over a span of the song (the harmony under the guitar line). */
+export const ChordSpanSchema = z.object({
+  symbol: z.string(),
+  startBeat: z.number(),
+  durationBeats: z.number(),
+});
+export type ChordSpan = z.infer<typeof ChordSpanSchema>;
+
+/** Chord symbols the app reads: a root A–G, then the chord type and an optional slash bass. */
+export const CHORD_SYMBOL = /^[A-G][#b]?[A-Za-z0-9#b+°ø()/\-]{0,20}$/;
+
 /** What the app sends to POST /v1/generate. Validated strictly before anything reaches Claude. */
 export const GenerateRequestSchema = z.object({
   contractVersion: z.literal(CONTRACT_VERSION),
@@ -39,6 +50,17 @@ export const GenerateRequestSchema = z.object({
   capo: int().min(0).max(12),
   playableRange: z.object({ lowestMidi: int().min(20).max(100), highestMidi: int().min(30).max(110) }),
   influence: z.enum(INFLUENCES).optional(),
+  /** Chords the user chose on the chord pad (laid over the bars). The melody is written over them. */
+  chords: z
+    .array(
+      z.object({
+        symbol: z.string().regex(CHORD_SYMBOL),
+        startBeat: z.number().min(0),
+        durationBeats: z.number().positive(),
+      }),
+    )
+    .max(256)
+    .optional(),
 });
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>;
 
@@ -66,6 +88,8 @@ export const SongSchema = z.object({
       bendSemitones: z.number().optional(),
     }),
   ),
+  /** The chords the melody is written over (the user's, copied, or ones the model chose). */
+  chords: z.array(ChordSpanSchema),
 });
 export type Song = z.infer<typeof SongSchema>;
 

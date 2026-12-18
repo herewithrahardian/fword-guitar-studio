@@ -24,6 +24,8 @@ public enum AIContract {
         /// Optional phrasing preset id (PlayerInfluence raw value). The server keeps its own
         /// description of each preset; no player name is sent to the model.
         public var influence: String?
+        /// Chords the user chose on the chord pad, laid over the bars. Nil = the AI chooses.
+        public var chords: [ChordDTO]?
 
         public init(_ r: GenerationRequest) {
             contractVersion = AIContract.version
@@ -42,6 +44,10 @@ public enum AIContract {
             let m = FretboardMapper(tuning: r.tuning, capo: r.capo, maxFret: min(r.guitarType.fretCount, r.difficulty.maxFret), difficulty: r.difficulty)
             playableRange = RangeDTO(lowestMidi: m.lowestPitch, highestMidi: m.highestPitch)
             influence = r.influence?.rawValue
+            if let p = r.chordProgression, !p.symbols.isEmpty {
+                chords = ChordPad.layout(p.symbols, barsPerChord: p.barsPerChord, bars: r.bars, timeSignature: r.timeSignature)
+                    .map { ChordDTO(symbol: $0.symbol, startBeat: Ticks.toBeats($0.start), durationBeats: Ticks.toBeats($0.duration)) }
+            }
         }
     }
 
@@ -50,6 +56,16 @@ public enum AIContract {
     public struct TuningDTO: Codable, Sendable, Equatable { public var name: String; public var openStringsMidi: [Int] }
     public struct RangeDTO: Codable, Sendable, Equatable { public var lowestMidi: Int; public var highestMidi: Int }
 
+    public struct ChordDTO: Codable, Sendable, Equatable {
+        public var symbol: String
+        public var startBeat: Double
+        public var durationBeats: Double
+        public init(symbol: String, startBeat: Double, durationBeats: Double) {
+            self.symbol = symbol
+            self.startBeat = startBeat
+            self.durationBeats = durationBeats
+        }
+    }
     public struct SectionDTO: Codable, Sendable, Equatable {
         public var name: String
         public var startBar: Int
@@ -75,6 +91,8 @@ public enum AIContract {
         public var bars: Int
         public var sections: [SectionDTO]
         public var notes: [NoteDTO]
+        /// The chords the melody is written over (absent from older servers).
+        public var chords: [ChordDTO]?
     }
 
     /// Envelope returned by the backend.
@@ -164,6 +182,22 @@ public enum AIContract {
             key: key, scale: scale, tempo: song.bpm, timeSignature: ts, barCount: song.bars,
             difficulty: request.difficulty, guitarType: request.guitarType, tuning: request.tuning, capo: request.capo,
             sections: sections, notes: mono, source: .cloudAI(model: response.model))
+        if let p = request.chordProgression, !p.symbols.isEmpty {
+            // The user's chords stay authoritative.
+            comp.chords = ChordPad.layout(p.symbols, barsPerChord: p.barsPerChord, bars: song.bars, timeSignature: ts)
+        } else if let dtos = song.chords {
+            var cache = ChordInfo.Cache()
+            let g = Ticks.quarter / 2
+            let events = dtos.compactMap { d -> ChordEvent? in
+                guard let info = cache.info(d.symbol) else { return nil }
+                let start = Int((Double(Ticks.fromBeats(d.startBeat)) / Double(g)).rounded()) * g
+                let length = max(g, Int((Double(Ticks.fromBeats(d.durationBeats)) / Double(g)).rounded()) * g)
+                return start >= 0 ? ChordEvent(start: start, duration: length, symbol: info.symbol) : nil
+            }
+            let readable = events.count
+            comp.chords = Composition.tidy(events, totalTicks: totalTicks)
+            if readable < dtos.count { warnings.append("\(dtos.count - readable) chord symbol(s) from the AI could not be read and were left out.") }
+        }
         let mapped = FretboardMapper(composition: comp).map(comp.notes, secondsPerTick: comp.secondsPerTick)
         comp.notes = mapped.notes
         warnings += mapped.warnings.map(\.message)
@@ -181,6 +215,7 @@ public enum AIContract {
              bars: c.barCount,
              sections: c.sections.map { SectionDTO(name: $0.kind.rawValue, startBar: $0.startBar, bars: $0.barCount) },
              notes: c.notes.map { NoteDTO(pitchMidi: $0.pitch, startBeat: Ticks.toBeats($0.start), durationBeats: Ticks.toBeats($0.duration),
-                                          velocity: $0.velocity, technique: $0.technique.rawValue, bendSemitones: $0.bendSemitones) })
+                                          velocity: $0.velocity, technique: $0.technique.rawValue, bendSemitones: $0.bendSemitones) },
+             chords: c.chords.map { ChordDTO(symbol: $0.symbol, startBeat: Ticks.toBeats($0.start), durationBeats: Ticks.toBeats($0.duration)) })
     }
 }

@@ -161,7 +161,13 @@ final class ExportTests: XCTestCase {
     }
 
     func testMIDIRoundTrip() throws {
-        let c = try song()
+        var c = try song()
+        XCTAssertFalse(c.chords.isEmpty, "generated songs have a chord track")
+        let withChords = try MIDIFileSummary(data: MIDIExporter.export(c))
+        XCTAssertEqual(withChords.trackCount, 3)
+        XCTAssertEqual(withChords.programs, [Int(c.guitarType.generalMIDIProgram), 89])
+        // The guitar track alone (chord track tested in ChordTrackTests).
+        c.chords = []
         let data = MIDIExporter.export(c)
         let summary = try MIDIFileSummary(data: data)
         XCTAssertEqual(summary.format, 1)

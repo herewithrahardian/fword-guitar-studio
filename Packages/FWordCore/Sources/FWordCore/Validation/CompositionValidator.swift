@@ -53,6 +53,7 @@ public struct CompositionValidator: Sendable {
         let mapper = FretboardMapper(composition: c)
         let scale = Scale(tonic: c.key.tonic, type: c.scale)
         var outOfScale = 0
+        var chordCache = ChordInfo.Cache()
         var previous: NoteEvent?
         for n in c.notes {
             if n.duration <= 0 { err("duration", "A note has zero or negative length.", n.id) }
@@ -80,7 +81,12 @@ public struct CompositionValidator: Sendable {
                 let amount = n.bendSemitones ?? 0
                 if amount < 0.5 || amount > c.guitarType.maxBend { err("bend", "Bend of \(amount) semitones is not realistic on a \(c.guitarType.displayName).", n.id) }
             }
-            if !scale.contains(n.pitch + Int(n.technique == .bend ? (n.bendSemitones ?? 0) : 0)) { outOfScale += 1 }
+            let sounding = n.pitch + Int(n.technique == .bend ? (n.bendSemitones ?? 0) : 0)
+            if !scale.contains(sounding) {
+                // A note that belongs to the chord under it (a borrowed chord's tone) is in place.
+                let chordPCs = c.chord(at: n.start).flatMap { chordCache.info($0.symbol) }.map { ChordScale(chord: $0, key: c.key, scale: c.scale).pitchClasses }
+                if !(chordPCs?.contains(Chords.mod12(sounding)) ?? false) { outOfScale += 1 }
+            }
             previous = n
         }
         if !c.notes.isEmpty && Double(outOfScale) / Double(c.notes.count) > 0.25 {

@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaContentBlock, BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { CONTRACT_VERSION, SongSchema, type GenerateRequest, type GenerateResponse, type Song } from "./contract.js";
+import { CHORD_SYMBOL, CONTRACT_VERSION, SongSchema, beatsPerBar, type GenerateRequest, type GenerateResponse, type Song } from "./contract.js";
 import { SYSTEM_PROMPT, repairPrompt, userPrompt } from "./prompt.js";
 import { validateSong } from "./validate.js";
 
@@ -121,7 +121,7 @@ export async function compose(req: GenerateRequest, call: ClaudeCall, maxRepairs
     const report = validateSong(song, req);
     if (report.errors.length === 0) {
       return {
-        response: { song: normalise(song), model: reply.model, contractVersion: CONTRACT_VERSION },
+        response: { song: normalise(song, req), model: reply.model, contractVersion: CONTRACT_VERSION },
         warnings: report.warnings,
         attempts: attempt,
       };
@@ -134,11 +134,24 @@ export async function compose(req: GenerateRequest, call: ClaudeCall, maxRepairs
   throw new ComposeError("invalid_output", 502, `The AI's melody broke the rules after a repair attempt: ${lastErrors.slice(0, 3).join("; ")}`);
 }
 
-/** Sorts notes and rounds times to the 1/24-beat grid so the app gets clean numbers. */
-export function normalise(song: Song): Song {
+/**
+ * Sorts notes and rounds times to the 1/24-beat grid so the app gets clean numbers. Chords the
+ * user chose replace whatever the model wrote; chords the model chose are kept when readable.
+ */
+export function normalise(song: Song, req?: GenerateRequest): Song {
   const snap = (x: number) => Math.round(x * 24) / 24;
+  const total = req ? req.bars * beatsPerBar(req.timeSignature) : Infinity;
+  const chords =
+    req?.chords && req.chords.length > 0
+      ? req.chords.map((c) => ({ ...c }))
+      : (song.chords ?? [])
+          .filter((c) => CHORD_SYMBOL.test(c.symbol.trim()) && c.startBeat >= 0 && c.durationBeats > 0 && c.startBeat < total)
+          .map((c) => ({ symbol: c.symbol.trim(), startBeat: snap(c.startBeat), durationBeats: snap(Math.min(c.durationBeats, total - c.startBeat)) }))
+          .filter((c) => c.durationBeats > 0)
+          .sort((a, b) => a.startBeat - b.startBeat);
   return {
     ...song,
+    chords,
     title: song.title.trim().slice(0, 60) || "Untitled Melody",
     notes: [...song.notes]
       .sort((a, b) => a.startBeat - b.startBeat)
