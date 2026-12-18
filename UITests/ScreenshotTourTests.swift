@@ -391,25 +391,44 @@ final class ScreenshotTourTests: XCTestCase {
         usleep(250_000)
     }
 
+    /// Like `reveal`, then scrolls until the element is clear of the bars fixed at the top
+    /// (title, mode picker) and bottom (`bottomBar`, e.g. GENERATE MELODY) of the screen. A row
+    /// under such a bar still counts as hittable, but a tap there presses the bar instead.
+    private func revealClear(_ element: XCUIElement, bottomBar: XCUIElement, topBar: XCUIElement? = nil) -> Bool {
+        guard reveal(element) else { return false }
+        let window = app.windows.firstMatch.frame
+        let bottom = (bottomBar.exists ? bottomBar.frame.minY : window.maxY - 160) - 12
+        // Generate pins its title and the Parameters/Audio/Link picker (about 150 points).
+        let top = topBar.map { $0.exists ? $0.frame.maxY + 12 : window.minY + 160 } ?? window.minY + 215
+        for _ in 0..<6 {
+            let f = element.frame
+            if f.maxY > bottom { scroll(up: true) } else if f.minY < top { scroll(up: false) } else { break }
+        }
+        let f = element.frame
+        return element.exists && f.maxY <= bottom && f.minY >= top
+    }
+
     /// Chord pad: choose chords on Generate (pads, typed chord), generate over them, then change a
     /// chord in the Studio with the melody following, and replace the whole progression.
     func testChordPadAndChordChange() throws {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
         tab("Generate")
+        // Every tap on the form first moves its target clear of GENERATE MELODY.
+        let generateBar = app.buttons["GENERATE MELODY"]
         let mode = app.segmentedControls["chordSource"]
         XCTAssertTrue(reveal(mode), "chord section missing on Generate")
         XCTAssertTrue(reveal(app.buttons["progressionChord.0"]), "Auto chord preview missing")
-        XCTAssertTrue(reveal(mode))
+        XCTAssertTrue(revealClear(mode, bottomBar: generateBar))
         mode.buttons["Choose chords"].tap()
         XCTAssertTrue(app.buttons["progressionChord.0"].waitForExistence(timeout: 5), "choosing chords did not start from a preset")
 
         let clear = app.buttons["progressionClear"]
-        XCTAssertTrue(reveal(clear))
+        XCTAssertTrue(revealClear(clear, bottomBar: generateBar))
         clear.tap()
         // E minor (the default key): i, bVI, iv, then the borrowed V7.
         for symbol in ["Em", "C", "Am", "B7"] {
             let pad = app.buttons["chordPad.\(symbol)"]
-            XCTAssertTrue(reveal(pad), "pad \(symbol) missing")
+            XCTAssertTrue(revealClear(pad, bottomBar: generateBar), "pad \(symbol) missing")
             pad.tap()
         }
         // The four pads made four chords (the strip is above the pads).
@@ -419,7 +438,7 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertFalse(app.buttons["progressionChord.4"].exists, "more than four chords after the pads")
 
         let field = app.textFields["chordTextField"]
-        XCTAssertTrue(reveal(field), "chord text field missing")
+        XCTAssertTrue(revealClear(field, bottomBar: generateBar), "chord text field missing")
         field.tap()
         field.typeText("Dsus4")
         let add = app.buttons["chordTextAdd"]
@@ -436,7 +455,7 @@ final class ScreenshotTourTests: XCTestCase {
         XCTAssertTrue(app.buttons["progressionChord.3"].label.contains("B7"), app.buttons["progressionChord.3"].label)
         shot("26-generate-chord-pad")
         let play = app.buttons["progressionPlay"]
-        if play.exists && play.isHittable {
+        if revealClear(play, bottomBar: generateBar) {
             play.tap()
             sleep(1)
             if play.exists && play.isHittable { play.tap() }
@@ -486,10 +505,10 @@ final class ScreenshotTourTests: XCTestCase {
         shot("29-chord-list")
         row.tap()
         XCTAssertTrue(changeBar.waitForExistence(timeout: 5), "Change Chord did not open from the list")
-        let g = app.buttons["chordPad.G"]
-        XCTAssertTrue(reveal(g))
-        g.tap()
         let apply = app.buttons["chordChangeApply"]
+        let g = app.buttons["chordPad.G"]
+        XCTAssertTrue(revealClear(g, bottomBar: apply, topBar: changeBar), "pad G missing")
+        g.tap()
         XCTAssertTrue(reveal(apply), "apply button missing")
         XCTAssertTrue(apply.label.contains("Em → G"), apply.label)
         apply.tap()
