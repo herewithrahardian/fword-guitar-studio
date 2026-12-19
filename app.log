@@ -1,0 +1,20 @@
+Retrying tests on failure. Running tests repeatedly up to 2 times.
+
+Writing result bundle at path:
+	/Users/runner/work/fword-guitar-studio/fword-guitar-studio/ci/FWord.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:364BE462-64FB-4DF8-8207-68405537E436, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:364BE462-64FB-4DF8-8207-68405537E436, OS:26.2, name:iPhone 17 Pro }
+/* com.apple.actool.notices */
+/Users/runner/work/fword-guitar-studio/fword-guitar-studio/App/Resources/Assets.xcassets: warning: Could not get trait set for device iPhone18,1 with version 26.2
+/* com.apple.actool.compilation-results */
+/Users/runner/Library/Developer/Xcode/DerivedData/FWord-esxqocxpnxczxchhmwxzwqvwlmnd/Build/Intermediates.noindex/FWord.build/Debug-iphonesimulator/FWord.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/Library/Developer/Xcode/DerivedData/FWord-esxqocxpnxczxchhmwxzwqvwlmnd/Build/Intermediates.noindex/FWord.build/Debug-iphonesimulator/FWord.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/Library/Developer/Xcode/DerivedData/FWord-esxqocxpnxczxchhmwxzwqvwlmnd/Build/Intermediates.noindex/FWord.build/Debug-iphonesimulator/FWord.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/Library/Developer/Xcode/DerivedData/FWord-esxqocxpnxczxchhmwxzwqvwlmnd/Build/Intermediates.noindex/FWord.build/Debug-iphonesimulator/FWord.build/assetcatalog_output/thinned/Assets.car
+
+2026-12-19 21:12:22.290 xcodebuild[8560:28647] [MT] IDETestOperationsObserverDebug: 699.209 elapsed -- Testing started completed.
+2026-12-19 21:12:22.290 xcodebuild[8560:28647] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-19 21:12:22.290 xcodebuild[8560:28647] [MT] IDETestOperationsObserverDebug: 699.210 sec, +699.210 sec -- end
+Testing started

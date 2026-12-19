@@ -1,0 +1,339 @@
+
+added 13 packages, and audited 14 packages in 3s
+
+1 package is looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> fword-backend@1.0.0 test
+> tsc -p tsconfig.json && node --test dist/test/*.test.js
+
+TAP version 13
+# Subtest: returns a valid song in contract form with the model that served it
+ok 1 - returns a valid song in contract form with the model that served it
+  ---
+  duration_ms: 1.845541
+  type: 'test'
+  ...
+# Subtest: asks Claude to repair a song that breaks the rules, keeping the assistant turn
+ok 2 - asks Claude to repair a song that breaks the rules, keeping the assistant turn
+  ---
+  duration_ms: 0.543875
+  type: 'test'
+  ...
+# Subtest: gives up after one failed repair
+ok 3 - gives up after one failed repair
+  ---
+  duration_ms: 0.746125
+  type: 'test'
+  ...
+# Subtest: handles refusals and truncated answers explicitly
+ok 4 - handles refusals and truncated answers explicitly
+  ---
+  duration_ms: 0.305583
+  type: 'test'
+  ...
+# Subtest: maps SDK errors to app-facing codes without leaking secrets
+ok 5 - maps SDK errors to app-facing codes without leaking secrets
+  ---
+  duration_ms: 1.204958
+  type: 'test'
+  ...
+# Subtest: normalise sorts notes and snaps times to the 1/24-beat grid
+ok 6 - normalise sorts notes and snaps times to the 1/24-beat grid
+  ---
+  duration_ms: 0.3205
+  type: 'test'
+  ...
+# Subtest: prompt carries every request parameter and the originality rule lives in the system prompt
+ok 7 - prompt carries every request parameter and the originality rule lives in the system prompt
+  ---
+  duration_ms: 0.238625
+  type: 'test'
+  ...
+# Subtest: an influence adds its generic traits to the prompt, never a player's name
+ok 8 - an influence adds its generic traits to the prompt, never a player's name
+  ---
+  duration_ms: 1.903666
+  type: 'test'
+  ...
+# Subtest: influence traits match the ones the apps show (FWordCore PlayerInfluence)
+ok 9 - influence traits match the ones the apps show (FWordCore PlayerInfluence)
+  ---
+  duration_ms: 2.565625
+  type: 'test'
+  ...
+# Subtest: dangdut is accepted and its genre idioms go into the prompt
+ok 10 - dangdut is accepted and its genre idioms go into the prompt
+  ---
+  duration_ms: 0.592
+  type: 'test'
+  ...
+# Subtest: the server's genres are the apps' genres (FWordCore Genre)
+ok 11 - the server's genres are the apps' genres (FWordCore Genre)
+  ---
+  duration_ms: 0.808584
+  type: 'test'
+  ...
+# Subtest: the user's chords win over the model's, and the model's chords are cleaned
+ok 12 - the user's chords win over the model's, and the model's chords are cleaned
+  ---
+  duration_ms: 2.480708
+  type: 'test'
+  ...
+# Subtest: the prompt lists fixed chords, or asks the model to choose them
+ok 13 - the prompt lists fixed chords, or asks the model to choose them
+  ---
+  duration_ms: 1.515333
+  type: 'test'
+  ...
+# Subtest: identifies supported platforms and normalises the link
+ok 14 - identifies supported platforms and normalises the link
+  ---
+  duration_ms: 1.208542
+  type: 'test'
+  ...
+# Subtest: refuses other hosts, schemes and tricks (no arbitrary fetches)
+ok 15 - refuses other hosts, schemes and tricks (no arbitrary fetches)
+  ---
+  duration_ms: 0.417125
+  type: 'test'
+  ...
+# Subtest: reads oEmbed metadata from the platform's fixed endpoint and asks Claude
+ok 16 - reads oEmbed metadata from the platform's fixed endpoint and asks Claude
+  ---
+  duration_ms: 3.141916
+  type: 'test'
+  ...
+# Subtest: Instagram without a Meta token makes no request and needs a description
+ok 17 - Instagram without a Meta token makes no request and needs a description
+  ---
+  duration_ms: 0.254334
+  type: 'test'
+  ...
+# Subtest: Instagram with a Meta token uses the Graph oEmbed endpoint
+ok 18 - Instagram with a Meta token uses the Graph oEmbed endpoint
+  ---
+  duration_ms: 0.352291
+  type: 'test'
+  ...
+# Subtest: a private or removed video gives a clear error unless the user describes it
+ok 19 - a private or removed video gives a clear error unless the user describes it
+  ---
+  duration_ms: 0.377667
+  type: 'test'
+  ...
+# Subtest: refusals and bad output from Claude become errors
+ok 20 - refusals and bad output from Claude become errors
+  ---
+  duration_ms: 0.389583
+  type: 'test'
+  ...
+# Subtest: suggestions are clamped to what the app accepts
+ok 21 - suggestions are clamped to what the app accepts
+  ---
+  duration_ms: 0.072333
+  type: 'test'
+  ...
+# Subtest: the prompt quotes metadata as JSON data
+ok 22 - the prompt quotes metadata as JSON data
+  ---
+  duration_ms: 0.284583
+  type: 'test'
+  ...
+# Subtest: POST /v1/link-info over HTTP
+ok 23 - POST /v1/link-info over HTTP
+  ---
+  duration_ms: 40.399
+  type: 'test'
+  ...
+# Subtest: health reports model and contract version
+ok 24 - health reports model and contract version
+  ---
+  duration_ms: 26.41725
+  type: 'test'
+  ...
+# Subtest: generate returns the contract response
+ok 25 - generate returns the contract response
+  ---
+  duration_ms: 10.750208
+  type: 'test'
+  ...
+# Subtest: rejects missing or wrong access token
+ok 26 - rejects missing or wrong access token
+  ---
+  duration_ms: 4.790625
+  type: 'test'
+  ...
+# Subtest: rejects invalid requests before calling Claude
+ok 27 - rejects invalid requests before calling Claude
+  ---
+  duration_ms: 8.824875
+  type: 'test'
+  ...
+# Subtest: passes Claude errors on as JSON error bodies
+ok 28 - passes Claude errors on as JSON error bodies
+  ---
+  duration_ms: 12.437041
+  type: 'test'
+  ...
+# Subtest: rate limits per client
+ok 29 - rate limits per client
+  ---
+  duration_ms: 25.958125
+  type: 'test'
+  ...
+# Subtest: rate limiter window resets
+ok 30 - rate limiter window resets
+  ---
+  duration_ms: 0.201375
+  type: 'test'
+  ...
+# Subtest: unknown routes and methods
+ok 31 - unknown routes and methods
+  ---
+  duration_ms: 6.825583
+  type: 'test'
+  ...
+# Subtest: forwards the audio with the shared token and returns the notes
+ok 32 - forwards the audio with the shared token and returns the notes
+  ---
+  duration_ms: 36.050125
+  type: 'test'
+  ...
+# Subtest: passes the transcriber's warnings on; an older transcriber without them gives none
+ok 33 - passes the transcriber's warnings on; an older transcriber without them gives none
+  ---
+  duration_ms: 13.738792
+  type: 'test'
+  ...
+# Subtest: no guitar in the song is the user's 422 with the transcriber's message
+ok 34 - no guitar in the song is the user's 422 with the transcriber's message
+  ---
+  duration_ms: 9.702084
+  type: 'test'
+  ...
+# Subtest: checks auth, stem, content type, size and empty bodies before forwarding
+ok 35 - checks auth, stem, content type, size and empty bodies before forwarding
+  ---
+  duration_ms: 19.780291
+  type: 'test'
+  ...
+# Subtest: passes the transcriber's own errors on
+ok 36 - passes the transcriber's own errors on
+  ---
+  duration_ms: 5.27875
+  type: 'test'
+  ...
+# Subtest: busy, token mismatch, crashes and bad answers are mapped
+ok 37 - busy, token mismatch, crashes and bad answers are mapped
+  ---
+  duration_ms: 20.191291
+  type: 'test'
+  ...
+# Subtest: not configured or unreachable transcriber
+ok 38 - not configured or unreachable transcriber
+  ---
+  duration_ms: 3.495083
+  type: 'test'
+  ...
+# Subtest: rate limits transcriptions separately
+ok 39 - rate limits transcriptions separately
+  ---
+  duration_ms: 3.191
+  type: 'test'
+  ...
+# Subtest: fixtures exist for several meters, keys and tunings
+ok 40 - fixtures exist for several meters, keys and tunings
+  ---
+  duration_ms: 0.919917
+  type: 'test'
+  ...
+# Subtest: songs produced by the app's own core pass server validation: blues-a-dropd-solo.json
+ok 41 - songs produced by the app's own core pass server validation: blues-a-dropd-solo.json
+  ---
+  duration_ms: 1.124834
+  type: 'test'
+  ...
+# Subtest: songs produced by the app's own core pass server validation: folk-g-6-8-capo.json
+ok 42 - songs produced by the app's own core pass server validation: folk-g-6-8-capo.json
+  ---
+  duration_ms: 0.096958
+  type: 'test'
+  ...
+# Subtest: songs produced by the app's own core pass server validation: jazz-bb-3-4-eb.json
+ok 43 - songs produced by the app's own core pass server validation: jazz-bb-3-4-eb.json
+  ---
+  duration_ms: 0.108291
+  type: 'test'
+  ...
+# Subtest: songs produced by the app's own core pass server validation: pop-c-chords.json
+ok 44 - songs produced by the app's own core pass server validation: pop-c-chords.json
+  ---
+  duration_ms: 0.157084
+  type: 'test'
+  ...
+# Subtest: songs produced by the app's own core pass server validation: rock-eminor-4-4.json
+ok 45 - songs produced by the app's own core pass server validation: rock-eminor-4-4.json
+  ---
+  duration_ms: 0.077959
+  type: 'test'
+  ...
+# Subtest: rejects wrong bars, tempo and meter
+ok 46 - rejects wrong bars, tempo and meter
+  ---
+  duration_ms: 0.439958
+  type: 'test'
+  ...
+# Subtest: rejects pitches outside the playable range
+ok 47 - rejects pitches outside the playable range
+  ---
+  duration_ms: 0.234584
+  type: 'test'
+  ...
+# Subtest: rejects chords and overlaps (monophony)
+ok 48 - rejects chords and overlaps (monophony)
+  ---
+  duration_ms: 0.39975
+  type: 'test'
+  ...
+# Subtest: rejects off-grid timing and notes past the end
+ok 49 - rejects off-grid timing and notes past the end
+  ---
+  duration_ms: 0.584166
+  type: 'test'
+  ...
+# Subtest: accepts triplets written as decimals
+ok 50 - accepts triplets written as decimals
+  ---
+  duration_ms: 0.253417
+  type: 'test'
+  ...
+# Subtest: checks technique rules: bends limited by guitar, legato direction, first note
+ok 51 - checks technique rules: bends limited by guitar, legato direction, first note
+  ---
+  duration_ms: 0.210292
+  type: 'test'
+  ...
+# Subtest: sections must fit the song in order
+ok 52 - sections must fit the song in order
+  ---
+  duration_ms: 0.191584
+  type: 'test'
+  ...
+# Subtest: warns (not fails) when many notes are out of key
+ok 53 - warns (not fails) when many notes are out of key
+  ---
+  duration_ms: 0.200125
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1014.694625

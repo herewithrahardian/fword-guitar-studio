@@ -1,0 +1,54 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "364BE462-64FB-4DF8-8207-68405537E436",
+        "deviceName" : "iPhone 17 Pro",
+        "modelName" : "iPhone 17 Pro",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 175,
+      "skippedTests" : 2,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "FWord · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1797714742.5,
+  "passedTests" : 175,
+  "result" : "Passed",
+  "skippedTests" : 2,
+  "startTime" : 1797714003.909,
+  "statistics" : [
+    {
+      "subtitle" : "177 test runs",
+      "title" : "1 configuration ran with test repetitions"
+    }
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - FWord",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "97% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 34.24s (three standard deviations)"
+    },
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "46% of duration",
+      "text" : "5 longest test runs with outlier durations exceeding 7.89s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 177
+}
