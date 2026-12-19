@@ -13,12 +13,12 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **165 tes, 0 gagal** (Linux; 163 di macOS CI `4923fb1`, ditambah 2 tes kebocoran baru) |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `4923fb1`: build berhasil · **160 tes di simulator, 0 gagal** (12 tes app + 6 tur UI, termasuk `testChordPadAndChordChange` dan Link tanpa server + 142 tes core) · IPA dibuat dan diterbitkan (release `latest-build`) |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **160 tes, 0 gagal** (Linux; 158 di CI `8e17859`, ditambah 2 tes kebocoran baru) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux; 11 di CI sebelumnya) · versi `eacf8d1`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **165 tes, 0 gagal** (Linux dan macOS CI, commit `b22a2b9`; termasuk 2 tes kebocoran) |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `b22a2b9` (Mac arm64): build berhasil, termasuk pilihan stem baru dan peringatan server · **semua tes di simulator lolos** (12 tes app + 6 tur UI + tes core) · IPA dibuat dan diterbitkan (release `latest-build`). Jumlah terakhir yang tercatat: 160 tes di `4923fb1` |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **160 tes, 0 gagal** (Linux dan CI `b22a2b9`; termasuk 2 tes kebocoran) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `b22a2b9`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **51 tes, 0 gagal** (Linux) |
-| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **18 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `59ddc49` semua langkah lolos, termasuk Demucs `htdemucs_6s` sungguhan dan end-to-end. Log CI itu juga menunjukkan masalah yang ditemukan audit: Demucs menaruh melodi sintetis di stem **piano** (stem gitar hampir senyap) dan mode lama `auto` diam-diam memakai stem piano. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **18 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `b22a2b9` semua langkah lolos: 18 tes tanpa Demucs, 2 tes dengan Demucs `htdemucs_6s` sungguhan, dan end-to-end (mode gitar → 422 `no_guitar` untuk melodi sintetis yang ditaruh Demucs di stem piano; mode mix → 14 not). Log CI `59ddc49` sudah menunjukkan masalah yang ditemukan audit: mode lama `auto` diam-diam memakai stem **piano**. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
 | Kebocoran instrumen lain | Benchmark lagu sintetis yang sama di Swift, Kotlin dan Python: lead + vokal / drum / bass / gitar rhythm | Semua batas lolos. Di HP (tanpa pemisahan): **62% not hasil skenario vokal berasal dari penyanyi**, 42% di skenario rhythm dari gitar rhythm. Lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark). |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
@@ -52,6 +52,7 @@ Lingkungan:
 | `155aee7` (Mac Intel) | 159/160 lolos; IPA tidak diterbitkan | **Change Chord lolos di iPhone**: ketuk Em di paranada → Change Chord → daftar Chords → pad G → **Apply Em → G** → bar 1 menjadi G (bIII), laporan "Em → G. No note had to move: they all fit G. Undo restores it." tampil di atas bar Apply → **Replace Progression** dengan preset ("Progression set (8 chords). 17 notes moved to fit the new chords."). Yang gagal hanya langkah terakhir tes: tes mencari tombol Done di halaman Replace Progression, padahal Done ada di daftar Chords (tes sekarang kembali ke daftar dulu). |
 | `8800c5d` (Mac Intel) | 159/160 lolos; IPA tidak diterbitkan | Langkah Done/Undo di akhir tur chord sekarang benar, tetapi tur chord gagal lebih awal di kedua percobaan: ketukan pad jatuh di tombol **GENERATE MELODY** yang menutupi baris pad (XCUITest tetap menganggap pad "bisa diketuk"), sehingga lagu dibuat di tengah tes dan aplikasi pindah ke Studio. Sekarang setiap ketukan di formulir Generate (dan pad G di Change Chord) menggulir targetnya dulu sampai bebas dari bar atas dan bawah. |
 | `4923fb1` (Mac Intel) | **Semua lolos**: 163 tes core native (release), **160 tes di simulator** (12 tes app, 6 tur UI, 142 tes core) tanpa ulangan, IPA dibuat dan **diterbitkan** | Tur chord lolos dari awal sampai akhir: pad Em, C, Am, B7 + `Dsus4` diketik ("5 bars, repeated to fill 8 bars") → generate → chord di atas paranada → ketuk Em → Change Chord → daftar Chords → pad G → **Apply Em → G** ("Em → G. 3 notes moved to the nearest notes that fit G. Undo restores it.") → Replace Progression → kembali → Done → Undo. Tur lain (termasuk Link tanpa server dan New Blank Sheet di Home) juga lolos. Run arm64 untuk commit ini tidak mendapat runner. |
+| `b22a2b9` (Mac arm64) | **Semua lolos**: 165 tes core native (termasuk tes kebocoran), tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Audit langkah 1–2: pilihan stem tanpa Auto dan peringatan server pertama kali dikompilasi untuk iOS. Run cadangan di Mac Intel dihentikan karena runner arm64 tersedia. |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -134,6 +135,7 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `5bee9fc` | **Semua lolos**: 146 + 11 tes JVM, 4 tur UI (termasuk **`chordPadAndChordChange`**), smoke test release, logcat bersih; APK diterbitkan | Screenshot diperiksa: simbol chord di atas paranada, laporan Change Chord "Em → G. 1 note moved to the nearest note that fits G. Undo restores it.", dan Replace Progression. |
 | `8e17859` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Link tanpa server di emulator: link YouTube yang tidak ada + deskripsi "slow sad blues in A minor" → **Suggest settings** (HP mencoba membaca judul lewat oEmbed; video itu tidak ada, jadi saran berasal dari deskripsi) → alasan "Genre: Blues" → **Use these settings** → request = Blues, A minor. Sertifikat tetap `76fc6f2b…`. |
 | `eacf8d1` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Tur `sheetEditor` sekarang juga mengetuk kartu **New Blank Sheet** di Home: lembar baru "Untitled sheet" kosong dan terbuka di mode Edit. Settings menampilkan lisensi basic-pitch. |
+| `b22a2b9` | **Semua lolos**: 160 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pilihan stem tanpa Auto dan peringatan server. Sertifikat tetap `76fc6f2b…`. |
 
 ## Tes mesin inti Swift (165)
 
@@ -232,6 +234,15 @@ Server dengan stem terpisah (stem tiruan dengan sisa bocoran yang diketahui: vok
 |---|---|---|---|---|
 | Tanpa penolakan bocoran | 0,60 | 0,33 | 0,33 | — |
 | Dengan penolakan bocoran | 0,60 | **0,18** | 0,41 | 9 |
+
+Demucs `htdemucs_6s` sungguhan di CI (`b22a2b9`) pada lagu yang sama. Tes ini hanya mencetak angka, tidak menilai, karena Demucs dilatih dengan rekaman sungguhan dan audionya sintetis:
+
+| Skenario | Recall | Bocor | Not dibuang |
+|---|---|---|---|
+| + vokal | 0,87 | vokal 0,38 | 0 |
+| Full | 0,67 | vokal 0,48, rhythm 0,09 | 3 |
+
+Dibanding server tanpa Demucs (vokal 0,63 dan 0,77), kebocoran vokal turun, tetapi masih besar. Pada lagu sintetis yang lain (tes `test_melody_inside_a_band_mix_with_demucs`), Demucs menaruh melodi di stem piano (−1 dB dari lagu), sedangkan stem gitar 64 dB di bawah lagu. Mode gitar sekarang menjawab `no_guitar` untuk lagu itu; dulu `auto` diam-diam memakai stem piano. Pemisahan pada lagu sungguhan baru bisa dinilai dengan rekaman nyata (audit langkah 3).
 
 Kesimpulan:
 
