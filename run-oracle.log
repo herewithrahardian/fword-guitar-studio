@@ -1,0 +1,15 @@
+WARNING:root:Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`
+WARNING:root:tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'
+[0;93m2026-12-19 16:00:50.695746571 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+WARNING:root:Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`
+/home/runner/work/fword-guitar-studio/fword-guitar-studio/transcriber/.venv/lib/python3.12/site-packages/resampy/filters.py:50: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+Predicting MIDI for /tmp/tmpz9t8hu6r.wav...
+oracle: 1/4 vocal/00 23 notes 
+Predicting MIDI for /tmp/tmpi5s98f1s.wav...
+oracle: 2/4 full/00 23 notes 
+Predicting MIDI for /tmp/tmp9us8ix91.wav...
+oracle: 3/4 vocal/01 31 notes 
+Predicting MIDI for /tmp/tmp5ry40a8b.wav...
+oracle: 4/4 full/01 31 notes 
+oracle: 4 mixes, separation 0 s for 28 s of audio -> out/notes.json

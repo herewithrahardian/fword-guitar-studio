@@ -1,0 +1,145 @@
+[0;93m2026-12-19 16:00:42.965786609 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+2026-12-19 16:00:43,542 - INFO - separator - Separator version 0.49.1 instantiating with output_dir: /tmp/sep-0vjj74qp, output_format: WAV
+2026-12-19 16:00:43,542 - INFO - separator - Using model directory from model_file_dir parameter: /home/runner/.cache/audio-separator
+2026-12-19 16:00:43,542 - INFO - separator - Operating System: Linux #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026
+2026-12-19 16:00:43,542 - INFO - separator - System: Linux Node: runnervmdxvd2 Release: 7.0.0-1020-azure Machine: x86_64 Proc: x86_64
+2026-12-19 16:00:43,543 - INFO - separator - Python Version: 3.12.16
+2026-12-19 16:00:43,543 - INFO - separator - PyTorch Version: 2.16.0+cpu
+2026-12-19 16:00:43,601 - INFO - separator - FFmpeg installed: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+2026-12-19 16:00:43,601 - INFO - separator - ONNX Runtime CPU package installed with version: 1.32.0
+2026-12-19 16:00:43,602 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2026-12-19 16:00:43,602 - INFO - separator - Loading model vocals_mel_band_roformer.ckpt...
+  0%|          | 0.00/3.54k [00:00<?, ?iB/s]28.3kiB [00:00, 78.4MiB/s]                  
+  0%|          | 0.00/913M [00:00<?, ?iB/s]  0%|          | 2.05M/913M [00:00<00:44, 20.4MiB/s]  1%|          | 7.37M/913M [00:00<00:22, 39.7MiB/s]  1%|          | 11.3M/913M [00:00<00:23, 39.0MiB/s]  2%|▏         | 21.0M/913M [00:00<00:15, 56.8MiB/s]  3%|▎         | 31.5M/913M [00:00<00:13, 64.2MiB/s]  5%|▍         | 42.0M/913M [00:00<00:12, 68.4MiB/s]  6%|▌         | 52.4M/913M [00:00<00:11, 72.7MiB/s]  7%|▋         | 62.9M/913M [00:00<00:11, 75.7MiB/s]  8%|▊         | 73.4M/913M [00:01<00:10, 77.8MiB/s]  9%|▉         | 83.9M/913M [00:01<00:10, 78.3MiB/s] 10%|█         | 94.4M/913M [00:01<00:10, 78.5MiB/s] 11%|█▏        | 105M/913M [00:01<00:10, 80.7MiB/s]  13%|█▎        | 115M/913M [00:01<00:09, 81.9MiB/s] 14%|█▍        | 126M/913M [00:01<00:09, 83.0MiB/s] 15%|█▍        | 136M/913M [00:01<00:09, 83.2MiB/s] 16%|█▌        | 147M/913M [00:01<00:09, 83.1MiB/s] 17%|█▋        | 157M/913M [00:02<00:08, 84.9MiB/s] 18%|█▊        | 168M/913M [00:02<00:08, 83.6MiB/s] 20%|█▉        | 178M/913M [00:02<00:08, 83.1MiB/s] 21%|██        | 189M/913M [00:02<00:09, 80.5MiB/s] 22%|██▏       | 199M/913M [00:02<00:09, 79.2MiB/s] 23%|██▎       | 210M/913M [00:02<00:09, 78.0MiB/s] 24%|██▍       | 220M/913M [00:02<00:08, 78.3MiB/s] 25%|██▌       | 231M/913M [00:03<00:08, 77.5MiB/s] 26%|██▋       | 241M/913M [00:03<00:08, 76.6MiB/s] 28%|██▊       | 252M/913M [00:03<00:08, 76.8MiB/s] 29%|██▊       | 262M/913M [00:03<00:08, 75.8MiB/s] 30%|██▉       | 273M/913M [00:03<00:08, 76.5MiB/s] 31%|███       | 282M/913M [00:03<00:07, 80.3MiB/s] 32%|███▏      | 290M/913M [00:03<00:08, 70.7MiB/s] 33%|███▎      | 297M/913M [00:03<00:09, 65.7MiB/s] 33%|███▎      | 304M/913M [00:04<00:09, 60.9MiB/s] 34%|███▍      | 310M/913M [00:04<00:10, 59.6MiB/s] 35%|███▍      | 316M/913M [00:04<00:10, 55.0MiB/s] 35%|███▌      | 323M/913M [00:04<00:10, 57.0MiB/s] 36%|███▌      | 328M/913M [00:04<00:11, 51.2MiB/s] 37%|███▋      | 335M/913M [00:04<00:10, 54.6MiB/s] 37%|███▋      | 340M/913M [00:04<00:10, 52.3MiB/s] 38%|███▊      | 346M/913M [00:04<00:11, 51.2MiB/s] 39%|███▊      | 353M/913M [00:05<00:09, 56.3MiB/s] 39%|███▉      | 359M/913M [00:05<00:10, 53.0MiB/s] 40%|███▉      | 364M/913M [00:05<00:10, 53.5MiB/s] 40%|████      | 370M/913M [00:05<00:10, 50.0MiB/s] 41%|████      | 376M/913M [00:05<00:10, 52.9MiB/s] 42%|████▏     | 381M/913M [00:05<00:10, 50.4MiB/s] 42%|████▏     | 388M/913M [00:05<00:09, 54.6MiB/s] 43%|████▎     | 393M/913M [00:05<00:10, 51.0MiB/s] 44%|████▎     | 399M/913M [00:05<00:10, 48.6MiB/s] 44%|████▍     | 404M/913M [00:06<00:10, 49.7MiB/s] 45%|████▍     | 409M/913M [00:06<00:10, 47.1MiB/s] 45%|████▌     | 414M/913M [00:06<00:10, 49.4MiB/s] 46%|████▌     | 420M/913M [00:06<00:10, 47.8MiB/s] 47%|████▋     | 426M/913M [00:06<00:09, 52.1MiB/s] 47%|████▋     | 431M/913M [00:06<00:09, 49.3MiB/s] 48%|████▊     | 438M/913M [00:06<00:08, 53.6MiB/s] 49%|████▊     | 443M/913M [00:06<00:09, 52.2MiB/s] 49%|████▉     | 450M/913M [00:06<00:08, 56.2MiB/s] 50%|████▉     | 455M/913M [00:07<00:09, 49.4MiB/s] 50%|█████     | 461M/913M [00:07<00:09, 46.3MiB/s] 51%|█████     | 465M/913M [00:07<00:11, 40.1MiB/s] 51%|█████▏    | 470M/913M [00:07<00:11, 38.1MiB/s] 52%|█████▏    | 474M/913M [00:07<00:11, 37.1MiB/s] 52%|█████▏    | 478M/913M [00:07<00:11, 37.8MiB/s] 53%|█████▎    | 482M/913M [00:07<00:11, 38.9MiB/s] 53%|█████▎    | 486M/913M [00:07<00:11, 36.2MiB/s] 54%|█████▎    | 489M/913M [00:08<00:11, 35.3MiB/s] 54%|█████▍    | 493M/913M [00:08<00:12, 34.7MiB/s] 54%|█████▍    | 497M/913M [00:08<00:11, 35.9MiB/s] 55%|█████▍    | 501M/913M [00:08<00:10, 37.5MiB/s] 55%|█████▌    | 505M/913M [00:08<00:10, 37.8MiB/s] 56%|█████▌    | 510M/913M [00:08<00:10, 40.3MiB/s] 56%|█████▋    | 514M/913M [00:08<00:09, 40.9MiB/s] 57%|█████▋    | 519M/913M [00:08<00:08, 44.1MiB/s] 57%|█████▋    | 524M/913M [00:08<00:09, 43.0MiB/s] 58%|█████▊    | 530M/913M [00:08<00:08, 46.5MiB/s] 59%|█████▊    | 535M/913M [00:09<00:08, 45.8MiB/s] 59%|█████▉    | 541M/913M [00:09<00:07, 50.6MiB/s] 60%|█████▉    | 546M/913M [00:09<00:07, 49.0MiB/s] 61%|██████    | 553M/913M [00:09<00:06, 53.8MiB/s] 61%|██████    | 558M/913M [00:09<00:06, 52.2MiB/s] 62%|██████▏   | 565M/913M [00:09<00:06, 57.7MiB/s] 63%|██████▎   | 571M/913M [00:09<00:06, 55.3MiB/s] 63%|██████▎   | 577M/913M [00:09<00:06, 53.8MiB/s] 64%|██████▍   | 585M/913M [00:09<00:05, 60.5MiB/s] 65%|██████▍   | 591M/913M [00:10<00:05, 54.7MiB/s] 65%|██████▌   | 596M/913M [00:10<00:05, 54.8MiB/s] 66%|██████▌   | 602M/913M [00:10<00:05, 53.0MiB/s] 67%|██████▋   | 608M/913M [00:10<00:05, 51.4MiB/s] 67%|██████▋   | 615M/913M [00:10<00:05, 55.5MiB/s] 68%|██████▊   | 620M/913M [00:10<00:05, 52.9MiB/s] 69%|██████▊   | 627M/913M [00:10<00:05, 56.9MiB/s] 69%|██████▉   | 633M/913M [00:10<00:04, 56.9MiB/s] 70%|███████   | 640M/913M [00:10<00:05, 54.7MiB/s] 71%|███████   | 648M/913M [00:11<00:04, 61.3MiB/s] 72%|███████▏  | 654M/913M [00:11<00:04, 58.6MiB/s] 72%|███████▏  | 661M/913M [00:11<00:04, 56.8MiB/s] 73%|███████▎  | 666M/913M [00:11<00:04, 55.8MiB/s] 74%|███████▎  | 672M/913M [00:11<00:04, 48.8MiB/s] 74%|███████▍  | 677M/913M [00:11<00:05, 40.7MiB/s] 75%|███████▍  | 681M/913M [00:11<00:06, 36.3MiB/s] 75%|███████▌  | 685M/913M [00:12<00:06, 34.9MiB/s] 75%|███████▌  | 689M/913M [00:12<00:06, 34.5MiB/s] 76%|███████▌  | 692M/913M [00:12<00:06, 34.8MiB/s] 76%|███████▋  | 696M/913M [00:12<00:06, 36.0MiB/s] 77%|███████▋  | 701M/913M [00:12<00:05, 37.5MiB/s] 77%|███████▋  | 704M/913M [00:12<00:05, 36.6MiB/s] 78%|███████▊  | 709M/913M [00:12<00:05, 39.0MiB/s] 78%|███████▊  | 713M/913M [00:12<00:05, 38.9MiB/s] 79%|███████▊  | 718M/913M [00:12<00:04, 42.8MiB/s] 79%|███████▉  | 724M/913M [00:13<00:04, 42.6MiB/s] 80%|███████▉  | 729M/913M [00:13<00:03, 46.1MiB/s] 80%|████████  | 734M/913M [00:13<00:03, 45.1MiB/s] 81%|████████  | 740M/913M [00:13<00:03, 50.2MiB/s] 82%|████████▏ | 745M/913M [00:13<00:03, 49.4MiB/s] 82%|████████▏ | 752M/913M [00:13<00:03, 52.9MiB/s] 83%|████████▎ | 757M/913M [00:13<00:03, 50.4MiB/s] 83%|████████▎ | 762M/913M [00:13<00:02, 50.6MiB/s] 84%|████████▍ | 767M/913M [00:13<00:02, 48.6MiB/s] 85%|████████▍ | 773M/913M [00:13<00:02, 50.3MiB/s] 85%|████████▌ | 778M/913M [00:14<00:02, 48.4MiB/s] 86%|████████▌ | 784M/913M [00:14<00:02, 51.9MiB/s] 86%|████████▋ | 789M/913M [00:14<00:02, 45.4MiB/s] 87%|████████▋ | 796M/913M [00:14<00:02, 49.9MiB/s] 88%|████████▊ | 801M/913M [00:14<00:02, 46.7MiB/s] 88%|████████▊ | 806M/913M [00:14<00:02, 47.4MiB/s] 89%|████████▉ | 811M/913M [00:14<00:02, 45.5MiB/s] 89%|████████▉ | 815M/913M [00:14<00:02, 44.7MiB/s] 90%|████████▉ | 820M/913M [00:15<00:02, 42.1MiB/s] 90%|█████████ | 824M/913M [00:15<00:02, 42.4MiB/s] 91%|█████████ | 828M/913M [00:15<00:02, 41.0MiB/s] 91%|█████████▏| 833M/913M [00:15<00:01, 43.4MiB/s] 92%|█████████▏| 839M/913M [00:15<00:01, 45.7MiB/s] 92%|█████████▏| 843M/913M [00:15<00:02, 33.6MiB/s] 93%|█████████▎| 849M/913M [00:15<00:01, 38.5MiB/s] 93%|█████████▎| 853M/913M [00:15<00:01, 39.8MiB/s] 94%|█████████▍| 859M/913M [00:15<00:01, 45.6MiB/s] 95%|█████████▍| 864M/913M [00:16<00:01, 45.3MiB/s] 95%|█████████▌| 870M/913M [00:16<00:00, 45.7MiB/s] 96%|█████████▌| 877M/913M [00:16<00:00, 51.4MiB/s] 97%|█████████▋| 882M/913M [00:16<00:00, 49.9MiB/s] 97%|█████████▋| 890M/913M [00:16<00:00, 56.6MiB/s] 98%|█████████▊| 896M/913M [00:16<00:00, 55.4MiB/s] 99%|█████████▉| 902M/913M [00:16<00:00, 54.1MiB/s]100%|█████████▉| 910M/913M [00:16<00:00, 61.4MiB/s]100%|██████████| 913M/913M [00:16<00:00, 53.9MiB/s]
+  0%|          | 0.00/944 [00:00<?, ?iB/s]100%|██████████| 944/944 [00:00<00:00, 3.76MiB/s]
+2026-12-19 16:01:03,281 - INFO - mdxc_separator - MDXC Separator initialisation complete
+2026-12-19 16:01:03,281 - INFO - separator - Roformer loading stats: {'new_implementation_success': 1, 'total_failures': 0}
+2026-12-19 16:01:03,282 - INFO - separator - Load model duration: 00:00:19
+2026-12-19 16:01:14,495 - INFO - separator - Processing file: mixes/vocal/00.wav
+2026-12-19 16:01:14,495 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/00.wav
+2026-12-19 16:01:14,495 - INFO - common_separator - Input audio subtype: PCM_16
+2026-12-19 16:01:14,495 - INFO - common_separator - Detected input bit depth: 16-bit
+2026-12-19 16:01:14,624 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 16:01:14,624 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/3 [00:00<?, ?it/s] 33%|███▎      | 1/3 [00:07<00:14,  7.24s/it] 67%|██████▋   | 2/3 [00:14<00:07,  7.31s/it]100%|██████████| 3/3 [00:21<00:00,  7.20s/it]100%|██████████| 3/3 [00:21<00:00,  7.22s/it]
+2026-12-19 16:01:36,303 - INFO - mdxc_separator - Saving other stem to 00_(other)_vocals_mel_band_roformer.wav...
+2026-12-19 16:01:36,303 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:01:36,303 - INFO - common_separator - Using pydub for writing.
+2026-12-19 16:01:36,304 - INFO - common_separator - Writing output with 16-bit depth
+2026-12-19 16:01:36,364 - INFO - mdxc_separator - Saving vocals stem to 00_(vocals)_vocals_mel_band_roformer.wav...
+2026-12-19 16:01:36,365 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:01:36,365 - INFO - common_separator - Using pydub for writing.
+2026-12-19 16:01:36,365 - INFO - common_separator - Writing output with 16-bit depth
+2026-12-19 16:01:36,643 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+2026-12-19 16:01:36,643 - INFO - separator - Separation duration: 00:00:22
+WARNING:root:Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`
+WARNING:root:tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'
+WARNING:root:Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`
+Predicting MIDI for /tmp/tmpwaq6wa1w.wav...
+melroformer-vocals: 1/4 vocal/00 22 notes 
+2026-12-19 16:01:36,789 - INFO - separator - Processing file: mixes/full/00.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/00.wav
+2026-12-19 16:01:36,789 - INFO - separator - Starting separation process for audio_file_path: mixes/full/00.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/00.wav
+2026-12-19 16:01:36,789 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 16:01:36,789 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 16:01:36,790 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 16:01:36,790 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/3 [00:00<?, ?it/s] 33%|███▎      | 1/3 [00:07<00:14,  7.32s/it] 67%|██████▋   | 2/3 [00:14<00:07,  7.36s/it]100%|██████████| 3/3 [00:22<00:00,  7.39s/it]100%|██████████| 3/3 [00:22<00:00,  7.38s/it]
+2026-12-19 16:01:58,929 - INFO - mdxc_separator - Saving other stem to 00_(other)_vocals_mel_band_roformer.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 00_(other)_vocals_mel_band_roformer.wav...
+2026-12-19 16:01:58,929 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:01:58,929 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 16:01:58,929 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 16:01:59,031 - INFO - mdxc_separator - Saving vocals stem to 00_(vocals)_vocals_mel_band_roformer.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 00_(vocals)_vocals_mel_band_roformer.wav...
+2026-12-19 16:01:59,031 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:01:59,031 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 16:01:59,032 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 16:01:59,283 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 16:01:59,283 - INFO - separator - Separation duration: 00:00:22
+INFO:audio_separator.separator.separator:Separation duration: 00:00:22
+Predicting MIDI for /tmp/tmp7bq6_ovv.wav...
+melroformer-vocals: 2/4 full/00 20 notes 
+2026-12-19 16:01:59,407 - INFO - separator - Processing file: mixes/vocal/01.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/01.wav
+2026-12-19 16:01:59,407 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/01.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/01.wav
+2026-12-19 16:01:59,408 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 16:01:59,408 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 16:01:59,409 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 16:01:59,409 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/3 [00:00<?, ?it/s] 33%|███▎      | 1/3 [00:07<00:14,  7.31s/it] 67%|██████▋   | 2/3 [00:14<00:07,  7.27s/it]100%|██████████| 3/3 [00:21<00:00,  7.21s/it]100%|██████████| 3/3 [00:21<00:00,  7.23s/it]
+2026-12-19 16:02:21,101 - INFO - mdxc_separator - Saving other stem to 01_(other)_vocals_mel_band_roformer.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 01_(other)_vocals_mel_band_roformer.wav...
+2026-12-19 16:02:21,101 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:02:21,101 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 16:02:21,101 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 16:02:21,153 - INFO - mdxc_separator - Saving vocals stem to 01_(vocals)_vocals_mel_band_roformer.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 01_(vocals)_vocals_mel_band_roformer.wav...
+2026-12-19 16:02:21,153 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:02:21,153 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 16:02:21,154 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 16:02:21,399 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 16:02:21,399 - INFO - separator - Separation duration: 00:00:21
+INFO:audio_separator.separator.separator:Separation duration: 00:00:21
+Predicting MIDI for /tmp/tmplm_oysha.wav...
+melroformer-vocals: 3/4 vocal/01 31 notes 
+2026-12-19 16:02:21,491 - INFO - separator - Processing file: mixes/full/01.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/01.wav
+2026-12-19 16:02:21,491 - INFO - separator - Starting separation process for audio_file_path: mixes/full/01.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/01.wav
+2026-12-19 16:02:21,492 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 16:02:21,492 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 16:02:21,492 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 16:02:21,492 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/3 [00:00<?, ?it/s] 33%|███▎      | 1/3 [00:07<00:14,  7.17s/it] 67%|██████▋   | 2/3 [00:14<00:07,  7.17s/it]100%|██████████| 3/3 [00:21<00:00,  7.21s/it]100%|██████████| 3/3 [00:21<00:00,  7.20s/it]
+2026-12-19 16:02:43,084 - INFO - mdxc_separator - Saving other stem to 01_(other)_vocals_mel_band_roformer.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 01_(other)_vocals_mel_band_roformer.wav...
+2026-12-19 16:02:43,085 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:02:43,085 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 16:02:43,085 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 16:02:43,138 - INFO - mdxc_separator - Saving vocals stem to 01_(vocals)_vocals_mel_band_roformer.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 01_(vocals)_vocals_mel_band_roformer.wav...
+2026-12-19 16:02:43,139 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 16:02:43,139 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 16:02:43,139 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 16:02:43,383 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 16:02:43,384 - INFO - separator - Separation duration: 00:00:21
+INFO:audio_separator.separator.separator:Separation duration: 00:00:21
+Predicting MIDI for /tmp/tmpngot4rcw.wav...
+melroformer-vocals: 4/4 full/01 33 notes 
+melroformer-vocals: 4 mixes, separation 89 s for 28 s of audio -> out/notes.json

@@ -1,0 +1,834 @@
+[
+ {
+  "id": "vocal/00",
+  "scenario": "vocal",
+  "wav": "vocal/00.wav",
+  "lead": "lead/00.wav",
+  "track": "AM Contra - Heart Peripheral",
+  "take": "03_BN1-129-Eb_solo",
+  "start": 4.179,
+  "seconds": 7.0,
+  "reference": [
+   {
+    "onset": 0.25,
+    "offset": 0.3603,
+    "pitch": 62,
+    "string": 3,
+    "fret": 7
+   },
+   {
+    "onset": 0.5152,
+    "offset": 0.7068,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 0.7226,
+    "offset": 0.8677,
+    "pitch": 70,
+    "string": 1,
+    "fret": 6
+   },
+   {
+    "onset": 0.9709,
+    "offset": 1.1857,
+    "pitch": 75,
+    "string": 1,
+    "fret": 11
+   },
+   {
+    "onset": 1.2158,
+    "offset": 1.4306,
+    "pitch": 75,
+    "string": 1,
+    "fret": 11
+   },
+   {
+    "onset": 1.4349,
+    "offset": 1.6033,
+    "pitch": 74,
+    "string": 1,
+    "fret": 10
+   },
+   {
+    "onset": 1.672,
+    "offset": 1.8577,
+    "pitch": 74,
+    "string": 1,
+    "fret": 10
+   },
+   {
+    "onset": 1.8973,
+    "offset": 2.0482,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   },
+   {
+    "onset": 2.1277,
+    "offset": 2.5514,
+    "pitch": 70,
+    "string": 1,
+    "fret": 6
+   },
+   {
+    "onset": 2.5991,
+    "offset": 2.7965,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 2.8183,
+    "offset": 3.0273,
+    "pitch": 65,
+    "string": 2,
+    "fret": 6
+   },
+   {
+    "onset": 3.7316,
+    "offset": 4.1379,
+    "pitch": 63,
+    "string": 2,
+    "fret": 4
+   },
+   {
+    "onset": 3.9767,
+    "offset": 4.2321,
+    "pitch": 60,
+    "string": 3,
+    "fret": 5
+   },
+   {
+    "onset": 4.2023,
+    "offset": 4.6492,
+    "pitch": 56,
+    "string": 4,
+    "fret": 6
+   },
+   {
+    "onset": 4.6732,
+    "offset": 4.8647,
+    "pitch": 55,
+    "string": 4,
+    "fret": 5
+   },
+   {
+    "onset": 4.9222,
+    "offset": 5.2821,
+    "pitch": 53,
+    "string": 4,
+    "fret": 3
+   },
+   {
+    "onset": 5.3602,
+    "offset": 5.4879,
+    "pitch": 55,
+    "string": 4,
+    "fret": 5
+   },
+   {
+    "onset": 5.5354,
+    "offset": 5.6747,
+    "pitch": 58,
+    "string": 3,
+    "fret": 3
+   },
+   {
+    "onset": 5.7145,
+    "offset": 5.8364,
+    "pitch": 60,
+    "string": 3,
+    "fret": 5
+   },
+   {
+    "onset": 5.8711,
+    "offset": 6.0627,
+    "pitch": 63,
+    "string": 2,
+    "fret": 4
+   },
+   {
+    "onset": 6.078,
+    "offset": 6.3044,
+    "pitch": 65,
+    "string": 2,
+    "fret": 6
+   },
+   {
+    "onset": 6.3433,
+    "offset": 6.5464,
+    "pitch": 68,
+    "string": 1,
+    "fret": 4
+   },
+   {
+    "onset": 6.5756,
+    "offset": 6.7962,
+    "pitch": 70,
+    "string": 1,
+    "fret": 6
+   },
+   {
+    "onset": 6.8002,
+    "offset": 7.0,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   }
+  ]
+ },
+ {
+  "id": "full/00",
+  "scenario": "full",
+  "wav": "full/00.wav",
+  "lead": "lead/00.wav",
+  "track": "AM Contra - Heart Peripheral",
+  "take": "03_BN1-129-Eb_solo",
+  "start": 4.179,
+  "seconds": 7.0,
+  "reference": [
+   {
+    "onset": 0.25,
+    "offset": 0.3603,
+    "pitch": 62,
+    "string": 3,
+    "fret": 7
+   },
+   {
+    "onset": 0.5152,
+    "offset": 0.7068,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 0.7226,
+    "offset": 0.8677,
+    "pitch": 70,
+    "string": 1,
+    "fret": 6
+   },
+   {
+    "onset": 0.9709,
+    "offset": 1.1857,
+    "pitch": 75,
+    "string": 1,
+    "fret": 11
+   },
+   {
+    "onset": 1.2158,
+    "offset": 1.4306,
+    "pitch": 75,
+    "string": 1,
+    "fret": 11
+   },
+   {
+    "onset": 1.4349,
+    "offset": 1.6033,
+    "pitch": 74,
+    "string": 1,
+    "fret": 10
+   },
+   {
+    "onset": 1.672,
+    "offset": 1.8577,
+    "pitch": 74,
+    "string": 1,
+    "fret": 10
+   },
+   {
+    "onset": 1.8973,
+    "offset": 2.0482,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   },
+   {
+    "onset": 2.1277,
+    "offset": 2.5514,
+    "pitch": 70,
+    "string": 1,
+    "fret": 6
+   },
+   {
+    "onset": 2.5991,
+    "offset": 2.7965,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 2.8183,
+    "offset": 3.0273,
+    "pitch": 65,
+    "string": 2,
+    "fret": 6
+   },
+   {
+    "onset": 3.7316,
+    "offset": 4.1379,
+    "pitch": 63,
+    "string": 2,
+    "fret": 4
+   },
+   {
+    "onset": 3.9767,
+    "offset": 4.2321,
+    "pitch": 60,
+    "string": 3,
+    "fret": 5
+   },
+   {
+    "onset": 4.2023,
+    "offset": 4.6492,
+    "pitch": 56,
+    "string": 4,
+    "fret": 6
+   },
+   {
+    "onset": 4.6732,
+    "offset": 4.8647,
+    "pitch": 55,
+    "string": 4,
+    "fret": 5
+   },
+   {
+    "onset": 4.9222,
+    "offset": 5.2821,
+    "pitch": 53,
+    "string": 4,
+    "fret": 3
+   },
+   {
+    "onset": 5.3602,
+    "offset": 5.4879,
+    "pitch": 55,
+    "string": 4,
+    "fret": 5
+   },
+   {
+    "onset": 5.5354,
+    "offset": 5.6747,
+    "pitch": 58,
+    "string": 3,
+    "fret": 3
+   },
+   {
+    "onset": 5.7145,
+    "offset": 5.8364,
+    "pitch": 60,
+    "string": 3,
+    "fret": 5
+   },
+   {
+    "onset": 5.8711,
+    "offset": 6.0627,
+    "pitch": 63,
+    "string": 2,
+    "fret": 4
+   },
+   {
+    "onset": 6.078,
+    "offset": 6.3044,
+    "pitch": 65,
+    "string": 2,
+    "fret": 6
+   },
+   {
+    "onset": 6.3433,
+    "offset": 6.5464,
+    "pitch": 68,
+    "string": 1,
+    "fret": 4
+   },
+   {
+    "onset": 6.5756,
+    "offset": 6.7962,
+    "pitch": 70,
+    "string": 1,
+    "fret": 6
+   },
+   {
+    "onset": 6.8002,
+    "offset": 7.0,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   }
+  ]
+ },
+ {
+  "id": "vocal/01",
+  "scenario": "vocal",
+  "wav": "vocal/01.wav",
+  "lead": "lead/01.wav",
+  "track": "Al James - Schoolboy Facination",
+  "take": "03_Funk1-97-C_solo",
+  "start": 7.642,
+  "seconds": 7.0,
+  "reference": [
+   {
+    "onset": 0.0904,
+    "offset": 0.2471,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 0.25,
+    "offset": 0.3487,
+    "pitch": 70,
+    "string": 2,
+    "fret": 11
+   },
+   {
+    "onset": 0.3846,
+    "offset": 0.6865,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   },
+   {
+    "onset": 0.5573,
+    "offset": 0.685,
+    "pitch": 70,
+    "string": 2,
+    "fret": 11
+   },
+   {
+    "onset": 0.712,
+    "offset": 0.8978,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   },
+   {
+    "onset": 1.0407,
+    "offset": 1.2323,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 1.2183,
+    "offset": 1.3286,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 1.3329,
+    "offset": 1.5012,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 1.5414,
+    "offset": 1.6517,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 1.677,
+    "offset": 1.8337,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 1.8365,
+    "offset": 2.0455,
+    "pitch": 64,
+    "string": 3,
+    "fret": 9
+   },
+   {
+    "onset": 1.9742,
+    "offset": 2.189,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 2.259,
+    "offset": 2.3925,
+    "pitch": 58,
+    "string": 4,
+    "fret": 8
+   },
+   {
+    "onset": 2.3953,
+    "offset": 2.6624,
+    "pitch": 57,
+    "string": 4,
+    "fret": 7
+   },
+   {
+    "onset": 2.5894,
+    "offset": 2.9436,
+    "pitch": 53,
+    "string": 5,
+    "fret": 8
+   },
+   {
+    "onset": 2.9214,
+    "offset": 3.084,
+    "pitch": 55,
+    "string": 3,
+    "fret": 0
+   },
+   {
+    "onset": 3.3265,
+    "offset": 3.5239,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 3.6121,
+    "offset": 3.7747,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 3.7782,
+    "offset": 4.0395,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 3.9493,
+    "offset": 4.0828,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 4.1209,
+    "offset": 4.3357,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 4.408,
+    "offset": 4.5473,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 4.7088,
+    "offset": 5.0107,
+    "pitch": 66,
+    "string": 3,
+    "fret": 11
+   },
+   {
+    "onset": 5.0327,
+    "offset": 5.2824,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 5.3284,
+    "offset": 5.5954,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 5.6567,
+    "offset": 5.8076,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 5.8293,
+    "offset": 6.1079,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 6.1417,
+    "offset": 6.4958,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 6.438,
+    "offset": 6.5425,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 6.5837,
+    "offset": 6.7346,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 6.7389,
+    "offset": 6.8898,
+    "pitch": 64,
+    "string": 3,
+    "fret": 9
+   },
+   {
+    "onset": 6.8912,
+    "offset": 7.0,
+    "pitch": 66,
+    "string": 3,
+    "fret": 11
+   }
+  ]
+ },
+ {
+  "id": "full/01",
+  "scenario": "full",
+  "wav": "full/01.wav",
+  "lead": "lead/01.wav",
+  "track": "Al James - Schoolboy Facination",
+  "take": "03_Funk1-97-C_solo",
+  "start": 7.642,
+  "seconds": 7.0,
+  "reference": [
+   {
+    "onset": 0.0904,
+    "offset": 0.2471,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 0.25,
+    "offset": 0.3487,
+    "pitch": 70,
+    "string": 2,
+    "fret": 11
+   },
+   {
+    "onset": 0.3846,
+    "offset": 0.6865,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   },
+   {
+    "onset": 0.5573,
+    "offset": 0.685,
+    "pitch": 70,
+    "string": 2,
+    "fret": 11
+   },
+   {
+    "onset": 0.712,
+    "offset": 0.8978,
+    "pitch": 72,
+    "string": 1,
+    "fret": 8
+   },
+   {
+    "onset": 1.0407,
+    "offset": 1.2323,
+    "pitch": 67,
+    "string": 2,
+    "fret": 8
+   },
+   {
+    "onset": 1.2183,
+    "offset": 1.3286,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 1.3329,
+    "offset": 1.5012,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 1.5414,
+    "offset": 1.6517,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 1.677,
+    "offset": 1.8337,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 1.8365,
+    "offset": 2.0455,
+    "pitch": 64,
+    "string": 3,
+    "fret": 9
+   },
+   {
+    "onset": 1.9742,
+    "offset": 2.189,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 2.259,
+    "offset": 2.3925,
+    "pitch": 58,
+    "string": 4,
+    "fret": 8
+   },
+   {
+    "onset": 2.3953,
+    "offset": 2.6624,
+    "pitch": 57,
+    "string": 4,
+    "fret": 7
+   },
+   {
+    "onset": 2.5894,
+    "offset": 2.9436,
+    "pitch": 53,
+    "string": 5,
+    "fret": 8
+   },
+   {
+    "onset": 2.9214,
+    "offset": 3.084,
+    "pitch": 55,
+    "string": 3,
+    "fret": 0
+   },
+   {
+    "onset": 3.3265,
+    "offset": 3.5239,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 3.6121,
+    "offset": 3.7747,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 3.7782,
+    "offset": 4.0395,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 3.9493,
+    "offset": 4.0828,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 4.1209,
+    "offset": 4.3357,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 4.408,
+    "offset": 4.5473,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 4.7088,
+    "offset": 5.0107,
+    "pitch": 66,
+    "string": 3,
+    "fret": 11
+   },
+   {
+    "onset": 5.0327,
+    "offset": 5.2824,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 5.3284,
+    "offset": 5.5954,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 5.6567,
+    "offset": 5.8076,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 5.8293,
+    "offset": 6.1079,
+    "pitch": 65,
+    "string": 3,
+    "fret": 10
+   },
+   {
+    "onset": 6.1417,
+    "offset": 6.4958,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 6.438,
+    "offset": 6.5425,
+    "pitch": 60,
+    "string": 4,
+    "fret": 10
+   },
+   {
+    "onset": 6.5837,
+    "offset": 6.7346,
+    "pitch": 63,
+    "string": 3,
+    "fret": 8
+   },
+   {
+    "onset": 6.7389,
+    "offset": 6.8898,
+    "pitch": 64,
+    "string": 3,
+    "fret": 9
+   },
+   {
+    "onset": 6.8912,
+    "offset": 7.0,
+    "pitch": 66,
+    "string": 3,
+    "fret": 11
+   }
+  ]
+ }
+]
