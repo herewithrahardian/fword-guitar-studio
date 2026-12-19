@@ -6,7 +6,8 @@ name: Build & Test
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "android/**", ".github/workflows/android.yml"]
+    paths-ignore: ["**.md", "docs/**", "android/**", ".github/workflows/android.yml", "eval/**",
+                   ".github/workflows/separation-eval.yml", ".github/workflows/line-selection-eval.yml"]
   workflow_dispatch:
     inputs:
       runner:

@@ -35,7 +35,7 @@ STYLE_NAMES = {"BN": "Bossa Nova", "Funk": "Funk", "Jazz": "Jazz", "Rock": "Rock
 LABELS = {
     "device": "HP: basic-pitch + MelodyLineSelector",
     "classic": "HP: detektor lama (YIN)",
-    "server": "Server (mode full band): basic-pitch + melody_line, stem mix",
+    "server": "Server (mode full band): basic-pitch + pemilih garis aplikasi, stem mix",
     "oracle": "Oracle: nada referensi -> FretboardMapper",
     "deviceAll": "HP: semua nada basic-pitch (sebelum pilih garis)",
     "serverEvents": "Server: semua nada basic-pitch (sebelum pilih garis)",

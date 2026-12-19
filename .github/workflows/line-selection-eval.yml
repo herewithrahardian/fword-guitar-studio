@@ -1,0 +1,80 @@
+name: Line selection on separated stems
+
+# Audit step 4: compares two versions of the server's note detection and line selection on the
+# stems a Separation benchmark run kept (stems-* artifacts), so both see the same separated audio.
+# The table goes to the `eval-lines` branch. See eval/separation/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Separation benchmark run whose stems to use"
+        required: true
+      old_ref:
+        description: "Commit whose pipeline.py is the old line selection"
+        default: "40ead51"
+
+concurrency:
+  group: line-selection-eval
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: mixes
+          path: mixes
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stems-*
+          path: stems
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the transcriber
+        run: |
+          set -euo pipefail
+          (cd transcriber && PYTHON=python3.12 ./install.sh > /tmp/install.log 2>&1 || (tail -50 /tmp/install.log; exit 1))
+      - name: Compare
+        env:
+          OLD_REF: ${{ inputs.old_ref }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          git show "$OLD_REF:transcriber/fword_transcriber/pipeline.py" > out/old_pipeline.py
+          transcriber/.venv/bin/python -I eval/separation/compare_lines.py --stems stems --mixes mixes --old out/old_pipeline.py \
+            --markdown out/table.md --json out/lines.json 2>&1 | grep -v "Predicting MIDI" | tail -60
+          {
+            echo "# Line selection on separated stems"
+            echo
+            echo "- Old: ${OLD_REF}, new: ${GITHUB_SHA}"
+            echo "- Stems from: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}"
+            echo "- Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            cat out/table.md
+          } > out/REPORT.md
+          rm out/old_pipeline.py
+      - name: Publish to the eval-lines branch
+        working-directory: out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b eval-lines
+          git add -A
+          git -c user.name="F WORD CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Line selection on stems for ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" eval-lines
