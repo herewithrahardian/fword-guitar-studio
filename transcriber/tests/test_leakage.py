@@ -5,7 +5,7 @@ time. Each scenario is scored: lead notes found (recall) and which other part ea
 from. The bounds live in LeakageFixture.swift next to the apps' bounds.
 
 Two server paths:
-- server-hpss: no Demucs. Only drums are reduced, so the singer leaks in (the answer warns).
+- server-mix: no Demucs. Nothing is separated, so the singer leaks in (the answer warns).
 - server-stems: separated stems as a separator leaves them, built here with known bleed (vocals
   15 dB down in the guitar stem, and so on), to check bleed rejection without depending on how
   Demucs treats synthetic sounds. Demucs itself on real recordings is step 3 of the audit.
@@ -54,10 +54,10 @@ def test_server_without_demucs():
     scores = {}
     for name, parts in SCENARIOS.items():
         sep = pipeline.separate(L.render(parts), "guitar")
-        assert sep.method == "hpss" and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
+        assert (sep.method, sep.stem) == ("none", "mix") and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
         scores[name] = L.score(notes_of(pipeline.transcribe_separation(sep)), interferers=parts[1:])
-        print(f"leakage server-hpss {name:6} {scores[name].line()}")
-    check("server-hpss", scores)
+        print(f"leakage server-mix {name:6} {scores[name].line()}")
+    check("server-mix", scores)
 
 
 def part(name):

@@ -3,21 +3,25 @@
 1. Decode the upload (WAV, FLAC, OGG, MP3 through libsndfile; anything else through ffmpeg if
    it is installed) to mono float audio.
 2. Separate: Demucs (if installed; six-source model htdemucs_6s by default) gives guitar,
-   vocals, piano, bass, drums and "other" stems; without Demucs, harmonic/percussive separation
-   removes most of the drums (and nothing else: the response then warns that vocals stay in).
-   Guitar ("auto" means the same) only ever uses the guitar stem: it never switches to the vocals
-   or piano stem. If the guitar stem is nearly silent the request fails with "no_guitar" and says
-   to choose Vocals for the sung melody. Vocals are transcribed only when asked for.
-3. basic-pitch (Spotify, Apache-2.0) turns the chosen stem into note events, polyphonic.
-4. Bleed rejection (Demucs only): a note found in the chosen stem whose pitch is clearly louder in
+   vocals, piano, bass, drums and "other" stems. Without Demucs the whole mix is transcribed
+   and the response warns that vocals, keys and drums are still in it (harmonic/percussive
+   separation was used here before, and measured worse than no separation at all on real
+   recordings: eval/separation). Guitar ("auto" means the same) only ever uses the guitar stem:
+   it never switches to the vocals or piano stem. If the guitar stem is nearly silent the
+   request fails with "no_guitar" and says to choose Vocals for the sung melody. Vocals are
+   transcribed only when asked for.
+3. basic-pitch (Spotify, Apache-2.0) gives note and onset activations per frame; they are
+   decoded into polyphonic notes with the same settings as the apps.
+4. Overtone ghosts are dropped, and guitar lines leave out the bass register (below E3).
+5. Bleed rejection (Demucs only): a note found in the chosen stem whose pitch is clearly louder in
    another pitched stem at that time (vocals, piano, other, bass) is that instrument leaking
    through the separation, and is dropped.
-5. Guitar lines leave out the bass register (below E3), as the phone does.
-6. A melody line is picked from those notes: at any moment one note, preferring loud, higher and
-   continuous notes. Strummed chords (three or more notes starting within 60 ms) never cut a
-   lead note that is already sounding: rhythm and lead guitar share the guitar stem, and this
-   keeps the rhythm part from breaking up the lead line. The result is a list of RawNote dicts
-   the app quantizes itself.
+6. The melody line is picked as in the apps' full-band mode (MelodyLineSelector): a dynamic
+   programme over the frame activations takes one note at a time, the sequence that covers the
+   most activation, with strummed chords counting for less and higher notes winning close calls.
+   Measured on real recordings (eval/guitarset, eval/separation) this beats the event-based
+   selection the server used before. The result is a list of RawNote dicts the app quantizes
+   itself.
 """
 
 from __future__ import annotations
@@ -48,9 +52,9 @@ PITCHED_STEMS = ("guitar", "vocals", "piano", "other", "bass")
 # the line follows a loud bass whenever the lead rests (measured with tests/leakage.py).
 LEAD_FLOOR_MIDI = 52
 
-NO_DEMUCS_WARNING = ("Demucs is not installed on this server, so only drums were reduced: vocals and keys "
-                     "are still in the audio and the line can follow the singer. Install the server with "
-                     "--with-demucs for guitar-only transcription.")
+NO_DEMUCS_WARNING = ("Demucs is not available on this server, so nothing was separated: vocals, keys and "
+                     "drums are still in the audio and the line can follow the singer. Install the server "
+                     "with --with-demucs for guitar-only transcription.")
 NO_GUITAR_STEM_WARNING = ("This separation model has no guitar stem: the guitars were taken from the "
                           "\"other\" stem, which also holds keys and synths.")
 
@@ -173,7 +177,7 @@ def choose_stem(stems: dict[str, np.ndarray], requested: str) -> tuple[str, list
 @dataclass
 class Separation:
     audio: np.ndarray
-    method: str  # demucs | hpss | none
+    method: str  # demucs | none
     stem: str
     warnings: list
     # The other pitched stems (Demucs only), to recognise notes that leaked into `audio`.
@@ -187,12 +191,10 @@ def separate(y: np.ndarray, stem: str = "auto") -> Separation:
         try:
             stems = _separate_demucs(y)
         except Exception as e:  # fall back rather than fail the request
-            log.warning("Demucs failed, using HPSS: %s", e)
+            log.warning("Demucs failed, transcribing the whole mix: %s", e)
         else:
             return from_stems(stems, stem)
-    import librosa
-    harmonic = librosa.effects.harmonic(y, margin=3.0)
-    return Separation(harmonic.astype(np.float32), "hpss", "harmonic", [NO_DEMUCS_WARNING], {})
+    return Separation(y, "none", "mix", [NO_DEMUCS_WARNING], {})
 
 
 def from_stems(stems: dict[str, np.ndarray], requested: str, method: str = "demucs") -> Separation:
@@ -233,12 +235,50 @@ _bp_lock = threading.Lock()
 _bp_model = None
 
 
-def detect_notes(y: np.ndarray, low_hz: float = 70.0, high_hz: float = 1400.0):
-    """basic-pitch note events: (start_s, end_s, midi, amplitude)."""
+@dataclass
+class LinePreset:
+    """How the melody line is picked, as MelodyLineSelector in the apps (BasicPitchNotes.swift)."""
+    lowest: int
+    highest: int
+    # Preference per semitone above E4 (positive: higher notes win close calls).
+    register_tilt: float
+    # Note activation per frame that counts as nothing (a rest).
+    rest_level: float
+    # Weight of a note inside a strummed chord, and of the chord's top note.
+    chord_weight: float = 1.0
+    chord_top_weight: float = 1.0
+    # A note an overtone above a louder one (by this amplitude ratio) is its ghost.
+    ghost_ratio: float = 0.9
+    # Pieces of one pitch are joined even when the second has an attack of its own (a voice).
+    join_attacks: bool = False
+    switch_cost: float = 0.4
+    cost_per_semitone: float = 0.03
+
+
+# The lead in a band: guitar, other and whole-mix stems. Bass register left out (E3 and up).
+FULL_BAND = LinePreset(LEAD_FLOOR_MIDI, 96, 0.02, 0.35, chord_weight=0.7, chord_top_weight=0.85, ghost_ratio=0.75)
+# The vocals stem: the singer.
+VOICE = LinePreset(40, 88, 0.0, 0.05, join_attacks=True)
+
+
+@dataclass
+class Note:
+    """A basic-pitch note, in frames of the model output."""
+    start: int
+    end: int
+    pitch: int
+    amplitude: float
+    # Began at an onset peak (False: traced from sustained activation only, as legato notes are).
+    from_onset: bool
+
+
+def basic_pitch(y: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """basic-pitch's note and onset activations (frames x 88, MIDI 21-108) and each frame's time."""
     global _bp_model
     import soundfile as sf
     from basic_pitch import ICASSP_2022_MODEL_PATH
-    from basic_pitch.inference import Model, predict
+    from basic_pitch.inference import Model, run_inference
+    from basic_pitch.note_creation import model_frames_to_time
 
     with _bp_lock:
         if _bp_model is None:
@@ -248,31 +288,119 @@ def detect_notes(y: np.ndarray, low_hz: float = 70.0, high_hz: float = 1400.0):
         path = f.name
     try:
         sf.write(path, y, SAMPLE_RATE)
-        _, _, events = predict(
-            path, model, onset_threshold=0.5, frame_threshold=0.3, minimum_note_length=80,
-            minimum_frequency=low_hz, maximum_frequency=high_hz, melodia_trick=True,
-        )
+        out = run_inference(path, model)
     finally:
         os.unlink(path)
-    return [(float(e[0]), float(e[1]), int(e[2]), float(e[3])) for e in events]
+    note, onset = out["note"].astype(np.float32), out["onset"].astype(np.float32)
+    return note, onset, model_frames_to_time(note.shape[0] + 1)
 
 
-def drop_harmonics(events):
-    """Removes notes that are really an overtone of a lower note sounding at the same time
-    (an octave, a 12th or two octaves above, starting together and mostly overlapping)."""
+def decode_notes(note: np.ndarray, onset: np.ndarray, min_frames: int = 5) -> list[Note]:
+    """basic-pitch's polyphonic decoding with the apps' settings (BasicPitchDecoder: onset 0.5,
+    frame 0.3, notes longer than 5 frames, melodia trick), marking the notes that start at an
+    onset. Melodies have notes shorter than basic-pitch's default 128 ms; the line selection
+    removes the short blips this lets through."""
+    from basic_pitch.note_creation import output_to_notes_polyphonic
+
+    def decode(melodia):
+        return output_to_notes_polyphonic(note, onset, onset_thresh=0.5, frame_thresh=0.3, min_note_len=min_frames,
+                                          infer_onsets=True, max_freq=None, min_freq=None, melodia_trick=melodia)
+    # The melodia pass only adds notes after the onset notes, so the first ones are the onset notes.
+    with_onset = len(decode(False))
+    return [Note(int(s), int(e), int(p), float(a), k < with_onset) for k, (s, e, p, a) in enumerate(decode(True))]
+
+
+def remove_ghosts(notes: list[Note], ratio: float) -> list[Note]:
+    """Drops overtones: a weaker note an octave, octave + fifth, two octaves (and so on) above a
+    note that starts with it or mostly overlaps it."""
+    overtones = {12, 19, 24, 28, 31}
     keep = []
-    for i, (s, e, p, a) in enumerate(events):
-        harmonic = False
-        for j, (s2, e2, p2, a2) in enumerate(events):
-            if j == i or p - p2 not in (12, 19, 24):
+    for b in notes:
+        ghost = False
+        for a in notes:
+            if a is b or b.pitch - a.pitch not in overtones or not b.amplitude < a.amplitude * ratio:
                 continue
-            overlap = min(e, e2) - max(s, s2)
-            if abs(s - s2) <= 0.06 and overlap >= 0.6 * (e - s) and a2 >= 0.5 * a:
-                harmonic = True
+            overlap = min(a.end, b.end) - max(a.start, b.start)
+            if abs(a.start - b.start) <= 4 or overlap >= 0.7 * (b.end - b.start):
+                ghost = True
                 break
-        if not harmonic:
-            keep.append((s, e, p, a))
+        if not ghost:
+            keep.append(b)
     return keep
+
+
+def strum_weight(n: Note, notes: list[Note], preset: LinePreset) -> float:
+    """Notes (above the bass register) starting within 3 frames of two others are a strummed
+    chord: they count for less, the chord's top note a little less."""
+    if preset.chord_weight >= 1:
+        return 1.0
+    together = [m for m in notes if m.pitch >= 48 and abs(m.start - n.start) <= 3]
+    if len(together) < 3:
+        return 1.0
+    return preset.chord_top_weight if all(m.pitch <= n.pitch for m in together) else preset.chord_weight
+
+
+def select_line(notes: list[Note], candidates: list[Note], note: np.ndarray, preset: LinePreset) -> list[Note]:
+    """The sequence of notes, one at a time, that covers the most note activation (a dynamic
+    programme): choosing a note ends the one before, so a quieter note starting while a stronger
+    one sounds is only taken when it is worth more than what it cuts off; frames under the rest
+    level count against a note, and each change of note costs a little (more for bigger leaps).
+    `notes` are all notes (for strum context), `candidates` those that may be on the line."""
+    frames = note.shape[0]
+    cand = sorted((n for n in candidates if preset.lowest <= n.pitch <= preset.highest and n.end > n.start),
+                  key=lambda n: (n.start, -n.amplitude))
+    if not cand:
+        return []
+    prefix = []
+    for n in cand:
+        w = strum_weight(n, notes, preset) * (1 + preset.register_tilt * (n.pitch - 64))
+        act = note[n.start:min(frames, n.end), n.pitch - 21].astype(np.float64) * w - preset.rest_level
+        prefix.append(np.concatenate([[0.0], np.cumsum(act)]))
+
+    def value(i, t):  # what note i collects from its start until frame t
+        return prefix[i][max(0, min(len(prefix[i]) - 1, t - cand[i].start))]
+
+    best = [0.0] * len(cand)  # the most a line can collect before note j, if j is on it
+    came_from = [-1] * len(cand)
+    for j, nj in enumerate(cand):
+        for i in range(j - 1, -1, -1):
+            gap = nj.start - cand[i].start
+            if gap > 2:
+                v = best[i] + value(i, nj.start) - preset.switch_cost - preset.cost_per_semitone * abs(nj.pitch - cand[i].pitch)
+                if v > best[j]:
+                    best[j], came_from[j] = v, i
+            if gap > 2000:  # ~23 s back is plenty
+                break
+    end, total = -1, 0.0
+    for j, n in enumerate(cand):
+        v = best[j] + value(j, n.end)
+        if v > total:
+            total, end = v, j
+    chain = []
+    while end >= 0:
+        chain.append(end)
+        end = came_from[end]
+    chain.reverse()
+    line = []
+    for k, i in enumerate(chain):
+        n = Note(**asdict(cand[i]))
+        if k + 1 < len(chain):
+            n.end = min(n.end, cand[chain[k + 1]].start)
+        if value(i, n.end) > 0:  # notes worth nothing on their own only kept the line going
+            line.append(n)
+    joined: list[Note] = []
+    for n in line:  # pieces of one note: no attack of its own, straight after the same pitch
+        last = joined[-1] if joined else None
+        if last and last.pitch == n.pitch and n.start - last.end <= 3 and (preset.join_attacks or not n.from_onset):
+            last.end = max(last.end, n.end)
+            continue
+        joined.append(n)
+    return [n for n in joined if n.end - n.start >= 3]
+
+
+def _seconds(n: Note, times: np.ndarray) -> tuple[float, float]:
+    last = len(times) - 1
+    return float(times[min(n.start, last)]), float(times[min(n.end, last)])
 
 
 def note_energy(spec: np.ndarray, start: float, end: float, midi: int, harmonics: int = 4,
@@ -317,96 +445,6 @@ def reject_bleed(events, audio: np.ndarray, others: dict, ratio: float = BLEED_R
     return kept, dropped
 
 
-def strummed(events, window: float = 0.06, min_notes: int = 3) -> set:
-    """Events that belong to a strum: a group of at least `min_notes` different pitches whose
-    onsets fall within `window` seconds of the group's first onset."""
-    events = sorted(events, key=lambda e: e[0])
-    out = set()
-    i = 0
-    while i < len(events):
-        j = i
-        while j + 1 < len(events) and events[j + 1][0] - events[i][0] <= window:
-            j += 1
-        group = events[i:j + 1]
-        if len({e[2] for e in group}) >= min_notes:
-            out.update(group)
-        i = j + 1
-    return out
-
-
-def melody_register(events, peak: float, step: float = 0.05) -> float:
-    """Median of the "skyline": the highest reasonably loud note at each moment. Bass lines and
-    accompaniment sit below it, so it tells where the melody lives."""
-    loud = [e for e in events if e[3] >= 0.3 * peak]
-    if not loud:
-        return float(np.median([e[2] for e in events]))
-    end = max(e[1] for e in loud)
-    tops = []
-    t = 0.0
-    while t < end:
-        active = [e[2] for e in loud if e[0] <= t < e[1]]
-        if active:
-            tops.append(max(active))
-        t += step
-    return float(np.median(tops)) if tops else float(np.median([e[2] for e in loud]))
-
-
-def melody_line(events, min_duration: float = 0.07) -> list[RawNote]:
-    """Picks one note at a time from polyphonic note events.
-
-    Notes are weighed by loudness and by closeness to the melody register (see melody_register),
-    with a slight preference for higher notes, so bass notes and accompaniment lose against the
-    tune. Moving through notes by onset, a note that starts while another sounds takes over when it
-    is stronger; otherwise it is dropped, or starts when the current note ends if enough remains.
-    """
-    if not events:
-        return []
-    events = drop_harmonics(sorted(events, key=lambda e: (e[0], -e[3])))
-    strums = strummed(events)
-    peak = max(e[3] for e in events) or 1.0
-    floor = 0.12 * peak
-    register = melody_register(events, peak)
-    line: list[list] = []  # [start, end, pitch, amp]
-
-    def strength(p, a):
-        recent = [n[2] for n in line[-6:]]
-        centre = 0.5 * register + 0.5 * float(np.median(recent)) if recent else register
-        distance = p - centre
-        return a * float(np.exp(-0.5 * (distance / 9.0) ** 2)) * (1 + 0.01 * distance)
-
-    for start, end, pitch, amp in events:
-        if amp < floor or end - start < min_duration:
-            continue
-        if strength(pitch, amp) < 0.08 * peak:
-            continue  # far from the melody register and not loud: accompaniment
-        if not line or start >= line[-1][1] - 0.02:
-            line.append([start, end, pitch, amp])
-            continue
-        cur = line[-1]
-        if start - cur[0] < 0.03:
-            # Same onset (a chord or bass + melody): keep the stronger candidate.
-            if strength(pitch, amp) > strength(cur[2], cur[3]):
-                line[-1] = [cur[0], end, pitch, amp]
-            continue
-        if (start, end, pitch, amp) not in strums and strength(pitch, amp) > 0.85 * strength(cur[2], cur[3]):
-            cur[1] = start
-            if cur[1] - cur[0] < min_duration:
-                line.pop()
-            line.append([start, end, pitch, amp])
-        elif end - cur[1] > 0.15:
-            line.append([cur[1], end, pitch, amp])
-    for a, b in zip(line, line[1:]):
-        a[1] = min(a[1], b[0])  # strictly one note at a time
-    out = []
-    for start, end, pitch, amp in line:
-        if end - start < min_duration:
-            continue
-        out.append(RawNote(pitch=int(pitch), onset=round(start, 4), offset=round(end, 4),
-                           confidence=round(min(1.0, amp / peak), 3),
-                           velocity=round(min(1.0, 0.3 + 0.7 * amp / peak), 3)))
-    return out
-
-
 def transcribe(data: bytes, stem: str = "auto") -> dict:
     y = decode_audio(data)
     result = transcribe_separation(separate(y, stem))
@@ -416,20 +454,27 @@ def transcribe(data: bytes, stem: str = "auto") -> dict:
 
 def transcribe_separation(sep: Separation) -> dict:
     """Notes of one separated stem (see `separate` / `from_stems`)."""
-    low, high = (80.0, 1100.0) if sep.stem == "vocals" else (70.0, 1400.0)
-    events = detect_notes(sep.audio, low, high)
-    if sep.stem != "vocals":
-        events = [e for e in events if e[2] >= LEAD_FLOOR_MIDI]
+    preset = VOICE if sep.stem == "vocals" else FULL_BAND
+    note, onset, times = basic_pitch(sep.audio)
+    notes = remove_ghosts(decode_notes(note, onset), preset.ghost_ratio)
+    in_range = [n for n in notes if preset.lowest <= n.pitch <= preset.highest]
+    events = [(*_seconds(n, times), n.pitch, n.amplitude, k) for k, n in enumerate(in_range)]
     kept, dropped = reject_bleed(events, sep.audio, sep.others)
-    notes = melody_line(kept)
-    if not notes:
+    line = select_line(notes, [in_range[e[4]] for e in kept], note, preset)
+    if not line:
         raise TranscriptionError("no_melody", "No clear melody was found in this audio.")
+    out = []
+    for n in line:
+        onset_s, offset_s = _seconds(n, times)
+        out.append(RawNote(pitch=n.pitch, onset=round(onset_s, 4), offset=round(offset_s, 4),
+                           confidence=round(min(1.0, n.amplitude), 3),
+                           velocity=round(min(1.0, max(0.15, (n.amplitude - 0.25) / 0.6)), 3)))
     return {
-        "notes": [asdict(n) for n in notes],
+        "notes": [asdict(n) for n in out],
         "separation": sep.method,
         "stem": sep.stem,
         "warnings": list(sep.warnings),
         "durationSeconds": round(len(sep.audio) / SAMPLE_RATE, 3),
-        "noteEventsDetected": len(events),
+        "noteEventsDetected": len(in_range),
         "bleedNotesRemoved": len(dropped),
     }

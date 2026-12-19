@@ -1,7 +1,7 @@
 """Runs the F WORD server transcriber over the takes in a folder made by prepare.py.
 
 Writes server-notes.json: for each take, the melody line the server returns ("line", exactly
-what /transcribe sends to the app) and every basic-pitch note event before the line is chosen
+what /transcribe sends to the app) and every note basic-pitch found before the line is chosen
 ("events": start, end, MIDI, amplitude), so the line selection can be judged on its own.
 
 GuitarSet takes are a guitar alone, so the stem is "mix" (no separation), which is what the app
@@ -46,8 +46,8 @@ def main():
             take["line"] = take.pop("notes")
         except pipeline.TranscriptionError as e:
             take.update({"line": [], "error": e.code})
-        low, high = (80.0, 1400.0) if sep.stem == "vocals" else (70.0, 1400.0)
-        take["events"] = [list(e) for e in pipeline.detect_notes(sep.audio, low, high)]
+        note, onset, times = pipeline.basic_pitch(sep.audio)
+        take["events"] = [[*pipeline._seconds(n, times), n.pitch, n.amplitude] for n in pipeline.decode_notes(note, onset)]
         result[entry["id"]] = take
         if (k + 1) % 20 == 0:
             print(f"server: {k + 1}/{len(entries)} takes", flush=True)

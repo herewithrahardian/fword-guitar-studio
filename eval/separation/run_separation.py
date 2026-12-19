@@ -18,7 +18,13 @@ Methods:
 Each method needs its own packages: demucs (transcriber/install.sh --with-demucs), openunmix,
 audio-separator. Model weights are downloaded on first use.
 
-Usage: python -I run_separation.py --mixes DIR --method NAME [--out notes-NAME.json]
+With --save-stems DIR the separated audio is kept as well (16-bit FLAC at the server's 22,050 Hz:
+DIR/<scenario>_<nn>/lead.flac, plus one other-<stem>.flac per stem used for bleed rejection), so
+note detection and line selection can be compared later on exactly the same separated audio.
+
+Slow separators can be split over several jobs with --shard I/N (score.py merges the parts).
+
+Usage: python -I run_separation.py --mixes DIR --method NAME [--out notes-NAME.json] [--save-stems DIR] [--shard I/N]
 """
 import argparse
 import glob
@@ -131,18 +137,34 @@ def separate(m, y, path, e, mixes, umx, separator, stems_seen):
             return without_singer(stems, m)
 
 
+def save_stems(root, take_id, sep):
+    import soundfile as sf
+    d = os.path.join(root, take_id.replace("/", "_"))
+    os.makedirs(d, exist_ok=True)
+    sf.write(os.path.join(d, "lead.flac"), np.clip(sep.audio, -1, 1), pipeline.SAMPLE_RATE, subtype="PCM_16")
+    for name, audio in sep.others.items():
+        sf.write(os.path.join(d, f"other-{name}.flac"), np.clip(audio, -1, 1), pipeline.SAMPLE_RATE, subtype="PCM_16")
+    with open(os.path.join(d, "stem.json"), "w") as f:
+        json.dump({"stem": sep.stem, "method": sep.method, "warnings": list(sep.warnings)}, f)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mixes", required=True)
     ap.add_argument("--method", required=True, choices=METHODS)
     ap.add_argument("--out", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--save-stems", default="")
+    ap.add_argument("--shard", default="0/1", help="I/N: only every N-th band excerpt, starting at the I-th")
     args = ap.parse_args()
     with open(os.path.join(args.mixes, "manifest.json")) as f:
         entries = json.load(f)
+    keep = sorted({e["id"].split("/")[1] for e in entries})
     if args.limit:
-        keep = sorted({e["id"].split("/")[1] for e in entries})[: args.limit]
-        entries = [e for e in entries if e["id"].split("/")[1] in keep]
+        keep = keep[: args.limit]
+    shard, shards = (int(x) for x in args.shard.split("/"))
+    keep = set(keep[shard::shards])
+    entries = [e for e in entries if e["id"].split("/")[1] in keep]
     m = args.method
     umx = None
     separator = None
@@ -155,7 +177,7 @@ def main():
     elif m in AUDIO_SEPARATOR_MODELS:
         separator = AudioSeparator(AUDIO_SEPARATOR_MODELS[m])
 
-    result = {"method": m, "takes": {}}
+    result = {"method": m, "shard": args.shard, "takes": {}}
     sep_seconds = audio_seconds = 0.0
     stems_seen = set()
     for k, e in enumerate(entries):
@@ -173,6 +195,8 @@ def main():
             continue
         sep_seconds += time.time() - t
         take = {"stem": sep.stem, "warnings": list(sep.warnings)}
+        if args.save_stems:
+            save_stems(args.save_stems, e["id"], sep)
         try:
             out = pipeline.transcribe_separation(sep)
             take.update(line=out["notes"], bleedNotesRemoved=out["bleedNotesRemoved"])

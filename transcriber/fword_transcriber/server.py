@@ -103,7 +103,7 @@ def main():
     max_mb = int(os.environ.get("FWORD_TRANSCRIBER_MAX_MB", "25"))
     httpd = ThreadingHTTPServer((host, port), make_handler(token, max_mb * 1024 * 1024))
     log.info("F WORD transcriber %s on http://%s:%d (Demucs: %s)", __version__, host, port,
-             "yes" if demucs_available() else "no, using HPSS")
+             "yes" if demucs_available() else "no, transcribing the whole mix")
     httpd.serve_forever()
 
 

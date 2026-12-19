@@ -6,7 +6,7 @@ import pytest
 import soundfile as sf
 
 from fword_transcriber import pipeline
-from fword_transcriber.pipeline import SAMPLE_RATE, RawNote, TranscriptionError, melody_line
+from fword_transcriber.pipeline import SAMPLE_RATE, RawNote, TranscriptionError
 
 SR = SAMPLE_RATE
 MELODY = [  # (midi, start beat, beats) at 100 BPM
@@ -79,31 +79,49 @@ def no_demucs(monkeypatch):
     monkeypatch.setenv("FWORD_DISABLE_DEMUCS", "1")
 
 
-def test_melody_line_picks_one_note_at_a_time():
-    events = [
-        (0.0, 1.0, 64, 0.8), (0.0, 1.0, 48, 0.6), (0.0, 1.0, 55, 0.5),  # chord: melody on top wins
-        (1.0, 1.5, 67, 0.7), (1.2, 1.4, 40, 0.3),                     # quiet bass under the melody
-        (1.5, 2.0, 69, 0.02),                                           # too quiet
-        (2.0, 2.03, 70, 0.9),                                           # too short
-        (2.0, 3.0, 72, 0.9),
-    ]
-    line = melody_line(events)
-    assert [n.pitch for n in line] == [64, 67, 72]
+def activations(notes):
+    """basic-pitch-like note and onset activations (frames x 88) for (start frame, end frame,
+    MIDI, level) notes: the note activation holds the level, the onset activation peaks at the start."""
+    frames = max(e for _, e, _, _ in notes) + 20
+    note = np.zeros((frames, 88), np.float32)
+    onset = np.zeros_like(note)
+    for s, e, p, a in notes:
+        note[s:e, p - 21] = np.maximum(note[s:e, p - 21], a)
+        onset[s, p - 21] = 0.9
+    return note, onset
+
+
+def line_of(notes, preset=pipeline.FULL_BAND):
+    note, onset = activations(notes)
+    found = pipeline.remove_ghosts(pipeline.decode_notes(note, onset), preset.ghost_ratio)
+    return [(n.pitch, n.start, n.end) for n in pipeline.select_line(found, found, note, preset)]
+
+
+def test_line_picks_one_note_at_a_time():
+    line = line_of([
+        (0, 86, 64, 0.8), (0, 86, 48, 0.6), (0, 86, 55, 0.5),  # chord: the melody on top wins
+        (86, 130, 67, 0.7), (103, 120, 40, 0.3),               # quiet bass under the melody
+        (130, 172, 69, 0.02),                                   # too quiet
+        (172, 175, 70, 0.9),                                    # too short
+        (172, 258, 72, 0.9),
+    ])
+    assert [p for p, _, _ in line] == [64, 67, 72]
     for a, b in zip(line, line[1:]):
-        assert a.offset <= b.onset + 1e-9
-    assert all(0 < n.confidence <= 1 and 0 < n.velocity <= 1 for n in line)
+        assert a[2] <= b[1]
 
 
 def test_strum_does_not_cut_a_held_lead_note():
-    events = [
-        (0.00, 1.0, 72, 0.6),                                               # held lead note
-        (0.40, 0.9, 64, 0.62), (0.412, 0.9, 67, 0.6), (0.424, 0.9, 71, 0.6),  # strum under it
-        (1.00, 1.5, 74, 0.6),
-    ]
-    assert pipeline.strummed(events) == set(events[1:4])
-    assert [n.pitch for n in melody_line(events)] == [72, 74]
-    # Without the strum context the same single note would take over the line.
-    assert [n.pitch for n in melody_line([events[0], (0.40, 0.9, 71, 0.65), events[4]])] == [72, 71, 74]
+    lead = [(0, 86, 72, 0.6), (86, 130, 74, 0.6)]
+    strum = [(34, 77, 62, 0.78), (35, 77, 65, 0.78), (36, 77, 69, 0.78)]
+    assert [p for p, _, _ in line_of(lead + strum)] == [72, 74]
+    # The same note on its own (not part of a strum) is worth taking over the line.
+    assert [p for p, _, _ in line_of(lead + [(36, 77, 69, 0.78)])] == [72, 69, 74]
+
+
+def test_line_leaves_out_the_bass_register_but_not_for_the_voice():
+    notes = [(0, 60, 50, 0.8), (60, 120, 47, 0.8)]
+    assert line_of(notes) == []
+    assert [p for p, _, _ in line_of(notes, pipeline.VOICE)] == [50, 47]
 
 
 def test_guitar_never_becomes_the_vocals_stem():
@@ -130,13 +148,17 @@ def test_guitar_never_becomes_the_vocals_stem():
     assert sep.stem == "guitar" and set(sep.others) == {"vocals", "other", "piano", "bass"}
 
 
-def test_without_demucs_the_answer_says_vocals_stay_in():
-    sep = pipeline.separate(song(with_band=True), "guitar")
-    assert sep.method == "hpss" and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
+def test_without_demucs_the_whole_mix_is_used_and_the_answer_says_so():
+    # Harmonic/percussive separation was used here before; on real recordings it did worse than
+    # no separation (eval/separation), so the mix goes in as it is.
+    y = song(with_band=True)
+    sep = pipeline.separate(y, "guitar")
+    assert (sep.method, sep.stem) == ("none", "mix") and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
+    assert sep.audio is y
 
 
-def test_melody_line_empty():
-    assert melody_line([]) == []
+def test_line_empty():
+    assert pipeline.select_line([], [], np.zeros((10, 88), np.float32), pipeline.FULL_BAND) == []
 
 
 def test_decodes_wav_flac_and_mp3():
@@ -169,7 +191,7 @@ def test_solo_melody_from_mp3():
 
 def test_melody_inside_a_band_mix_without_demucs():
     result = pipeline.transcribe(encode(song(with_band=True), "MP3"), stem="auto")
-    assert result["separation"] == "hpss"
+    assert result["separation"] == "none"
     r = recall(result["notes"])
     print("band mix recall", r, [(n["pitch"], round(n["onset"], 2)) for n in result["notes"]])
     assert r >= 0.7
@@ -199,7 +221,10 @@ def test_melody_inside_a_band_mix_with_demucs(monkeypatch):
         stems = pipeline._separate_demucs(y)
         mix = pipeline._rms(sum(stems.values()))
         for name, audio in sorted(stems.items()):
-            notes = [n.__dict__ for n in melody_line(pipeline.detect_notes(audio))]
+            try:
+                notes = pipeline.transcribe_separation(pipeline.Separation(audio, "demucs", name, [], {}))["notes"]
+            except pipeline.TranscriptionError:
+                notes = []
             level = pipeline._db(pipeline._rms(audio) / mix)
             print(f"demucs strums={strums} stem={name} level={level:.1f} dB recall={recall(notes):.2f}")
     data = encode(song(with_band=True), "WAV")

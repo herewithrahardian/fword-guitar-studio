@@ -37,7 +37,7 @@ jobs:
           .venv/bin/pip install pytest
           .venv/bin/pip freeze > ../pip-freeze.txt
 
-      - name: Unit tests (HPSS fallback)
+      - name: Unit tests (no Demucs: whole mix)
         working-directory: transcriber
         env:
           FWORD_DISABLE_DEMUCS: "1"

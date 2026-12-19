@@ -15,7 +15,7 @@ import Foundation
 //                       is rendered alone, scaled to this level, then mixed; the mix peaks at 0.9)
 //   bound <path> <scenario> <metric> <min|max> <value>   what a transcription path must reach on a
 //                       scenario (metric: recall, precision or leak:<part>). Paths: on-device (iPhone
-//                       and Android full band), server-hpss (no Demucs), server-stems (separated stems
+//                       and Android full band), server-mix (no Demucs: nothing separated), server-stems (separated stems
 //                       with known bleed, see transcriber/tests/test_leakage.py). The bounds record the
 //                       measured state with a margin, so a change that makes things worse fails; where
 //                       a leak is still high it is a known limitation, not a target.
@@ -43,18 +43,19 @@ bound on-device vocal recall min 0.7
 bound on-device vocal leak:vocal max 0.7
 bound on-device full recall min 0.7
 bound on-device full leak:vocal max 0.7
-bound server-hpss solo recall min 0.9
-bound server-hpss drums recall min 0.9
-bound server-hpss bass recall min 0.55
-bound server-hpss bass leak:bass max 0.05
-bound server-hpss rhythm recall min 0.65
-bound server-hpss rhythm leak:rhythm max 0.55
-bound server-hpss vocal recall min 0.65
-bound server-hpss vocal leak:vocal max 0.7
-bound server-hpss full recall min 0.4
-bound server-hpss full leak:vocal max 0.85
-bound server-stems stems recall min 0.55
-bound server-stems stems leak:vocal max 0.25
+bound server-mix solo recall min 0.9
+bound server-mix drums recall min 0.9
+bound server-mix bass recall min 0.6
+bound server-mix bass leak:bass max 0.05
+bound server-mix rhythm recall min 0.65
+bound server-mix rhythm leak:rhythm max 0.5
+bound server-mix vocal recall min 0.65
+bound server-mix vocal leak:vocal max 0.7
+bound server-mix full recall min 0.7
+bound server-mix full leak:vocal max 0.7
+bound server-stems stems recall min 0.7
+bound server-stems stems precision min 0.7
+bound server-stems stems leak:vocal max 0.1
 pluck lead 0.00 64 0.55 0.50 101
 pluck lead 0.60 67 0.55 0.50 102
 pluck lead 1.20 69 0.28 0.50 103

@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs:
-      methods: ${{ steps.methods.outputs.methods }}
+      jobs: ${{ steps.methods.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +38,14 @@ jobs:
       - id: methods
         env:
           REQUESTED: ${{ github.event.inputs.methods }}
-        run: echo "methods=${REQUESTED:-$ALL_METHODS}" >> "$GITHUB_OUTPUT"
+          # BS-RoFormer viperx takes ~24 s per second of audio on these runners: split it over 8 jobs.
+          SLOW: '{"bsroformer-vocals": 8, "bsroformer+demucs6s": 8}'
+        run: |
+          python3 -c 'import json, os
+          methods = json.loads(os.environ["REQUESTED"] or os.environ["ALL_METHODS"])
+          slow = json.loads(os.environ["SLOW"])
+          jobs = [{"method": m, "shard": i, "shards": slow.get(m, 1)} for m in methods for i in range(slow.get(m, 1))]
+          print("jobs=" + json.dumps(jobs))' >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: data
@@ -79,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        method: ${{ fromJSON(needs.mixes.outputs.methods) }}
+        include: ${{ fromJSON(needs.mixes.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -106,16 +113,26 @@ jobs:
       - name: Separate and transcribe
         env:
           METHOD: ${{ matrix.method }}
+          SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
         run: |
           set -euo pipefail
-          transcriber/.venv/bin/python -I eval/separation/run_separation.py --mixes mixes --method "$METHOD" --out out/notes.json 2>&1 | tee out/run.log | grep -v "it/s\]" | tail -120
+          transcriber/.venv/bin/python -I eval/separation/run_separation.py --mixes mixes --method "$METHOD" --shard "$SHARD" --out out/notes.json --save-stems stems 2>&1 | tee out/run.log | grep -v "it/s\]" | tail -120
           echo "$METHOD" > out/method.txt
+          echo "$SHARD" > out/shard.txt
+          echo "$METHOD $SHARD" > stems/method.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: notes-${{ strategy.job-index }}
           path: out
           retention-days: 7
+      # The separated audio, to compare note detection and line selection on it later.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stems-${{ strategy.job-index }}
+          path: stems
+          retention-days: 7
+          compression-level: 0
 
   report:
     needs: [mixes, separate]
@@ -156,9 +173,12 @@ jobs:
           echo "## Jobs without a result" >> report/REPORT.md
           for d in notes/*/; do
             m=$(cat "$d/method.txt" 2>/dev/null || basename "$d")
-            if [ -f "$d/notes.json" ]; then cp "$d/notes.json" "report/notes-${m//+/_}.json"; cp "$d/pip-freeze.txt" "report/pip-freeze-${m//+/_}.txt" 2>/dev/null || true
-            else echo "- $m (see the job log)" >> report/REPORT.md; fi
-            tail -c 200000 "$d/run.log" > "report/run-${m//+/_}.log" 2>/dev/null || true
+            shard=$(cat "$d/shard.txt" 2>/dev/null || echo "0/1")
+            name="${m//+/_}"
+            [ "$shard" = "0/1" ] || name="${name}-shard${shard%/*}"
+            if [ -f "$d/notes.json" ]; then cp "$d/notes.json" "report/notes-${name}.json"; cp "$d/pip-freeze.txt" "report/pip-freeze-${m//+/_}.txt" 2>/dev/null || true
+            else echo "- $m (shard $shard, see the job log)" >> report/REPORT.md; fi
+            tail -c 200000 "$d/run.log" > "report/run-${name}.log" 2>/dev/null || true
           done
           cp mixes/manifest.json report/mixes-manifest.json
           cat report/REPORT.md

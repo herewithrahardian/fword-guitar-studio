@@ -5,7 +5,7 @@ against the GuitarSet lead's annotation, with the same rules as eval/guitarset/s
 Precision says how much of the transcription is the lead guitar: 1 - precision is what leaked
 in from the singer and the band (or was invented). Recall says how much of the lead was found.
 
-Usage: python -I score.py --mixes DIR NOTES.json... [--markdown REPORT.md]
+Usage: python -I score.py --mixes DIR NOTES.json... [--markdown REPORT.md] [--json RESULTS.json]
 """
 import argparse
 import json
@@ -40,10 +40,19 @@ def main():
     args = ap.parse_args()
     with open(os.path.join(args.mixes, "manifest.json")) as f:
         manifest = {e["id"]: e for e in json.load(f)}
-    rows = []
+    runs = {}  # method -> run, the parts of a method split into shards merged
     for path in args.notes:
         with open(path) as f:
-            run = json.load(f)
+            part = json.load(f)
+        run = runs.setdefault(part["method"], {"method": part["method"], "takes": {}, "stems": [], "weightsMB": 0.0,
+                                               "separationSeconds": 0.0, "audioSeconds": 0.0})
+        run["takes"].update(part["takes"])
+        run["stems"] = sorted(set(run["stems"]) | set(part.get("stems", [])))
+        run["weightsMB"] = max(run["weightsMB"], part.get("weightsMB") or 0.0)
+        run["separationSeconds"] += part["separationSeconds"]
+        run["audioSeconds"] += part["audioSeconds"]
+    rows = []
+    for run in runs.values():
         for scenario in ("vocal", "full"):
             tally = Tally()
             errors = {}
@@ -71,7 +80,7 @@ def main():
                   "|---|---|---|---|---|---|---|---|---|"]
         for r in part:
             note = ", ".join(f"{k}: {v}" for k, v in sorted(r["errors"].items()))
-            speed = f"{r['speed']:.1f}× real time" if r["speed"] else "–"
+            speed = f"{r['speed']:.2g}× real time" if r["speed"] else "–"
             weights = f"{r['weightsMB']:.0f} MB" if r.get("weightsMB") else "–"
             lines.append(f"| {DESCRIPTIONS.get(r['method'], r['method'])} | {pct(r['precision'])} | {pct(r['recall'])} | "
                          f"**{pct(r['f1'])}** | {pct(r['chromaF1'])} | {pct(1 - r['precision'])} | {speed} | {weights} | {note} |")
