@@ -1,0 +1,30 @@
++ adb shell am start -W -n app.fword.studio/app.fword.android.MainActivity
+Starting: Intent { cmp=app.fword.studio/app.fword.android.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.fword.studio/app.fword.android.MainActivity
+TotalTime: 1701
+WaitTime: 1753
+Complete
++ python3 ci/uia.py tap id:tab_Generate
++ python3 ci/uia.py tap id:generateButton
++ python3 ci/uia.py wait id:playButton 60
++ python3 ci/uia.py tap id:playButton
++ python3 ci/uia.py tap id:playButton
++ python3 ci/uia.py tap id:songMenu
++ python3 ci/uia.py tap text:Save to Library
++ adb shell am force-stop app.fword.studio
++ adb shell am start -W -n app.fword.studio/app.fword.android.MainActivity
+Starting: Intent { cmp=app.fword.studio/app.fword.android.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.fword.studio/app.fword.android.MainActivity
+TotalTime: 1174
+WaitTime: 1209
+Complete
++ python3 ci/uia.py tap id:tab_Library
++ python3 ci/uia.py wait desc:Song actions 20
++ python3 ci/uia.py tap desc:Song actions
++ python3 ci/uia.py tap text:Open in Studio
++ python3 ci/uia.py wait id:playButton 20
+release smoke: OK
