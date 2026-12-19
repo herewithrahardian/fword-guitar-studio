@@ -1,0 +1,173 @@
+name: Separation benchmark
+
+# Audit step 3: compares Demucs with other separators on real recordings (a GuitarSet lead guitar
+# mixed into MUSDB18 bands) by how well the server then transcribes the lead. Each separator runs
+# in its own job; the report goes to the `eval-results` branch. See eval/separation/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Band excerpts per scenario (1-50)"
+        default: "50"
+      methods:
+        description: "Separators (JSON list); empty = all"
+        default: ""
+
+concurrency:
+  group: separation-eval
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  ALL_METHODS: '["none","hpss","oracle","demucs6s","demucs4","umx-vocals","umx4-other","bsroformer-vocals","melroformer-vocals","bsroformer-sw","bsroformer+demucs6s"]'
+
+jobs:
+  mixes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      methods: ${{ steps.methods.outputs.methods }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: methods
+        env:
+          REQUESTED: ${{ github.event.inputs.methods }}
+        run: echo "methods=${REQUESTED:-$ALL_METHODS}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: separation-data-v1
+      - name: Download GuitarSet and the MUSDB18 7-second excerpts (Zenodo, CC BY 4.0)
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          get() { [ -s "data/$2" ] || curl -sSfL --retry 5 -o "data/$2" "https://zenodo.org/api/records/$1/files/$2/content"; ls -la "data/$2"; }
+          get 3371780 annotation.zip
+          get 3371780 audio_mono-mic.zip
+          get 3270814 MUSDB18-7-WAV.zip
+      - name: Build the mixes
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '50' }}
+        run: |
+          set -euo pipefail
+          pip install -q numpy
+          mkdir -p work/ann work/mic work/musdb
+          unzip -q data/annotation.zip -d work/ann
+          unzip -q data/audio_mono-mic.zip '*solo*' -d work/mic
+          unzip -q data/MUSDB18-7-WAV.zip -d work/musdb
+          ann=$(dirname "$(find work/ann -name '*_solo.jams' | head -1)")
+          mic=$(dirname "$(find work/mic -name '*_solo_mic.wav' | head -1)")
+          musdb=$(dirname "$(find work/musdb -type d -name test | head -1)")
+          python -I eval/guitarset/prepare.py --annotations "$ann" --audio "$mic" --out work/gs
+          python -I eval/separation/make_mixes.py --guitarset work/gs --musdb "$musdb" --out mixes --limit "$LIMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mixes
+          path: mixes
+          retention-days: 7
+
+  separate:
+    needs: mixes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        method: ${{ fromJSON(needs.mixes.outputs.methods) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: mixes
+          path: mixes
+      - name: Install the transcriber and the separator
+        env:
+          METHOD: ${{ matrix.method }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          (cd transcriber && PYTHON=python3.12 ./install.sh --with-demucs > /tmp/install.log 2>&1 || (tail -50 /tmp/install.log; exit 1))
+          case "$METHOD" in
+            umx*) transcriber/.venv/bin/pip install -q openunmix ;;
+            *roformer*) transcriber/.venv/bin/pip install -q "audio-separator[cpu]" ;;
+          esac
+          mkdir -p out
+          transcriber/.venv/bin/pip freeze > out/pip-freeze.txt
+          nproc; free -g
+      - name: Separate and transcribe
+        env:
+          METHOD: ${{ matrix.method }}
+        run: |
+          set -euo pipefail
+          transcriber/.venv/bin/python -I eval/separation/run_separation.py --mixes mixes --method "$METHOD" --out out/notes.json 2>&1 | tee out/run.log | grep -v "it/s\]" | tail -120
+          echo "$METHOD" > out/method.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notes-${{ strategy.job-index }}
+          path: out
+          retention-days: 7
+
+  report:
+    needs: [mixes, separate]
+    if: always() && needs.mixes.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: mixes
+          path: mixes
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: notes-*
+          path: notes
+      - name: Score
+        run: |
+          set -euo pipefail
+          pip install -q numpy mir_eval
+          mkdir -p report
+          {
+            echo "# Separation benchmark"
+            echo
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "- Runner: ubuntu-24.04, $(nproc) CPU, no GPU"
+            echo
+          } > report/REPORT.md
+          ls notes/*/notes.json > /dev/null
+          python -I eval/separation/score.py --mixes mixes notes/*/notes.json --markdown report/results.md --json report/results.json
+          cat report/results.md >> report/REPORT.md
+          echo >> report/REPORT.md
+          echo "## Jobs without a result" >> report/REPORT.md
+          for d in notes/*/; do
+            m=$(cat "$d/method.txt" 2>/dev/null || basename "$d")
+            if [ -f "$d/notes.json" ]; then cp "$d/notes.json" "report/notes-${m//+/_}.json"; cp "$d/pip-freeze.txt" "report/pip-freeze-${m//+/_}.txt" 2>/dev/null || true
+            else echo "- $m (see the job log)" >> report/REPORT.md; fi
+            tail -c 200000 "$d/run.log" > "report/run-${m//+/_}.log" 2>/dev/null || true
+          done
+          cp mixes/manifest.json report/mixes-manifest.json
+          cat report/REPORT.md
+      - name: Publish to the eval-results branch
+        working-directory: report
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b eval-results
+          git add -A
+          git -c user.name="F WORD CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Separation benchmark for ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" eval-results
