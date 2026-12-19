@@ -1,7 +1,7 @@
 """Small HTTP service around the pipeline. It is meant to sit behind the F WORD Node server
 (which does authentication and rate limiting), so it listens on 127.0.0.1 by default.
 
-    GET  /health                -> {"status": "ok", "demucs": bool, "version": "..."}
+    GET  /health                -> {"status": "ok", "demucs": bool, "openunmix": bool, "version": "..."}
     POST /transcribe?stem=guitar|vocals|other|mix  -> body: raw audio bytes (MP3, WAV, FLAC, OGG; M4A with ffmpeg)
                                    ("auto", sent by older apps, means guitar)
                                    200 {"notes": [...], "separation": "...", ...}
@@ -23,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
+from . import openunmix
 from .pipeline import STEMS, TranscriptionError, demucs_available, transcribe
 
 log = logging.getLogger("fword.transcriber")
@@ -58,7 +59,8 @@ def make_handler(token: str | None, max_bytes: int, run=transcribe):
         def do_GET(self):
             if urlparse(self.path).path != "/health":
                 return self._error(404, "not_found", "Not found.")
-            self._json(200, {"status": "ok", "demucs": demucs_available(), "version": __version__})
+            self._json(200, {"status": "ok", "demucs": demucs_available(), "openunmix": openunmix.available(),
+                             "version": __version__})
 
         def do_POST(self):
             url = urlparse(self.path)
@@ -103,7 +105,9 @@ def main():
     max_mb = int(os.environ.get("FWORD_TRANSCRIBER_MAX_MB", "25"))
     httpd = ThreadingHTTPServer((host, port), make_handler(token, max_mb * 1024 * 1024))
     log.info("F WORD transcriber %s on http://%s:%d (Demucs: %s)", __version__, host, port,
-             "yes" if demucs_available() else "no, transcribing the whole mix")
+             "yes" if demucs_available() else
+             "no, taking only the singer out with Open-Unmix" if openunmix.available() else
+             "no, transcribing the whole mix")
     httpd.serve_forever()
 
 

@@ -44,7 +44,7 @@ def call(url, data=None, token="s3cret", method=None):
 def test_health(server):
     base, _ = server
     status, body = call(base + "/health")
-    assert status == 200 and body["status"] == "ok" and "demucs" in body
+    assert status == 200 and body["status"] == "ok" and "demucs" in body and "openunmix" in body
 
 
 def test_transcribe_ok(server):

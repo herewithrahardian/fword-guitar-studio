@@ -547,14 +547,29 @@ object HighQualityResampler {
 
 /** Recording → melody notes with basic-pitch. */
 object BasicPitchTranscription {
-    class Analysis(val output: BasicPitchOutput, val allNotes: List<DetectedNote>, val line: List<DetectedNote>)
+    class Analysis(val output: BasicPitchOutput, val allNotes: List<DetectedNote>, val line: List<DetectedNote>,
+                   val vocalsRemoved: Boolean = false)
 
-    fun analyze(samples: FloatArray, sampleRate: Double, source: AudioSourceKind): Analysis? {
+    /**
+     * For a full band (FULL_SONG) the singer is first taken out with Open-Unmix (OpenUnmixModel)
+     * unless [removeVocals] is false, as on the iPhone (eval/separation: F1 of the lead line 60% → 77%
+     * on real lead guitar with a real singer).
+     */
+    fun analyze(samples: FloatArray, sampleRate: Double, source: AudioSourceKind, removeVocals: Boolean = true): Analysis? {
         val model = BasicPitchModel.shared ?: return null
-        val out = model.predict(HighQualityResampler.resample(samples, sampleRate, BasicPitchModel.SAMPLE_RATE))
+        var input = samples
+        var rate = sampleRate
+        var vocalsRemoved = false
+        val unmix = if (source == AudioSourceKind.FULL_SONG && removeVocals) OpenUnmixModel.shared else null
+        if (unmix != null) {
+            input = unmix.removeVocals(samples, sampleRate)
+            rate = OpenUnmixModel.SAMPLE_RATE
+            vocalsRemoved = true
+        }
+        val out = model.predict(HighQualityResampler.resample(input, rate, BasicPitchModel.SAMPLE_RATE))
         // Melodies have notes shorter than basic-pitch's 128 ms; the line selection removes the blips.
         val all = BasicPitchDecoder().apply { minNoteFrames = 5 }.decode(out)
-        return Analysis(out, all, MelodyLineSelector(source).select(all, out))
+        return Analysis(out, all, MelodyLineSelector(source).select(all, out), vocalsRemoved)
     }
 
     fun rawNotes(line: List<DetectedNote>): List<RawNote> = line.mapIndexed { i, n ->

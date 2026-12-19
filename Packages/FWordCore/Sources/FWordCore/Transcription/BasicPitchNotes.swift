@@ -357,11 +357,23 @@ public enum BasicPitchTranscription {
         public var allNotes: [DetectedNote]
         /// The melody line.
         public var line: [DetectedNote]
+        /// Whether the singer was taken out first (Open-Unmix, full-band recordings only).
+        public var vocalsRemoved = false
     }
 
-    public static func analyze(samples: [Float], sampleRate: Double, source: AudioSourceKind) throws -> Analysis {
+    /// For a full band (`.fullSong`), the singer is first taken out with Open-Unmix (see
+    /// `OpenUnmixModel`) unless `removeVocals` is false: on the benchmark mixes of real lead guitar
+    /// with a real singer this raised the F1 of the lead line from 60% to 77% (eval/separation).
+    public static func analyze(samples: [Float], sampleRate: Double, source: AudioSourceKind,
+                               removeVocals: Bool = true) throws -> Analysis {
         let model = try BasicPitchModel.shared.get()
-        let x = HighQualityResampler.resample(samples, from: sampleRate, to: BasicPitchModel.sampleRate)
+        var input = samples, rate = sampleRate, vocalsRemoved = false
+        if source == .fullSong, removeVocals, let unmix = try? OpenUnmixModel.shared.get() {
+            input = unmix.removeVocals(samples, sampleRate: sampleRate)
+            rate = OpenUnmixModel.sampleRate
+            vocalsRemoved = true
+        }
+        let x = HighQualityResampler.resample(input, from: rate, to: BasicPitchModel.sampleRate)
         let out = model.predict(samples: x)
         var decoder = BasicPitchDecoder()
         // Melodies have notes shorter than basic-pitch's 128 ms (16ths above 117 BPM); the line
@@ -369,7 +381,7 @@ public enum BasicPitchTranscription {
         decoder.minNoteFrames = 5
         let all = decoder.decode(out)
         let line = MelodyLineSelector(source: source).select(all, in: out)
-        return Analysis(output: out, allNotes: all, line: line)
+        return Analysis(output: out, allNotes: all, line: line, vocalsRemoved: vocalsRemoved)
     }
 
     /// The melody as RawNotes for `MelodyTranscriber.compose`.

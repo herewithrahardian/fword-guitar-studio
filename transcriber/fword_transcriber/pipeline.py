@@ -37,6 +37,8 @@ from typing import Optional
 
 import numpy as np
 
+from . import openunmix
+
 log = logging.getLogger("fword.transcriber")
 
 SAMPLE_RATE = 22050
@@ -55,6 +57,10 @@ LEAD_FLOOR_MIDI = 52
 NO_DEMUCS_WARNING = ("Demucs is not available on this server, so nothing was separated: vocals, keys and "
                      "drums are still in the audio and the line can follow the singer. Install the server "
                      "with --with-demucs for guitar-only transcription.")
+VOCALS_ONLY_WARNING = ("Demucs is not available on this server, so only the singer was taken out (with "
+                       "Open-Unmix): drums, bass, keys and other guitars are still in the audio, and the "
+                       "line can follow them where they are louder than the lead. Install the server with "
+                       "--with-demucs for guitar-only transcription.")
 NO_GUITAR_STEM_WARNING = ("This separation model has no guitar stem: the guitars were taken from the "
                           "\"other\" stem, which also holds keys and synths.")
 
@@ -177,7 +183,7 @@ def choose_stem(stems: dict[str, np.ndarray], requested: str) -> tuple[str, list
 @dataclass
 class Separation:
     audio: np.ndarray
-    method: str  # demucs | none
+    method: str  # demucs | openunmix | none
     stem: str
     warnings: list
     # The other pitched stems (Demucs only), to recognise notes that leaked into `audio`.
@@ -194,7 +200,28 @@ def separate(y: np.ndarray, stem: str = "auto") -> Separation:
             log.warning("Demucs failed, transcribing the whole mix: %s", e)
         else:
             return from_stems(stems, stem)
+    if stem != "vocals" and openunmix.available():
+        try:
+            instrumental = remove_singer(y)
+        except Exception as e:
+            log.warning("Open-Unmix failed, transcribing the whole mix: %s", e)
+        else:
+            # No bleed rejection here: there are no other stems, and on the benchmark mixes the
+            # instrumental scored better as it is (eval/separation).
+            return Separation(instrumental, "openunmix", "instrumental", [VOCALS_ONLY_WARNING], {})
     return Separation(y, "none", "mix", [NO_DEMUCS_WARNING], {})
+
+
+def remove_singer(y: np.ndarray) -> np.ndarray:
+    """The song without the singer (Open-Unmix umxhq vocals + Wiener residual, the same model and
+    weights as the apps), at SAMPLE_RATE and the same length."""
+    import librosa
+
+    x = librosa.resample(np.asarray(y, np.float32), orig_sr=SAMPLE_RATE, target_sr=openunmix.SAMPLE_RATE)
+    out = librosa.resample(openunmix.remove_vocals(x), orig_sr=openunmix.SAMPLE_RATE, target_sr=SAMPLE_RATE)
+    if len(out) < len(y):
+        out = np.pad(out, (0, len(y) - len(out)))
+    return out[: len(y)].astype(np.float32)
 
 
 def from_stems(stems: dict[str, np.ndarray], requested: str, method: str = "demucs") -> Separation:

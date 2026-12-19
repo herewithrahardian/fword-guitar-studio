@@ -11,6 +11,7 @@ import app.fword.core.MelodyStyle
 import app.fword.core.MelodyTranscriber
 import app.fword.core.Mood
 import app.fword.core.MusicKey
+import app.fword.core.OpenUnmixModel
 import app.fword.core.PitchSpeller
 import app.fword.core.RawNote
 import app.fword.core.ScaleType
@@ -25,7 +26,11 @@ object TranscriptionService {
 
     fun onDevice(samples: FloatArray, sampleRate: Double, options: TranscriptionOptions): Outcome {
         val raw = MelodyTranscriber.detectNotes(samples, sampleRate, options.source)
-        val detail = if (options.source == AudioSourceKind.FULL_SONG) "Transcribed on this device with basic-pitch · lead line followed in the full mix (no stem separation)" else "Transcribed on this device with basic-pitch"
+        val detail = when {
+            options.source != AudioSourceKind.FULL_SONG -> "Transcribed on this device with basic-pitch"
+            OpenUnmixModel.isAvailable -> "Transcribed on this device · singer taken out with Open-Unmix, lead line found with basic-pitch (drums, bass and keys not separated)"
+            else -> "Transcribed on this device with basic-pitch · lead line followed in the full mix (no separation)"
+        }
         return Outcome(MelodyTranscriber.compose(raw, options, onDevice = true), detail, raw)
     }
 
@@ -33,6 +38,7 @@ object TranscriptionService {
         val r = client.transcribe(file, mime, stem)
         var separation = when (r.separation) {
             "demucs" -> "Demucs stem separation (${r.stem})"
+            "openunmix" -> "singer taken out with Open-Unmix (Demucs not installed on the server: drums, bass and keys not separated)"
             "hpss" -> "harmonic/percussive separation (Demucs not installed on the server: vocals not removed)"
             else -> "no separation"
         }

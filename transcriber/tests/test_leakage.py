@@ -4,8 +4,10 @@ The test song (tests/leakage.py, shared with the apps) mixes a lead guitar with 
 time. Each scenario is scored: lead notes found (recall) and which other part each wrong note came
 from. The bounds live in LeakageFixture.swift next to the apps' bounds.
 
-Two server paths:
-- server-mix: no Demucs. Nothing is separated, so the singer leaks in (the answer warns).
+Three server paths:
+- server-umx: no Demucs. Open-Unmix (the apps' model and weights) takes only the singer out.
+- server-mix: no Demucs and no Open-Unmix weights. Nothing is separated, so the singer leaks in
+  (the answer warns).
 - server-stems: separated stems as a separator leaves them, built here with known bleed (vocals
   15 dB down in the guitar stem, and so on), to check bleed rejection without depending on how
   Demucs treats synthetic sounds. Demucs itself on real recordings is step 3 of the audit.
@@ -50,7 +52,19 @@ def test_fixture_matches_the_apps():
     assert len(y) == int(12.5 * L.SR) and abs(float(np.max(np.abs(y))) - 0.9) < 1e-6
 
 
-def test_server_without_demucs():
+def test_server_without_demucs_takes_the_singer_out():
+    scores = {}
+    for name, parts in SCENARIOS.items():
+        sep = pipeline.separate(L.render(parts), "guitar")
+        assert (sep.method, sep.stem) == ("openunmix", "instrumental")
+        assert sep.warnings == [pipeline.VOCALS_ONLY_WARNING]
+        scores[name] = L.score(notes_of(pipeline.transcribe_separation(sep)), interferers=parts[1:])
+        print(f"leakage server-umx {name:6} {scores[name].line()}")
+    check("server-umx", scores)
+
+
+def test_server_without_any_separation(monkeypatch, tmp_path):
+    monkeypatch.setenv("FWORD_OPENUNMIX_WEIGHTS", str(tmp_path / "missing.bin"))
     scores = {}
     for name, parts in SCENARIOS.items():
         sep = pipeline.separate(L.render(parts), "guitar")

@@ -143,6 +143,30 @@ struct LicensesView: View {
     private let ofl = Self.bundledText("Bravura-OFL")
     private let basicPitch = Self.bundledText("basic-pitch-LICENSE")
 
+    static let openUnmixLicense = """
+MIT License
+
+Copyright (c) 2019 Inria (Fabian-Robert Stöter, Antoine Liutkus)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
+
     private static func bundledText(_ name: String) -> String {
         guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "License file missing from the app bundle." }
@@ -161,6 +185,12 @@ struct LicensesView: View {
                 by Spotify (Copyright 2022 Spotify AB), licensed under the Apache License 2.0 (notice and \
                 full text below). The weights are bundled unmodified; the code that runs them was written for F WORD.
                 """)
+                block("Vocal removal (Open-Unmix)", """
+                In Full band mode the singer is taken out on the iPhone with the umxhq vocals model of \
+                Open-Unmix by Inria (Fabian-Robert Stöter, Antoine Liutkus), licensed under the MIT License \
+                (full text below). The weights are converted to half precision for the app; the code that \
+                runs them was written for F WORD.
+                """)
                 block("Guitar sound", """
                 F WORD contains no recorded samples and no SoundFont. Every guitar voice is produced \
                 in real time by F WORD's own physical-modelling synthesizer (an extended Karplus–Strong \
@@ -177,6 +207,9 @@ struct LicensesView: View {
                 """)
                 Text("SIL Open Font License 1.1").font(.headline)
                 Text(ofl).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.textSecondary)
+                    .textSelection(.enabled)
+                Text("Open-Unmix: MIT License").font(.headline)
+                Text(Self.openUnmixLicense).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.textSecondary)
                     .textSelection(.enabled)
                 Text("basic-pitch: NOTICE and Apache License 2.0").font(.headline)
                 Text(basicPitch).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.textSecondary)

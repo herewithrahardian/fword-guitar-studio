@@ -206,7 +206,7 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
         if (granted) rec.start() else error = "F WORD needs the microphone to record. Allow it in Android Settings → Apps → F WORD → Permissions."
     }
     val pickLocal = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) run(if (source == AudioSourceKind.FULL_SONG) "Finding the notes and following the lead line… about 10–30 seconds per minute of audio." else "Finding the notes…") {
+        if (uri != null) run(if (source == AudioSourceKind.FULL_SONG) "Taking the singer out, finding the notes and following the lead line… about 20–60 seconds per minute of audio." else "Finding the notes…") {
             val d = AudioFileDecoder.decode(context, uri)
             TranscriptionService.onDevice(d.samples, d.sampleRate, options())
         }
@@ -246,7 +246,7 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
                     }
                     SmallLabel("Up to 25 MB by default (server setting). The file is sent to your F WORD server only. With Demucs the server separates a guitar stem, drops notes that leaked in from the singer or keys, removes strummed chords and keeps the lead line; rhythm and lead guitar share that stem, so the lead is picked by register and loudness. Lead guitar never switches to the singer: a song without guitar gives a message instead. Without Demucs the server cannot remove vocals and says so with the result.")
                 } else {
-                    SmallLabel("On this phone, without uploading: basic-pitch finds every note in the mix, then F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. For songs like that, the F WORD server (stem separation) is more accurate.")
+                    SmallLabel("On this phone, without uploading: Open-Unmix (a vocal-separation network) first takes the singer out, then basic-pitch finds every note and F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. Only the singer is removed: where a keyboard or another guitar is louder than the lead in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. On test mixes of real lead guitar, the note accuracy (F1) was 77% with a singer and 56% with a whole band. The F WORD server with Demucs separates the guitar itself and is more accurate.")
                 }
             }
         }

@@ -216,7 +216,7 @@ struct AudioTranscribeView: View {
             if fullSongOnServer {
                 Text("The file is uploaded to your F WORD server for this transcription only (up to 25 MB and 6 minutes). With Demucs installed the server separates a guitar stem, drops notes that leaked in from the singer or keys, removes strummed chords and keeps the lead line. Lead guitar never switches to the singer: a song without guitar gives a message instead. Rhythm and lead guitar share one stem, so the lead is picked by register and loudness. Without Demucs the server cannot remove vocals and says so with the result. Links to YouTube, Instagram, TikTok or Spotify cannot be transcribed: those services do not allow downloading their audio.")
             } else {
-                Text("On this iPhone, without uploading: basic-pitch finds every note in the mix, then F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. For songs like that, the F WORD server (stem separation) is more accurate.")
+                Text("On this iPhone, without uploading: Open-Unmix (a vocal-separation network) first takes the singer out, then basic-pitch finds every note and F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. Only the singer is removed: where a keyboard or another guitar is louder than the lead in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. On test mixes of real lead guitar, the note accuracy (F1) was 77% with a singer and 56% with a whole band. The F WORD server with Demucs separates the guitar itself and is more accurate.")
             }
         }
     }
@@ -307,7 +307,7 @@ struct AudioTranscribeView: View {
                 try await service.transcribeOnServer(fileURL: copy, stem: stem, client: client, options: opts).0
             }
         } else {
-            run(title: title, message: source == .fullSong ? "Finding the notes and following the lead line… about 5–15 seconds per minute of audio." : "Finding the notes…", cleanup: copy) { opts in
+            run(title: title, message: source == .fullSong ? "Taking the singer out, finding the notes and following the lead line… about 10–40 seconds per minute of audio." : "Finding the notes…", cleanup: copy) { opts in
                 try await service.transcribeOnDevice(.file(copy), options: opts)
             }
         }

@@ -252,6 +252,8 @@ fun SettingsScreen(vm: AppViewModel) {
             SmallLabel("Built with Kotlin, Jetpack Compose and AndroidX (Apache License 2.0). Guitar sounds are synthesized by F WORD; no samples are included.")
             SmallLabel("Note detection for recordings and imported audio uses the basic-pitch model weights by Spotify (Copyright 2022 Spotify AB, Apache License 2.0), bundled unmodified and run by F WORD's own code.")
             Pill("View Bravura font license") { license = "SIL Open Font License 1.1" to context.assets.open("Bravura-OFL.txt").bufferedReader().use { it.readText() } }
+            SmallLabel("In Full band mode the singer is taken out on the phone with the umxhq vocals model of Open-Unmix by Inria (Fabian-Robert Stöter, Antoine Liutkus, MIT License), converted to half precision and run by F WORD's own code.")
+            Pill("View Open-Unmix license") { license = "Open-Unmix: MIT License" to OPEN_UNMIX_LICENSE }
             Pill("View basic-pitch license") { license = "basic-pitch: Apache License 2.0" to context.assets.open("basic-pitch-LICENSE.txt").bufferedReader().use { it.readText() } }
         }
         Spacer(Modifier.height(24.dp))
@@ -262,3 +264,27 @@ fun SettingsScreen(vm: AppViewModel) {
             confirmButton = { TextButton({ license = null }) { Text("Close") } })
     }
 }
+
+private val OPEN_UNMIX_LICENSE = """
+MIT License
+
+Copyright (c) 2019 Inria (Fabian-Robert Stöter, Antoine Liutkus)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""

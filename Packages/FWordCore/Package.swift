@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "FWordCore", targets: ["FWordCore"])
     ],
     targets: [
-        .target(name: "FWordCore", resources: [.copy("Resources/basic-pitch-nmp.bin")]),
+        .target(name: "FWordCore", resources: [.copy("Resources/basic-pitch-nmp.bin"), .copy("Resources/openunmix-vocals.bin")]),
         .testTarget(name: "FWordCoreTests", dependencies: ["FWordCore"])
     ]
 )

@@ -190,9 +190,9 @@ final class LeakageTests: XCTestCase {
         XCTAssertEqual(Double(solo.map { abs($0) }.max()!), 0.9, accuracy: 1e-6)
     }
 
-    /// The on-device full-band path (basic-pitch on the whole mix, then one line). It has no source
-    /// separation, so these numbers say how much of each other part ends up in the melody. The
-    /// bounds only guard against getting worse; see docs/TEST_REPORT.md for what they mean.
+    /// The on-device full-band path (Open-Unmix takes the singer out, then basic-pitch and one line).
+    /// Only the singer is separated, so these numbers say how much of each other part ends up in the
+    /// melody. The bounds only guard against getting worse; see docs/TEST_REPORT.md for what they mean.
     func testOnDeviceFullBandLeakage() throws {
         var scores: [String: LeakageBench.Score] = [:]
         for (name, parts) in LeakageBench.scenarios {

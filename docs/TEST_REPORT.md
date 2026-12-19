@@ -13,13 +13,14 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **174 tes, 0 gagal, 1 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet, yang hanya jalan bila dataset ada. 172 di macOS CI `1e5f1bf`) |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `1e5f1bf` (Mac arm64): build berhasil, termasuk genre Dangdut · **semua tes di simulator lolos** (12 tes app + 6 tur UI + tes core) · IPA dibuat dan diterbitkan (release `latest-build`). Jumlah terakhir yang tercatat: 160 tes di `4923fb1` |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **169 tes, 0 gagal, 1 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet tanpa dataset. 167 di CI `1e5f1bf`) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `1e5f1bf`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **182 tes, 0 gagal, 2 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet dan benchmark mix, yang hanya jalan bila datasetnya ada). Versi sebelum Open-Unmix (`0a44b75`): 174 tes lolos di Linux dan macOS CI. |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `0a44b75` (Mac arm64): build berhasil, termasuk genre Dangdut dan pemilih senar baru · **semua tes di simulator lolos** (168 lolos, 1 dilewati: 12 tes app, 6 tur UI, tes core) · IPA dibuat dan diterbitkan (release `latest-build`) |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **177 tes, 0 gagal, 2 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet dan benchmark mix tanpa dataset). Versi sebelum Open-Unmix (`de06a43`): 169 tes lolos di Linux dan CI. |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `de06a43`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **53 tes, 0 gagal** (Linux) |
-| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **18 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `b22a2b9` semua langkah lolos: 18 tes tanpa Demucs, 2 tes dengan Demucs `htdemucs_6s` sungguhan, dan end-to-end (mode gitar → 422 `no_guitar` untuk melodi sintetis yang ditaruh Demucs di stem piano; mode mix → 14 not). Log CI `59ddc49` sudah menunjukkan masalah yang ditemukan audit: mode lama `auto` diam-diam memakai stem **piano**. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
-| Kebocoran instrumen lain | Benchmark lagu sintetis yang sama di Swift, Kotlin dan Python: lead + vokal / drum / bass / gitar rhythm | Semua batas lolos. Di HP (tanpa pemisahan): **62% not hasil skenario vokal berasal dari penyanyi**, 42% di skenario rhythm dari gitar rhythm. Lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark). |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **22 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `0a44b75` semua langkah lolos: 19 tes tanpa Demucs, 2 tes dengan Demucs `htdemucs_6s` sungguhan, dan end-to-end (mode gitar → 422 `no_guitar` untuk melodi sintetis yang ditaruh Demucs di stem piano; mode mix → 12 not). Log CI `59ddc49` sudah menunjukkan masalah yang ditemukan audit: mode lama `auto` diam-diam memakai stem **piano**. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
+| Kebocoran instrumen lain | Benchmark lagu sintetis yang sama di Swift, Kotlin dan Python: lead + vokal / drum / bass / gitar rhythm | Semua batas lolos. Di HP, not penyanyi di skenario vokal turun dari **62% menjadi 24%** sejak Open-Unmix membuang vokal. Gitar rhythm tetap 42%. Lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark). |
+| Pembuangan vokal di HP (Open-Unmix) | 100 campuran rekaman sungguhan (lead GuitarSet + penyanyi/band MUSDB18), `mir_eval`; keluaran dibandingkan dengan rujukan numpy | F1 lead + vokal **60,0% → 76,8%**, band lengkap 49,6% → 56,1% (Swift dan Kotlin sama). Server tanpa Demucs memakai model yang sama: 60,0% → 76,4% dan 51,0% → 56,4%. Kecepatan di iPhone/HP belum diukur. Lihat [Pembuangan vokal](#pembuangan-vokal-di-perangkat-open-unmix). |
 | Rekaman gitar sungguhan | GuitarSet: 180 take solo (91 menit, 6 pemain) dengan senar asli tiap not; `mir_eval` | Di HP (mode gitar): **F1 nada 85,0%**, senar sama dengan pemain **67,3%** (sebelumnya 60,2%), F1 TAB 57,2%. Pada pemain yang tidak dipakai untuk menyetel: 69,3%. Lihat [Akurasi TAB](#akurasi-tab-pada-rekaman-gitar-sungguhan-guitarset). |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
@@ -55,6 +56,7 @@ Lingkungan:
 | `4923fb1` (Mac Intel) | **Semua lolos**: 163 tes core native (release), **160 tes di simulator** (12 tes app, 6 tur UI, 142 tes core) tanpa ulangan, IPA dibuat dan **diterbitkan** | Tur chord lolos dari awal sampai akhir: pad Em, C, Am, B7 + `Dsus4` diketik ("5 bars, repeated to fill 8 bars") → generate → chord di atas paranada → ketuk Em → Change Chord → daftar Chords → pad G → **Apply Em → G** ("Em → G. 3 notes moved to the nearest notes that fit G. Undo restores it.") → Replace Progression → kembali → Done → Undo. Tur lain (termasuk Link tanpa server dan New Blank Sheet di Home) juga lolos. Run arm64 untuk commit ini tidak mendapat runner. |
 | `b22a2b9` (Mac arm64) | **Semua lolos**: 165 tes core native (termasuk tes kebocoran), tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Audit langkah 1–2: pilihan stem tanpa Auto dan peringatan server pertama kali dikompilasi untuk iOS. Run cadangan di Mac Intel dihentikan karena runner arm64 tersedia. |
 | `1e5f1bf` (Mac arm64) | **Semua lolos**: 172 tes core native, tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Genre Dangdut pertama kali dikompilasi untuk iOS (pilihan genre memakai `Genre.allCases`, jadi Dangdut langsung muncul). |
+| `0a44b75` (Mac arm64) | **Semua lolos**: 174 tes core native (1 dilewati: GuitarSet tanpa dataset), 169 tes di simulator (168 lolos, 1 dilewati), IPA dibuat dan diterbitkan | Pemilih senar dengan prior posisi dari GuitarSet (`de06a43`) pertama kali dites di macOS. Run untuk `de06a43`, `40ead51` dan `459f518` dibatalkan karena push berikutnya (hanya satu build iOS berjalan sekaligus). |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -139,10 +141,11 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `eacf8d1` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Tur `sheetEditor` sekarang juga mengetuk kartu **New Blank Sheet** di Home: lembar baru "Untitled sheet" kosong dan terbuka di mode Edit. Settings menampilkan lisensi basic-pitch. |
 | `b22a2b9` | **Semua lolos**: 160 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pilihan stem tanpa Auto dan peringatan server. Sertifikat tetap `76fc6f2b…`. |
 | `1e5f1bf` | **Semua lolos**: 167 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Genre Dangdut. Sertifikat tetap `76fc6f2b…`. |
+| `de06a43` | **Semua lolos**: 169 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pemilih senar dengan prior posisi (GuitarSet). Sertifikat tetap `76fc6f2b…`. |
 
-## Tes mesin inti Swift (174)
+## Tes mesin inti Swift (182)
 
-Port Kotlin (`android/core`, 169 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 177 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
@@ -163,7 +166,9 @@ Port Kotlin (`android/core`, 169 tes) memakai kelompok yang sama; beberapa kasus
 | basic-pitch di perangkat (7) | sinyal fixture dibuat sama dengan referensi; bobot model terbaca (format sendiri, tanpa Core ML/ONNX); keluaran jaringan sama dengan basic-pitch Python (jumlah per matriks dalam 2·10⁻⁴, nilai sampel dalam 3·10⁻³); not yang dibaca sama dengan `note_creation.py` basic-pitch (jumlah & pitch persis; awal/akhir ±3 frame ≈ 35 ms karena pustaka matematika Apple dan Linux berbeda di digit terakhir); "hantu" overtone dibuang dari garis melodi; resampler menjaga pitch dan level; diam → tidak ada not |
 | Chord track & chord pad (31) | lagu lama tanpa chord tetap terbuka; simbol → root/suffix/bass dan transpose; ejaan root mengikuti key; pad diatonik + angka Romawi (juga borrowed: bVI, bVII, V7 di minor) dan sebaliknya; mode menjaga nama nada; progresi ikut pindah key dan terbaca kembali dari chord track; satu chord per bar, layout berulang/menggabung; skala chord meminjam nada dengan huruf sama; voicing pad rapat dan bergerak halus; generator menulis chord-nya sendiri / **mengikuti chord pilihan** (nada panjang di ketukan kuat = nada chord) dan nada pinjaman tidak dianggap salah oleh validator; progresi buruk ditolak; **Chord Change**: not pindah ke nada chord baru yang terdekat (jarak terpendek, nada skala tetap kecuali bentrok), ke chord pinjaman, opsi *Keep notes*, hanya not di bawah chord itu, ganti semua chord yang sama, ganti seluruh progresi, tambah/hapus chord; edit bar (sisip/hapus/duplikat) menjaga chord track; pad berbunyi di bawah gitar; simbol chord tepat di atas ketukannya; MusicXML `<harmony>` dan MIDI (track "Chords") round-trip, `<harmony>` dari aplikasi lain terbaca; kontrak AI membawa chord |
 | Link tanpa server (12) | link didukung dikenali dan URL oEmbed resmi dibuat (youtu.be, YouTube Music → www, TikTok, Spotify, SoundCloud, Vimeo); Instagram tanpa oEmbed (perlu kunci aplikasi) dengan pesan jelas; host lain, user:password, port, skema lain dan teks bukan link ditolak; parsing oEmbed (karakter kontrol dibuang, batas panjang, JSON tanpa judul/artis → tidak ada metadata); aturan: nama pemain → preset Player Influence (juga nama channel "JohnMayerVEVO", "Artist - Topic"); caption TikTok dengan hashtag dan key; deskripsi bahasa Indonesia ("lagu galau akustik, pelan"); kata genre mengalahkan daftar artis; "Kunci Gitar …" tidak dibaca sebagai key G; judul tanpa petunjuk → tidak ada yang diubah; key/tempo/birama yang ditulis eksplisit; lofi & neo soul; preset + perubahan eksplisit diterapkan. Kasus yang sama di Swift dan Kotlin. |
-| Kebocoran (2) | fixture bersama Swift + Kotlin + Python (`LeakageFixture.swift`) terbaca sama di ketiga bahasa; mode Full band di perangkat pada 6 skenario dengan batas recall dan kebocoran per skenario (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)) |
+| Open-Unmix di perangkat (7) | half-float dibaca dengan benar; bobot terbaca (format `FWUM`, tanpa Core ML/ONNX/runtime ML); sinyal fixture dibuat sama dengan rujukan; amplitudo penyanyi (48 titik), gain Wiener (48 titik) dan audio keluaran (setiap sampel ke-211, plus jumlahnya) sama dengan rujukan numpy float64 (selisih terukur 5·10⁻⁷ untuk amplitudo dan audio, 1,1·10⁻⁶ untuk gain; batas 10⁻⁴, audio 5·10⁻⁵); input pendek dikembalikan apa adanya; input 22,05 kHz di-resample dulu |
+| Benchmark mix (1) | menjalankan mode Full band di perangkat dengan dan tanpa Open-Unmix pada 100 mix benchmark, lalu menulis hasilnya untuk `eval/separation/score.py`. Dilewati bila `FWORD_MIXES` tidak diisi (mix tidak ada di repo). |
+| Kebocoran (2) | fixture bersama Swift + Kotlin + Python (`LeakageFixture.swift`) terbaca sama di ketiga bahasa; mode Full band di perangkat (Open-Unmix lalu basic-pitch) pada 6 skenario dengan batas recall dan kebocoran per skenario (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)) |
 | Dangdut (7) | progresi Am Dm E7 Am (juga di minor natural dan pentatonik; A D E7 A di mayor), genre lain tanpa E7; interval F → G# dan leading tone sering muncul; cengkok muncul (rata-rata 3 per lagu di Swift, 2 di Kotlin, genre lain di bawah 0,4) dan dimainkan sebagai hammer-on/pull-off di satu senar; beginner tanpa ornamen dan tanpa not 1/16; semua difficulty × scale × mood valid; link Shorts pengguna (balasan oEmbed asli) → Dangdut, A minor harmonis, 124 BPM; kata "dangdut koplo" dan nama Rhoma Irama dikenali, "pop melayu" tidak |
 | GuitarSet (1) | menjalankan transkripsi di perangkat dan pemilih senar pada 180 rekaman solo, lalu menulis hasilnya untuk `eval/guitarset/score.py`. Dilewati bila `FWORD_GUITARSET` tidak diisi (dataset tidak ada di repo). Juga dilewati di CI. |
 
@@ -188,15 +193,17 @@ Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Fu
 - **Link-info (10)** — platform yang didukung dikenali dan link dinormalisasi; host lain, skema lain dan trik alamat ditolak (tidak ada fetch sembarangan); metadata oEmbed dibaca dari endpoint tetap platform lalu Claude ditanya; Instagram tanpa token Meta tidak mengirim request; Instagram dengan token memakai Graph oEmbed; video privat/dihapus memberi error jelas kecuali pengguna mendeskripsikannya; refusal & output buruk; saran dibatasi; metadata dikutip sebagai data JSON di prompt; endpoint HTTP.
 - **Transcribe (8)** — audio diteruskan dengan token bersama dan not dikembalikan; auth, stem, tipe, ukuran dan body kosong diperiksa sebelum diteruskan; error transcriber diteruskan; sibuk, token tidak cocok, crash dan jawaban buruk dipetakan; transcriber tidak dikonfigurasi / tidak terjangkau; rate limit terpisah; peringatan transcriber (mis. Demucs tidak terpasang) diteruskan ke aplikasi, dan transcriber lama tanpa peringatan tetap diterima; "tidak ada gitar" (`no_guitar`) menjadi 422 dengan kodenya.
 
-## Tes transcriber Python (18 + 2 dengan Demucs + end-to-end)
+## Tes transcriber Python (22 + 2 dengan Demucs + end-to-end)
 
-Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu; dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7); melodi di atas akor rhythm yang di-strum tanpa Demucs (recall ≥ 0,7); strum tidak memotong nada lead yang ditahan; server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal).
+Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu (pada aktivasi basic-pitch buatan); dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7); melodi di atas akor rhythm yang di-strum tanpa Demucs (recall ≥ 0,7); strum tidak memotong nada lead yang ditahan, sedangkan nada tunggal yang sama kuatnya boleh mengambil alih (jadi tes ini benar-benar menguji bobot strum); register bass dibuang untuk gitar tetapi tidak untuk vokal; tanpa Demucs Open-Unmix membuang penyanyi (mode Vocals, bobot yang tidak ada atau Open-Unmix yang gagal → seluruh mix), selalu dengan peringatan; server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal).
+
+Sejak `459f518` server memilih garis melodi dengan cara yang sama seperti aplikasi (lihat [Ekstraksi melodi](#ekstraksi-melodi-pemilih-garis)), dan tanpa Demucs server tidak lagi memakai HPSS. Sekarang server tanpa Demucs membuang penyanyi dengan Open-Unmix: model, bobot dan rujukan numpy yang sama dengan aplikasi (`fword_transcriber/openunmix.py`, tanpa dependensi baru).
 
 Pemilihan stem (perbaikan audit langkah 1):
 
 - mode gitar (dan `auto` dari aplikasi lama) **tidak pernah pindah** ke stem vokal atau piano: gitar yang pelan (sekitar −25 dB dari lagu) tetap dipakai; stem gitar yang lebih dari 30 dB di bawah lagu memberi error `no_guitar` dengan saran memilih **Vocals**;
 - model 4 sumber tanpa stem gitar memakai `other` dengan peringatan;
-- tanpa Demucs, jawaban server membawa peringatan bahwa vokal dan keyboard masih ada di audio;
+- tanpa Demucs, jawaban server membawa peringatan bahwa hanya penyanyi yang dibuang (drum, bass, keyboard dan gitar lain masih ada); tanpa bobot Open-Unmix, peringatannya bahwa vokal masih ada;
 - not yang bocor dari stem lain dibuang (lihat di bawah), tetapi not yang benar-benar dimainkan gitar bersama penyanyi (unison, penyanyi 4 dB lebih keras) tetap ada.
 
 Tes Demucs sungguhan (hanya di CI): mencetak ke stem mana Demucs menaruh setiap bagian lagu sintetis, lalu memeriksa bahwa mode gitar menjawab dari stem gitar atau dengan `no_guitar`, tidak pernah dari stem lain. End-to-end di CI: MP3 → server Node → transcriber dengan Demucs, mode gitar (not dari stem gitar atau 422 `no_guitar`) dan mode mix (not harus kembali lewat kedua server).
@@ -211,48 +218,54 @@ Audit langkah 2. Lagu uji 5 bar (100 BPM) dengan lead gitar di bar 1, 3 dan 5. P
 
 **Audionya sintetis**: gitar adalah model senar Karplus-Strong, vokal adalah sumber dengan formant /a/, vibrato dan napas. Angka di bawah menunjukkan arah dan besar masalah, bukan akurasi pada lagu sungguhan.
 
-Di HP, mode Full band tanpa server (Swift dan Kotlin memberi angka yang sama):
+Di HP, mode Full band tanpa server (Swift dan Kotlin memberi angka yang sama). Sebelumnya basic-pitch membaca seluruh mix. Sekarang Open-Unmix membuang penyanyi dulu (lihat [Pembuangan vokal](#pembuangan-vokal-di-perangkat-open-unmix)):
 
-| Skenario | Recall | Presisi | Bocor |
-|---|---|---|---|
-| Solo | 0,93 | 0,93 | — |
-| + vokal | 0,80 | 0,38 | **vokal 0,62** |
-| + drum | 0,93 | 0,95 | — |
-| + bass | 0,67 | 1,00 | — |
-| + rhythm | 0,73 | 0,58 | **rhythm 0,42** |
-| Full | 0,80 | 0,39 | **vokal 0,58** |
+| Skenario | Recall sebelumnya | Presisi | Bocor | Recall dengan Open-Unmix | Presisi | Bocor |
+|---|---|---|---|---|---|---|
+| Solo | 0,93 | 0,93 | — | 0,93 | 0,93 | — |
+| + vokal | 0,80 | 0,38 | **vokal 0,62** | 0,87 | 0,76 | **vokal 0,24** |
+| + drum | 0,93 | 0,95 | — | 0,80 | 0,94 | — |
+| + bass | 0,67 | 1,00 | — | 0,60 | 0,90 | — |
+| + rhythm | 0,73 | 0,58 | **rhythm 0,42** | 0,73 | 0,58 | **rhythm 0,42** |
+| Full | 0,80 | 0,39 | **vokal 0,58** | 0,67 | **0,91** | vokal 0, rhythm 0,09 |
 
-Server tanpa Demucs (HPSS hanya mengurangi drum):
+Pada audio sintetis ini, Open-Unmix juga sedikit mengurangi lead di bagian dengan drum dan bass (recall turun 7 poin). Itu harga yang terlihat di sini. Pada rekaman sungguhan, recall naik (lihat di bawah).
 
-| Skenario | Recall | Bocor |
-|---|---|---|
-| Solo | 0,93 | — |
-| + vokal | 0,73 | vokal 0,63 |
-| + drum | 1,00 | — |
-| + bass | 0,60 | — (31% not lain) |
-| + rhythm | 0,73 | rhythm 0,48 |
-| Full | 0,47 | vokal 0,77 |
+Server tanpa Demucs. Sampai `40ead51`: HPSS (hanya mengurangi drum) dan pemilih garis lama. Sejak `459f518`: seluruh mix dan pemilih garis yang sama dengan aplikasi (jalur ini tetap dipakai bila bobot Open-Unmix tidak ada, `server-mix`). Sekarang: Open-Unmix membuang penyanyi (`server-umx`):
+
+| Skenario | Recall `40ead51` | Bocor | Recall `459f518` | Bocor | Recall Open-Unmix | Presisi | Bocor |
+|---|---|---|---|---|---|---|---|
+| Solo | 0,93 | — | 0,93 | — | 0,93 | 0,93 | — |
+| + vokal | 0,73 | vokal 0,63 | 0,73 | vokal 0,62 | 0,87 | 0,76 | **vokal 0,24** |
+| + drum | 1,00 | — | 0,93 | — | 0,80 | 0,94 | — |
+| + bass | 0,60 | — (31% not lain) | 0,67 | — (9% not lain) | 0,60 | 0,90 | — |
+| + rhythm | 0,73 | rhythm 0,48 | 0,73 | rhythm 0,42 | 0,73 | 0,58 | rhythm 0,42 |
+| Full | 0,47 | vokal 0,77 | 0,80 | vokal 0,61 | 0,67 | **0,92** | vokal 0, rhythm 0,08 |
+
+Server dengan Open-Unmix memberi angka yang sama dengan HP. Satu-satunya beda adalah satu not di skenario Full: server me-resample ke 22.050 Hz lalu kembali ke 44.100 Hz untuk Open-Unmix.
 
 Server dengan stem terpisah (stem tiruan dengan sisa bocoran yang diketahui: vokal −15 dB dan bass −20 dB di stem gitar, dst.):
 
-| | Recall | Bocor vokal | Bocor rhythm | Not dibuang |
-|---|---|---|---|---|
-| Tanpa penolakan bocoran | 0,60 | 0,33 | 0,33 | — |
-| Dengan penolakan bocoran | 0,60 | **0,18** | 0,41 | 9 |
+| | Recall | Presisi | Bocor vokal | Bocor rhythm | Not dibuang |
+|---|---|---|---|---|---|
+| Tanpa penolakan bocoran, pemilih lama | 0,60 | 0,33 | 0,33 | 0,33 | — |
+| Dengan penolakan bocoran, pemilih lama | 0,60 | 0,41 | 0,18 | 0,41 | 9 |
+| Tanpa penolakan bocoran, pemilih baru | 0,80 | 0,63 | 0,21 | 0,16 | — |
+| Dengan penolakan bocoran, pemilih baru | **0,80** | **0,80** | **0** | 0,20 | 5 |
 
-Demucs `htdemucs_6s` sungguhan di CI (`b22a2b9`) pada lagu yang sama. Tes ini hanya mencetak angka, tidak menilai, karena Demucs dilatih dengan rekaman sungguhan dan audionya sintetis:
+Demucs `htdemucs_6s` sungguhan di CI pada lagu yang sama. Tes ini hanya mencetak angka, tidak menilai, karena Demucs dilatih dengan rekaman sungguhan dan audionya sintetis:
 
-| Skenario | Recall | Bocor | Not dibuang |
-|---|---|---|---|
-| + vokal | 0,87 | vokal 0,38 | 0 |
-| Full | 0,67 | vokal 0,48, rhythm 0,09 | 3 |
+| Skenario | Recall (`b22a2b9`, pemilih lama) | Bocor | Not dibuang | Recall (`0a44b75`, pemilih aplikasi) | Bocor | Not dibuang |
+|---|---|---|---|---|---|---|
+| + vokal | 0,87 | vokal 0,38 | 0 | 0,93 | vokal 0,33 | 1 |
+| Full | 0,67 | vokal 0,48, rhythm 0,09 | 3 | 0,73 | vokal 0,42 | 2 |
 
-Dibanding server tanpa Demucs (vokal 0,63 dan 0,77), kebocoran vokal turun, tetapi masih besar. Pada lagu sintetis yang lain (tes `test_melody_inside_a_band_mix_with_demucs`), Demucs menaruh melodi di stem piano (−1 dB dari lagu), sedangkan stem gitar 64 dB di bawah lagu. Mode gitar sekarang menjawab `no_guitar` untuk lagu itu; dulu `auto` diam-diam memakai stem piano. Pemisahan pada lagu sungguhan baru bisa dinilai dengan rekaman nyata (audit langkah 3).
+Dibanding server tanpa Demucs saat itu (vokal 0,63 dan 0,77), kebocoran vokal turun, tetapi masih besar. Pada lagu sintetis yang lain (tes `test_melody_inside_a_band_mix_with_demucs`), Demucs menaruh melodi di stem piano (−1 dB dari lagu), sedangkan stem gitar 64 dB di bawah lagu. Mode gitar sekarang menjawab `no_guitar` untuk lagu itu; dulu `auto` diam-diam memakai stem piano. Pemisahan pada lagu sungguhan baru bisa dinilai dengan rekaman nyata (audit langkah 3).
 
 Kesimpulan:
 
 - Drum dan bass hampir tidak bocor ke TAB.
-- Masalah utamanya vokal. Di HP tidak ada pemisahan sama sekali, jadi lebih dari separuh not hasil adalah not penyanyi. Perbaikan di server tidak mengubah hasil di HP.
+- Masalah utamanya vokal. Sebelum Open-Unmix, HP tidak memisahkan apa pun, jadi lebih dari separuh not hasil adalah not penyanyi. Sekarang Open-Unmix membuang penyanyi di HP dan di server tanpa Demucs: bocoran vokal turun ke 24% saat penyanyi sendirian di register gitar, dan ke 0 di lagu lengkap.
 - Gitar rhythm tetap bocor di semua mode (sekitar 40%), karena stem gitar Demucs memuat semua gitar.
 - Lead di bawah E3 sekarang dibuang di server, sama seperti di HP. Ini mencegah garis melodi mengikuti bass.
 
@@ -282,11 +295,12 @@ Angka di bawah sudah memakai pemilih senar baru. Kolom "Senar benar" dan "F1 TAB
 | Jalur | Presisi | Recall | F1 nada | F1 chroma | Recall < E3 | Senar benar | F1 TAB |
 |---|---|---|---|---|---|---|---|
 | HP: basic-pitch + MelodyLineSelector (mode gitar) | 81,2% | 89,2% | **85,0%** | 85,6% | 85,2% | 60,2% → **67,3%** | 51,2% → **57,2%** |
-| Server (mode full band, stem mix) | 81,7% | 81,2% | 81,5% | 83,8% | 0% | 57,3% → 65,5% | 46,7% → 53,4% |
+| Server (mode full band, stem mix), pemilih garis lama (sampai `40ead51`) | 81,7% | 81,2% | 81,5% | 83,8% | 0% | 57,3% → 65,5% | 46,7% → 53,4% |
+| Server, pemilih garis yang sama dengan aplikasi (sejak `459f518`) | 84,0% | 84,1% | **84,0%** | 84,4% | 0% | 66,8% | 56,1% |
 | HP: detektor lama (YIN) | 70,3% | 69,2% | 69,7% | 72,8% | 73,6% | 34,9% → 38,7% | 24,3% → 27,0% |
 | Oracle (nada sempurna → FretboardMapper) | 100% | 100% | 100% | 100% | 100% | 59,5% → **67,7%** | 59,5% → 67,7% |
 
-Sebelum garis melodi dipilih, basic-pitch sudah menemukan 94,0% not (di HP) dan 92,5% (di server). Pemilihan satu garis menurunkan recall menjadi 89,2% di HP dan 81,2% di server.
+Sebelum garis melodi dipilih, basic-pitch sudah menemukan 94,0% not (di HP) dan 92,5% (di server lama; 93,6% dengan pengaturan dekode yang sekarang sama dengan HP). Pemilihan satu garis menurunkan recall menjadi 89,2% di HP dan 81,2% di server lama. Dengan pemilih baru, server mempertahankan 84,1%; sisanya terutama not di bawah E3 yang sengaja dibuang. Lihat [Ekstraksi melodi](#ekstraksi-melodi-pemilih-garis).
 
 Kecepatan di container Linux: basic-pitch di core Swift 28–34× lebih cepat dari durasi audio. Server Python ±37×, termasuk basic-pitch yang dijalankan dua kali per take untuk pengukuran ini. Ini bukan ukuran kecepatan di iPhone.
 
@@ -295,7 +309,8 @@ Kecepatan di container Linux: basic-pitch di core Swift 28–34× lebih cepat da
 | Jalur | F1 nada | Senar benar (lama → baru) | F1 TAB (lama → baru) |
 |---|---|---|---|
 | HP (mode gitar) | 86,9% | 62,3% → **69,3%** | 54,2% → **60,2%** |
-| Server (stem mix) | 86,4% | 62,0% → 68,0% | 53,6% → 58,8% |
+| Server (stem mix), pemilih lama | 86,4% | 62,0% → 68,0% | 53,6% → 58,8% |
+| Server, pemilih aplikasi (sejak `459f518`) | 87,1% | 67,8% | 59,0% |
 | Oracle | 100% | 61,5% → **68,2%** | 61,5% → 68,2% |
 
 Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
@@ -312,7 +327,7 @@ Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
 
 ### Temuan
 
-1. **Deteksi nada di HP lebih baik dari server untuk gitar saja** (F1 85,0% lawan 81,5%). Server hanya dipakai untuk mode full band. Untuk rekaman gitar saja, aplikasi memproses di HP, jadi pengguna memakai jalur yang lebih baik.
+1. **Deteksi nada di HP lebih baik dari server lama untuk gitar saja** (F1 85,0% lawan 81,5%). Penyebabnya pemilih garis server, yang sekarang diganti dengan pemilih aplikasi: server naik ke 84,0%. Sisa selisihnya terutama batas E3 (server dipakai untuk mode full band). Untuk rekaman gitar saja, aplikasi memproses di HP, jadi pengguna memakai jalur yang lebih baik.
 
 2. **Masalah terbesar ada di pemilihan senar, bukan deteksi nada.**
    - Dengan nada yang sempurna pun, pemilih senar lama hanya cocok dengan pemain di 59,5% not.
@@ -320,7 +335,7 @@ Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
    - Perbaikan: untuk tingkat advanced dan professional (yang dipakai transkripsi), ada biaya kecil untuk fret di luar 3–9 (`FretboardMapper.homePosition`). Biaya ini menggantikan dorongan ke arah nut. Beginner dan intermediate tidak berubah.
    - Nilainya dipilih dari 8 kombinasi, hanya dengan data dev. Pemilihan ini menaikkan kecocokan untuk **keenam pemain**: rata-rata per pemain 59,3% → 67,6%, dan nilai terendah 43,1% → 64,4%.
    - Pada data test, kenaikannya +6,7 poin (oracle) dan +7,0 poin (HP).
-   - Perubahan yang sama ada di core Kotlin (Android). `GuitarSetEvalTest` (Kotlin) memetakan masukan yang sama: senar dan fret **identik dengan Swift di semua 15.877 not referensi dan 15.785 not server**. Tes baru `testAdvancedPartsStayInTheMiddleOfTheNeck` / `advancedPartsStayInTheMiddleOfTheNeck` gagal dengan pemilih lama dan lolos dengan yang baru.
+   - Perubahan yang sama ada di core Kotlin (Android). `GuitarSetEvalTest` (Kotlin) memetakan masukan yang sama: senar dan fret **identik dengan Swift di semua 15.877 not referensi dan 15.785 not server** (dan 15.902 not server dengan pemilih garis baru). Tes baru `testAdvancedPartsStayInTheMiddleOfTheNeck` / `advancedPartsStayInTheMiddleOfTheNeck` gagal dengan pemilih lama dan lolos dengan yang baru.
    - Perubahan ini juga berlaku untuk melodi hasil generator di tingkat advanced dan professional: melodinya sekarang ditulis di tengah leher gitar.
 
 3. **Sisa ±32% senar yang berbeda adalah selera pemain.** Satu melodi bisa dimainkan di dua atau tiga posisi yang sama-sama wajar. Kecocokan per pemain 64–71%: terendah pemain 02 (64,4%), tertinggi pemain 03 (70,7%). TAB hasil F WORD bisa dimainkan, tetapi belum tentu sama dengan cara pemain aslinya. Senar bisa diubah di editor TAB.
@@ -331,6 +346,84 @@ Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
    - Batas ini tidak diubah: menggantinya dengan penolakan bocoran dari stem bass hanya bisa diukur dengan Demucs sungguhan (di CI).
 
 5. **Detektor lama (YIN) jauh tertinggal** (F1 69,7%). basic-pitch tetap menjadi pilihan utama. YIN hanya cadangan bila model gagal dimuat.
+
+## Ekstraksi melodi (pemilih garis)
+
+Audit langkah 4. basic-pitch menemukan hampir semua not lead (93–94% di GuitarSet), tetapi banyak yang hilang saat satu garis melodi dipilih, terutama di server (92,5% → 81,2%). Server dan aplikasi memilih dengan cara berbeda:
+
+- **Aplikasi** (`MelodyLineSelector`): program dinamis pada aktivasi frame basic-pitch. Ia memilih satu not per waktu, yaitu urutan not yang mengumpulkan aktivasi paling banyak. Not dalam strum dihitung lebih ringan, dan nada tinggi menang bila selisihnya tipis.
+- **Server sampai `40ead51`** (`melody_line`): aturan berurutan pada daftar not (kekerasan, jarak ke register melodi, deteksi strum).
+
+Cara mengukur:
+
+- Kedua pemilih dijalankan pada keluaran basic-pitch yang sama, di dua kumpulan rekaman sungguhan: GuitarSet (180 take) dan lead GuitarSet yang dicampur ke 50 potongan lagu MUSDB18 (lihat [Perbandingan pemisah audio](#perbandingan-pemisah-audio-rekaman-sungguhan)).
+- Port Python pemilih aplikasi memberi F1 84,2% di GuitarSet, sedangkan Swift di HP 85,0%. Selisih kecil ini berasal dari resampling dan runtime model yang berbeda.
+- Penyetelan hanya memakai data dev (pemain 00–02 dan potongan lagu bernomor genap): 108 kombinasi rest level, bobot strum, kecenderungan nada tinggi dan biaya pindah not. Kombinasi terbaik memberi rata-rata dev 67,6%, preset aplikasi 67,4%. Selisih ini di bawah derau, jadi **preset aplikasi dipakai apa adanya** dan aplikasi tidak berubah.
+
+| Data (F1 nada) | Server lama | Server baru (pemilih aplikasi) |
+|---|---|---|
+| GuitarSet, semua 180 take | 81,5% | **84,0%** |
+| GuitarSet dev (pemain 00–02) | 77,2% | 81,4% |
+| GuitarSet test (pemain 03–05) | 86,4% | 87,1% |
+| Lead saja (50 potongan) | 87,1% | 87,8% |
+| Lead + vokal, tanpa pemisahan | 58,1% | 60,0% |
+| Lead + band lengkap, tanpa pemisahan | 46,9% | **51,0%** |
+| Lead + vokal, HPSS | 49,5% | 50,8% |
+| Lead + band lengkap, HPSS | 33,9% | 34,8% |
+| Lagu uji sintetis, stem terpisah dengan bocoran | recall 0,60, presisi 0,41 | recall 0,80, presisi 0,80 |
+
+Hasil:
+
+1. Pemilih aplikasi lebih baik di semua data, termasuk data test yang tidak dipakai untuk menyetel. Sejak `459f518` server memakai algoritme yang sama (`pipeline.select_line`), dengan pengaturan dekode yang sama dengan HP (not minimal 5 frame).
+2. HPSS lebih buruk daripada tanpa pemisahan dengan kedua pemilih. Karena itu server tanpa Demucs berhenti memakai HPSS. Sekarang server tanpa Demucs membuang penyanyi dengan Open-Unmix (lihat [Pembuangan vokal](#pembuangan-vokal-di-perangkat-open-unmix)).
+3. Batas yang tersisa: pemilihan garis masih kehilangan sekitar 5 poin recall di GuitarSet (94,0% → 89,2% di HP). Tanpa pemisahan, 44% not hasil pada campuran lead + vokal bukan not lead (presisi 56,4%).
+
+## Pembuangan vokal di perangkat (Open-Unmix)
+
+Audit langkah 3, untuk HP. Masalah terbesar mode Full band di HP adalah penyanyi (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). Pemisah yang lebih kuat seperti Demucs dan RoFormer berukuran ratusan MB dan butuh runtime ML, jadi tetap di server. Untuk HP dipilih **Open-Unmix `umxhq`**, model vokal saja (Inria, MIT, [Zenodo 3370489](https://zenodo.org/records/3370489)). Alasannya:
+
+- bobotnya berlisensi MIT, bukan non-komersial;
+- ukurannya 16,3 MB di aplikasi, karena matriks besar disimpan float16 (`Packages/FWordCore/Sources/FWordCore/Resources/openunmix-vocals.bin`);
+- jaringannya (STFT, tiga lapis BiLSTM, satu langkah Wiener) bisa ditulis ulang di Swift dan Kotlin murni, tanpa Core ML, ONNX atau TensorFlow Lite.
+
+Cara kerjanya mengikuti `openunmix.umxhq(targets=["vocals"], residual=True)`: model menebak amplitudo penyanyi, sisanya menjadi sumber kedua, lalu satu langkah EM Wiener membagi setiap titik waktu-frekuensi. Rekaman HP mono, jadi kedua kanal sama dan langkah Wiener menyusut menjadi satu gain per titik. Hasilnya tetap tepat: selisihnya 3·10⁻¹³ dari port penuh langkah-langkah openunmix 1.3.0. Yang masuk ke basic-pitch adalah lagu tanpa penyanyi.
+
+Kesamaan antara implementasi:
+
+- **Rujukan numpy** (`transcriber/fword_transcriber/openunmix.py`) dibandingkan dengan openunmix + PyTorch di CI pada 100 mix benchmark. Jumlah not hasil sama di 80 mix, sisanya selisih 1–2 not.
+- **Swift dan Kotlin** dibandingkan dengan rujukan itu lewat fixture bersama (`OpenUnmixFixture.swift`, dibuat oleh `tools/open-unmix/export.py`). Selisih terukurnya sekitar 5·10⁻⁷.
+- **Swift dan Kotlin satu sama lain:** garis melodi keduanya identik (±1 ms) di 99 dari 100 mix.
+- **float16 lawan float32:** F1-nya sama (76,9% lawan 76,9% dengan vokal, 56,1% lawan 56,3% dengan band).
+- **Penolakan bocoran:** membandingkan not dengan stem vokal Open-Unmix menurunkan F1 (75,6% lawan 76,9%), jadi tidak dipakai.
+
+Hasil pada 100 campuran rekaman sungguhan: lead GuitarSet ditambah penyanyi atau band MUSDB18 (`eval/separation`, F1 nada, onset ±50 ms):
+
+| Jalur | Lead + vokal: presisi / recall / **F1** | Lead + band lengkap: presisi / recall / **F1** |
+|---|---|---|
+| Lead saja (batas atas) | 87,9% / 87,6% / **87,8%** | 87,9% / 87,6% / **87,8%** |
+| HP, seluruh mix (sebelumnya) | 56,2% / 64,3% / **60,0%** | 54,4% / 45,5% / **49,6%** |
+| HP, Open-Unmix (Swift = Kotlin) | 78,9% / 74,7% / **76,8%** | 63,5% / 50,3% / **56,1%** |
+| Server tanpa Demucs, seluruh mix (`459f518`) | 56,4% / 64,1% / **60,0%** | 55,6% / 47,1% / **51,0%** |
+| Server tanpa Demucs, Open-Unmix (sekarang) | 79,2% / 73,8% / **76,4%** | 63,7% / 50,6% / **56,4%** |
+
+Kecepatan dan memori, hanya diukur di container Linux (4 core):
+
+| Jalur | Kecepatan pemisahan | Catatan |
+|---|---|---|
+| Swift | 16× real time | tanpa Accelerate, yang hanya ada di iOS/macOS |
+| Kotlin di JVM | 8,6× real time | |
+| Server, numpy | 14× real time | ±0,5 GB RAM untuk 1 menit audio |
+
+Setelah dibuka, bobot memakai ±32 MB RAM (float32).
+
+Batasan:
+
+- **Hanya penyanyi yang dibuang.** Drum, bass, keyboard dan gitar lain tetap ada. Bila keyboard atau gitar lain lebih keras dari lead di register yang sama, garis melodi mengikutinya. Ini terlihat di skenario band lengkap: F1 56% masih jauh di bawah batas atas 88%.
+- Pada audio sintetis, recall lead di skenario drum dan bass turun 7 poin (0,93 → 0,80 dan 0,67 → 0,60).
+- Kecepatan dan memori di iPhone XR atau HP Android sungguhan **belum diukur**. Waktu di layar aplikasi (10–40 detik per menit audio di iPhone, 20–60 detik di Android) adalah perkiraan.
+- `umxhq` dilatih dengan set *training* MUSDB18, sedangkan mix benchmark memakai set *test*-nya.
+- Mix benchmark bukan lagu sungguhan: gitar dan band tidak direkam bersama, jadi key dan tempo-nya tidak cocok.
+- Ukuran aplikasi bertambah ±16 MB (IPA dan APK).
 
 ## Pemeriksaan manual
 
@@ -347,7 +440,7 @@ Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
 6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.
-7. **Transkripsi rekaman nyata** — gitar saja sudah diukur pada 180 rekaman mikrofon GuitarSet (lihat [Akurasi TAB](#akurasi-tab-pada-rekaman-gitar-sungguhan-guitarset)). Itu rekaman studio gitar akustik. Rekaman lewat mikrofon iPhone/HP di ruangan biasa, gitar elektrik dan gitar terdistorsi belum diukur. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51). Tes kebocoran juga memakai audio sintetis: belum ada rekaman nyata dengan TAB acuan, dan pemisahan Demucs belum diukur pada lagu sungguhan (melodi sintetis bahkan ditaruh Demucs di stem piano). Mode Full band di HP belum memisahkan vokal.
+7. **Transkripsi rekaman nyata** — gitar saja sudah diukur pada 180 rekaman mikrofon GuitarSet (lihat [Akurasi TAB](#akurasi-tab-pada-rekaman-gitar-sungguhan-guitarset)). Itu rekaman studio gitar akustik. Rekaman lewat mikrofon iPhone/HP di ruangan biasa, gitar elektrik dan gitar terdistorsi belum diukur. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51). Tes kebocoran memakai audio sintetis. Pemisahan diukur pada campuran rekaman sungguhan (lead GuitarSet + MUSDB18), tetapi belum pada lagu yang direkam utuh dengan TAB acuan. Mode Full band di HP sekarang membuang penyanyi (Open-Unmix), tetapi tidak membuang drum, bass, keyboard atau gitar lain, dan kecepatannya di HP sungguhan belum diukur.
 8. **Link sungguhan** — endpoint oEmbed TikTok/Spotify dll. hanya dites dengan jawaban tiruan. YouTube dites sekali dengan link Shorts sungguhan dari pengguna (19 Des 2026, dari container, dengan kode core yang sama): link dikenali, oEmbed menjawab 200, judul dan channel terbaca. Waktu itu pencocok gaya hanya menemukan kata "melodi", karena genre dan artis dangdut belum ada. Sekarang link yang sama memberi Dangdut (dari nama Evi Tamala), A minor harmonis, 124 BPM (tes `testTheUsersShortsLinkFindsDangdut`). Belum dicoba dari aplikasi di HP.
 9. **Android: impor file dan share sheet** — pemilih file dan menu bagikan sistem tidak dikendalikan oleh tes; dekode MediaCodec belum dijalankan oleh tes.
 10. **Mode Edit & sheet reader di iPhone** — sudah dikompilasi dan tur UI `testSheetEditor` lolos di simulator (CI `a0f84b0`), tetapi belum dicoba di iPhone sungguhan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.

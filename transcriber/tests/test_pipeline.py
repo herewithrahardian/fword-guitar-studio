@@ -148,13 +148,37 @@ def test_guitar_never_becomes_the_vocals_stem():
     assert sep.stem == "guitar" and set(sep.others) == {"vocals", "other", "piano", "bass"}
 
 
-def test_without_demucs_the_whole_mix_is_used_and_the_answer_says_so():
+def test_without_demucs_only_the_singer_is_taken_out_and_the_answer_says_so():
+    y = song(with_band=True)
+    for stem in ("auto", "guitar", "other"):
+        sep = pipeline.separate(y, stem)
+        assert (sep.method, sep.stem) == ("openunmix", "instrumental"), stem
+        assert sep.warnings == [pipeline.VOCALS_ONLY_WARNING] and sep.others == {}
+        assert sep.audio.dtype == np.float32 and len(sep.audio) == len(y)
+    # The band has no singer, so nearly all of it stays.
+    assert 0.5 < float(np.sqrt(np.mean(sep.audio ** 2)) / np.sqrt(np.mean(y ** 2))) < 1.2
+    # Asked for the singer: without Demucs there is no vocal stem, so the mix goes in as it is.
+    sep = pipeline.separate(y, "vocals")
+    assert (sep.method, sep.stem) == ("none", "mix") and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
+
+
+def test_without_demucs_or_open_unmix_the_whole_mix_is_used_and_the_answer_says_so(monkeypatch, tmp_path):
     # Harmonic/percussive separation was used here before; on real recordings it did worse than
     # no separation (eval/separation), so the mix goes in as it is.
+    monkeypatch.setenv("FWORD_OPENUNMIX_WEIGHTS", str(tmp_path / "missing.bin"))
     y = song(with_band=True)
     sep = pipeline.separate(y, "guitar")
     assert (sep.method, sep.stem) == ("none", "mix") and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
     assert sep.audio is y
+
+
+def test_open_unmix_failure_falls_back_to_the_mix(monkeypatch):
+    def broken(x):
+        raise RuntimeError("no memory")
+    monkeypatch.setattr(pipeline.openunmix, "remove_vocals", broken)
+    y = song(with_band=True)
+    sep = pipeline.separate(y, "guitar")
+    assert (sep.method, sep.stem) == ("none", "mix") and sep.audio is y
 
 
 def test_line_empty():
@@ -191,7 +215,7 @@ def test_solo_melody_from_mp3():
 
 def test_melody_inside_a_band_mix_without_demucs():
     result = pipeline.transcribe(encode(song(with_band=True), "MP3"), stem="auto")
-    assert result["separation"] == "none"
+    assert result["separation"] == "openunmix" and result["stem"] == "instrumental"
     r = recall(result["notes"])
     print("band mix recall", r, [(n["pitch"], round(n["onset"], 2)) for n in result["notes"]])
     assert r >= 0.7

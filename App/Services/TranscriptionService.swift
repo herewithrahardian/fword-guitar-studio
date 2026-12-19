@@ -130,7 +130,9 @@ struct TranscriptionService: Sendable {
             try Task.checkCancellation()
             let raw = MelodyTranscriber.detectNotes(samples: samples, sampleRate: rate, source: options.source)
             let result = try MelodyTranscriber.compose(raw, options: options, onDevice: true)
-            let detail = options.source == .fullSong ? "Transcribed on this device with basic-pitch · lead line followed in the full mix (no stem separation)" : "Transcribed on this device with basic-pitch"
+            let detail = options.source != .fullSong ? "Transcribed on this device with basic-pitch"
+                : OpenUnmixModel.isAvailable ? "Transcribed on this device · singer taken out with Open-Unmix, lead line found with basic-pitch (drums, bass and keys not separated)"
+                : "Transcribed on this device with basic-pitch · lead line followed in the full mix (no separation)"
             return Outcome(result: result, detail: detail)
         }.value
     }
@@ -141,6 +143,7 @@ struct TranscriptionService: Sendable {
         result.warnings = (response.warnings ?? []) + result.warnings
         var separation = switch response.separation {
         case "demucs": "Demucs stem separation (\(response.stem))"
+        case "openunmix": "singer taken out with Open-Unmix (Demucs not installed on the server: drums, bass and keys not separated)"
         case "hpss": "harmonic/percussive separation (Demucs not installed on the server: vocals not removed)"
         default: "no separation"
         }

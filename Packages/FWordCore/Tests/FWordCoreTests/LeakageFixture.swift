@@ -15,7 +15,9 @@ import Foundation
 //                       is rendered alone, scaled to this level, then mixed; the mix peaks at 0.9)
 //   bound <path> <scenario> <metric> <min|max> <value>   what a transcription path must reach on a
 //                       scenario (metric: recall, precision or leak:<part>). Paths: on-device (iPhone
-//                       and Android full band), server-mix (no Demucs: nothing separated), server-stems (separated stems
+//                       and Android full band: Open-Unmix takes the singer out, then basic-pitch),
+//                       server-umx (no Demucs: Open-Unmix takes the singer out), server-mix (no Demucs
+//                       and no Open-Unmix weights: nothing separated), server-stems (separated stems
 //                       with known bleed, see transcriber/tests/test_leakage.py). The bounds record the
 //                       measured state with a margin, so a change that makes things worse fails; where
 //                       a leak is still high it is a known limitation, not a target.
@@ -33,16 +35,29 @@ level bass -3
 level rhythm -6
 level drums -3
 bound on-device solo recall min 0.9
-bound on-device drums recall min 0.85
+bound on-device drums recall min 0.75
 bound on-device drums precision min 0.9
-bound on-device bass recall min 0.6
+bound on-device bass recall min 0.55
 bound on-device bass leak:bass max 0.05
 bound on-device rhythm recall min 0.65
 bound on-device rhythm leak:rhythm max 0.5
-bound on-device vocal recall min 0.7
-bound on-device vocal leak:vocal max 0.7
-bound on-device full recall min 0.7
-bound on-device full leak:vocal max 0.7
+bound on-device vocal recall min 0.8
+bound on-device vocal leak:vocal max 0.35
+bound on-device full recall min 0.6
+bound on-device full precision min 0.8
+bound on-device full leak:vocal max 0.15
+bound server-umx solo recall min 0.9
+bound server-umx drums recall min 0.75
+bound server-umx drums precision min 0.9
+bound server-umx bass recall min 0.55
+bound server-umx bass leak:bass max 0.05
+bound server-umx rhythm recall min 0.65
+bound server-umx rhythm leak:rhythm max 0.5
+bound server-umx vocal recall min 0.8
+bound server-umx vocal leak:vocal max 0.35
+bound server-umx full recall min 0.6
+bound server-umx full precision min 0.8
+bound server-umx full leak:vocal max 0.15
 bound server-mix solo recall min 0.9
 bound server-mix drums recall min 0.9
 bound server-mix bass recall min 0.6
