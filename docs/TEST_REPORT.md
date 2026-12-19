@@ -59,6 +59,7 @@ Lingkungan:
 | `1e5f1bf` (Mac arm64) | **Semua lolos**: 172 tes core native, tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Genre Dangdut pertama kali dikompilasi untuk iOS (pilihan genre memakai `Genre.allCases`, jadi Dangdut langsung muncul). |
 | `0a44b75` (Mac arm64) | **Semua lolos**: 174 tes core native (1 dilewati: GuitarSet tanpa dataset), 169 tes di simulator (168 lolos, 1 dilewati), IPA dibuat dan diterbitkan | Pemilih senar dengan prior posisi dari GuitarSet (`de06a43`) pertama kali dites di macOS. Run untuk `de06a43`, `40ead51` dan `459f518` dibatalkan karena push berikutnya (hanya satu build iOS berjalan sekaligus). |
 | `e523a95` (Mac arm64) | **Semua lolos**: 182 tes core native (2 dilewati: GuitarSet dan benchmark mix tanpa dataset), 177 tes di simulator (175 lolos, 2 dilewati), IPA dibuat dan diterbitkan | Open-Unmix pertama kali dikompilasi untuk iOS. Ketujuh tes Open-Unmix lolos di macOS, dengan jalur Accelerate (`vDSP_mmul`) yang tidak ada di Linux, dan di simulator, dengan bobot dari bundle `FWordCore_FWordCore.bundle`. IPA **16 MB**: hampir semuanya `openunmix-vocals.bin` (16,3 MB, tidak bisa dikompresi). Screenshot Full band menunjukkan teks bantuan baru. Tur UI hanya memeriksa tombol Full band; transkripsi Full band di simulator tidak dijalankan. |
+| `2979ae1` (Mac arm64) | **Semua lolos**: 182 tes core native, 177 tes di simulator (175 lolos, 2 dilewati), IPA dibuat dan diterbitkan | Label di bawah ikon menjadi "F WORD". `Info.plist` di dalam IPA yang diterbitkan dibuka dan diperiksa: `CFBundleDisplayName` = `F WORD`. |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -145,6 +146,7 @@ APK release (R8, ukuran ±16 MB sejak bobot Open-Unmix; sebelumnya ±1,8 MB) dip
 | `1e5f1bf` | **Semua lolos**: 167 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Genre Dangdut. Sertifikat tetap `76fc6f2b…`. |
 | `de06a43` | **Semua lolos**: 169 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pemilih senar dengan prior posisi (GuitarSet). Sertifikat tetap `76fc6f2b…`. |
 | `e523a95` | **Semua lolos**: 177 + 12 tes JVM (2 dilewati tanpa dataset), 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Open-Unmix membuang penyanyi di mode Full band. APK release **16,0 MB**: bobot 16,3 MB hampir tidak bisa dikompresi. Screenshot Full band menunjukkan teks bantuan baru. Tur UI hanya memeriksa tombol Full band; transkripsi Full band di emulator tidak dijalankan. Sertifikat tetap `76fc6f2b…`. |
+| `2979ae1` | **Semua lolos**: 177 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Label di bawah ikon menjadi "F WORD". APK yang diterbitkan diperiksa dengan `aapt2 dump badging`: `application-label:'F WORD'`. Sertifikat tetap sama. |
 
 ## Tes mesin inti Swift (182)
 
