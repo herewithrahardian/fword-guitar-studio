@@ -12,7 +12,8 @@ data class MappingWarning(val kind: Kind, val noteID: String, val message: Strin
 /**
  * Converts sounding MIDI pitches into realistic string/fret positions with a Viterbi search over
  * (position, hand anchor) states: stay in one hand position, avoid long shifts in fast passages,
- * keep legato on one string, no bends/vibrato on open strings, stay low for beginners.
+ * keep legato on one string, no bends/vibrato on open strings, stay low for beginners and in the
+ * middle of the neck for advanced players.
  */
 class FretboardMapper(val tuning: Tuning, capo: Int, val maxFret: Int, val difficulty: Difficulty) {
     val capo: Int = capo.coerceIn(0, 12)
@@ -172,10 +173,12 @@ class FretboardMapper(val tuning: Tuning, capo: Int, val maxFret: Int, val diffi
             v += when (difficulty) {
                 Difficulty.BEGINNER -> absFret * 0.25
                 Difficulty.INTERMEDIATE -> max(0, absFret - 9) * 0.25
-                Difficulty.ADVANCED, Difficulty.PROFESSIONAL -> max(0, absFret - 15) * 0.2
+                Difficulty.ADVANCED, Difficulty.PROFESSIONAL ->
+                    max(0, absFret - 15) * 0.2 + (max(0, HOME_LOW - c.fret) + max(0, c.fret - HOME_HIGH)) * 0.05
             }
         }
-        v += c.fret * 0.01
+        // Beginner and intermediate parts lean towards the nut.
+        if (difficulty < Difficulty.ADVANCED) v += c.fret * 0.01
         return v
     }
 
@@ -234,6 +237,17 @@ class FretboardMapper(val tuning: Tuning, capo: Int, val maxFret: Int, val diffi
             }
         }
         return w
+    }
+
+    companion object {
+        /**
+         * Frets (above the capo) where experienced players keep their hand: a mild cost outside
+         * them for advanced and professional parts. Set on GuitarSet's players 00-02, it raised the
+         * share of notes put on the player's own string from 59 % to 68 % (62 % to 68 % for players
+         * 03-05, not used to set it; see eval/guitarset and the Swift FretboardMapper).
+         */
+        const val HOME_LOW = 3
+        const val HOME_HIGH = 9
     }
 }
 

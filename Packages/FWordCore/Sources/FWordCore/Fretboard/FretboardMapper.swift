@@ -15,7 +15,7 @@ public struct MappingWarning: Hashable, Sendable {
 /// with the lowest total cost. The cost models how a guitarist plays a single-line melody:
 /// staying in one hand position, avoiding long shifts in fast passages, keeping legato
 /// techniques (hammer-on, pull-off, slide) on one string, avoiding bends and vibrato on open
-/// strings, and staying low on the neck for beginners.
+/// strings, staying low on the neck for beginners and in the middle of it for advanced players.
 public struct FretboardMapper: Sendable {
     public var tuning: Tuning
     public var capo: Int
@@ -174,6 +174,14 @@ public struct FretboardMapper: Sendable {
 
     // MARK: Costs
 
+    /// Frets (above the capo) where experienced players keep their hand. On GuitarSet's 180 solo
+    /// takes, played by six guitarists, players 00-02 put 59 % of their notes in frets 3-9 (open
+    /// strings aside); a mild cost outside this range, set on those three players, raised the share
+    /// of notes given the player's own string from 59 % to 68 %, and from 62 % to 68 % for players
+    /// 03-05, who were not used to set it (eval/guitarset). Without it the search drifted towards
+    /// the nut, where most melodies also fit.
+    static let homePosition = 3...9
+
     /// Small preference for index/middle fingers over the pinky.
     func fingerCost(_ c: FretPosition, anchor: Int) -> Double {
         c.fret == 0 ? 0 : Double(c.fret - anchor) * 0.06
@@ -212,11 +220,13 @@ public struct FretboardMapper: Sendable {
             switch difficulty {
             case .beginner: v += Double(absFret) * 0.25
             case .intermediate: v += Double(max(0, absFret - 9)) * 0.25
-            case .advanced, .professional: v += Double(max(0, absFret - 15)) * 0.2
+            case .advanced, .professional:
+                v += Double(max(0, absFret - 15)) * 0.2
+                v += Double(max(0, Self.homePosition.lowerBound - c.fret) + max(0, c.fret - Self.homePosition.upperBound)) * 0.05
             }
         }
-        // Slightly prefer thicker strings for low notes and avoid the 6th string for high, thin sounds.
-        v += Double(c.fret) * 0.01
+        // Beginner and intermediate parts lean towards the nut.
+        if difficulty < .advanced { v += Double(c.fret) * 0.01 }
         return v
     }
 

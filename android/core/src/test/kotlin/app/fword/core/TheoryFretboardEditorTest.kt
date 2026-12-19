@@ -115,6 +115,20 @@ class FretboardMapperTest {
         val r = b.map(listOf(64, 65, 67, 69, 67, 65, 64).mapIndexed { i, p -> NoteEvent(pitch = p, start = i * 48, duration = 48) }, 0.01)
         assertTrue(r.notes.all { (it.position?.fret ?: 99) <= 5 }, "${r.notes.map { it.position }}")
     }
+
+    /** Advanced parts are held in the middle of the neck, as players do (eval/guitarset). */
+    @Test fun advancedPartsStayInTheMiddleOfTheNeck() {
+        val notes = listOf(57, 60, 62, 64, 67, 69, 67, 64, 62, 60, 57).mapIndexed { i, p -> NoteEvent(pitch = p, start = i * 24, duration = 24) }
+        val secondsPerTick = 60.0 / 100 / Ticks.QUARTER
+        for (d in listOf(Difficulty.ADVANCED, Difficulty.PROFESSIONAL)) {
+            val r = FretboardMapper(Tuning.STANDARD, 0, 22, d).map(notes, secondsPerTick)
+            val frets = r.notes.mapNotNull { it.position?.fret }
+            assertEquals(notes.size, frets.size)
+            assertTrue(frets.all { it in 3..10 }, "$d: ${r.notes.map { it.position }}")
+        }
+        val beginner = FretboardMapper(Tuning.STANDARD, 0, 12, Difficulty.BEGINNER).map(notes, secondsPerTick)
+        assertTrue(beginner.notes.all { (it.position?.fret ?: 99) <= 5 }, "${beginner.notes.map { it.position }}")
+    }
 }
 
 class EditorTest {

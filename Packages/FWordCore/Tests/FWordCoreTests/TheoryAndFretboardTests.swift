@@ -142,4 +142,19 @@ final class FretboardMapperTests: XCTestCase {
         let r = beginner.map(notes, secondsPerTick: 0.01)
         XCTAssertTrue(r.notes.allSatisfy { ($0.position?.fret ?? 99) <= 5 }, "\(r.notes.map { $0.position! })")
     }
+
+    /// Advanced parts are held in the middle of the neck, as players do (eval/guitarset): this
+    /// A minor pentatonic phrase used to drift down to frets 2-5 and an open-position fingering.
+    func testAdvancedPartsStayInTheMiddleOfTheNeck() {
+        let notes = [57, 60, 62, 64, 67, 69, 67, 64, 62, 60, 57].enumerated().map { NoteEvent(pitch: $1, start: $0 * 24, duration: 24) }
+        let secondsPerTick = 60.0 / 100 / Double(Ticks.perQuarter)
+        for difficulty in [Difficulty.advanced, .professional] {
+            let r = FretboardMapper(tuning: .standard, capo: 0, maxFret: 22, difficulty: difficulty).map(notes, secondsPerTick: secondsPerTick)
+            let frets = r.notes.compactMap { $0.position?.fret }
+            XCTAssertEqual(frets.count, notes.count)
+            XCTAssertTrue(frets.allSatisfy { (3...10).contains($0) }, "\(difficulty): \(r.notes.map { $0.position! })")
+        }
+        let beginner = FretboardMapper(tuning: .standard, capo: 0, maxFret: 12, difficulty: .beginner).map(notes, secondsPerTick: secondsPerTick)
+        XCTAssertTrue(beginner.notes.allSatisfy { ($0.position?.fret ?? 99) <= 5 }, "\(beginner.notes.map { $0.position! })")
+    }
 }

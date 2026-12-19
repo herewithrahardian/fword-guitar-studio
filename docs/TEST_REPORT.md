@@ -13,13 +13,14 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **172 tes, 0 gagal** (Linux; termasuk 7 tes Dangdut baru. 165 di macOS CI `b22a2b9`) |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `b22a2b9` (Mac arm64): build berhasil, termasuk pilihan stem baru dan peringatan server · **semua tes di simulator lolos** (12 tes app + 6 tur UI + tes core) · IPA dibuat dan diterbitkan (release `latest-build`). Jumlah terakhir yang tercatat: 160 tes di `4923fb1` |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **167 tes, 0 gagal** (Linux; termasuk 7 tes Dangdut baru. 160 di CI `b22a2b9`) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `b22a2b9`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **174 tes, 0 gagal, 1 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet, yang hanya jalan bila dataset ada. 172 di macOS CI `1e5f1bf`) |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `1e5f1bf` (Mac arm64): build berhasil, termasuk genre Dangdut · **semua tes di simulator lolos** (12 tes app + 6 tur UI + tes core) · IPA dibuat dan diterbitkan (release `latest-build`). Jumlah terakhir yang tercatat: 160 tes di `4923fb1` |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **169 tes, 0 gagal, 1 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet tanpa dataset. 167 di CI `1e5f1bf`) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `1e5f1bf`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **53 tes, 0 gagal** (Linux) |
 | Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **18 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `b22a2b9` semua langkah lolos: 18 tes tanpa Demucs, 2 tes dengan Demucs `htdemucs_6s` sungguhan, dan end-to-end (mode gitar → 422 `no_guitar` untuk melodi sintetis yang ditaruh Demucs di stem piano; mode mix → 14 not). Log CI `59ddc49` sudah menunjukkan masalah yang ditemukan audit: mode lama `auto` diam-diam memakai stem **piano**. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
 | Kebocoran instrumen lain | Benchmark lagu sintetis yang sama di Swift, Kotlin dan Python: lead + vokal / drum / bass / gitar rhythm | Semua batas lolos. Di HP (tanpa pemisahan): **62% not hasil skenario vokal berasal dari penyanyi**, 42% di skenario rhythm dari gitar rhythm. Lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark). |
+| Rekaman gitar sungguhan | GuitarSet: 180 take solo (91 menit, 6 pemain) dengan senar asli tiap not; `mir_eval` | Di HP (mode gitar): **F1 nada 85,0%**, senar sama dengan pemain **67,3%** (sebelumnya 60,2%), F1 TAB 57,2%. Pada pemain yang tidak dipakai untuk menyetel: 69,3%. Lihat [Akurasi TAB](#akurasi-tab-pada-rekaman-gitar-sungguhan-guitarset). |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
 ## Riwayat build CI
@@ -53,6 +54,7 @@ Lingkungan:
 | `8800c5d` (Mac Intel) | 159/160 lolos; IPA tidak diterbitkan | Langkah Done/Undo di akhir tur chord sekarang benar, tetapi tur chord gagal lebih awal di kedua percobaan: ketukan pad jatuh di tombol **GENERATE MELODY** yang menutupi baris pad (XCUITest tetap menganggap pad "bisa diketuk"), sehingga lagu dibuat di tengah tes dan aplikasi pindah ke Studio. Sekarang setiap ketukan di formulir Generate (dan pad G di Change Chord) menggulir targetnya dulu sampai bebas dari bar atas dan bawah. |
 | `4923fb1` (Mac Intel) | **Semua lolos**: 163 tes core native (release), **160 tes di simulator** (12 tes app, 6 tur UI, 142 tes core) tanpa ulangan, IPA dibuat dan **diterbitkan** | Tur chord lolos dari awal sampai akhir: pad Em, C, Am, B7 + `Dsus4` diketik ("5 bars, repeated to fill 8 bars") → generate → chord di atas paranada → ketuk Em → Change Chord → daftar Chords → pad G → **Apply Em → G** ("Em → G. 3 notes moved to the nearest notes that fit G. Undo restores it.") → Replace Progression → kembali → Done → Undo. Tur lain (termasuk Link tanpa server dan New Blank Sheet di Home) juga lolos. Run arm64 untuk commit ini tidak mendapat runner. |
 | `b22a2b9` (Mac arm64) | **Semua lolos**: 165 tes core native (termasuk tes kebocoran), tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Audit langkah 1–2: pilihan stem tanpa Auto dan peringatan server pertama kali dikompilasi untuk iOS. Run cadangan di Mac Intel dihentikan karena runner arm64 tersedia. |
+| `1e5f1bf` (Mac arm64) | **Semua lolos**: 172 tes core native, tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Genre Dangdut pertama kali dikompilasi untuk iOS (pilihan genre memakai `Genre.allCases`, jadi Dangdut langsung muncul). |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -136,15 +138,16 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `8e17859` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Link tanpa server di emulator: link YouTube yang tidak ada + deskripsi "slow sad blues in A minor" → **Suggest settings** (HP mencoba membaca judul lewat oEmbed; video itu tidak ada, jadi saran berasal dari deskripsi) → alasan "Genre: Blues" → **Use these settings** → request = Blues, A minor. Sertifikat tetap `76fc6f2b…`. |
 | `eacf8d1` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Tur `sheetEditor` sekarang juga mengetuk kartu **New Blank Sheet** di Home: lembar baru "Untitled sheet" kosong dan terbuka di mode Edit. Settings menampilkan lisensi basic-pitch. |
 | `b22a2b9` | **Semua lolos**: 160 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pilihan stem tanpa Auto dan peringatan server. Sertifikat tetap `76fc6f2b…`. |
+| `1e5f1bf` | **Semua lolos**: 167 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Genre Dangdut. Sertifikat tetap `76fc6f2b…`. |
 
-## Tes mesin inti Swift (172)
+## Tes mesin inti Swift (174)
 
-Port Kotlin (`android/core`, 167 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 169 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
 | Teori (4) | key signature, ejaan nada per key, skala, birama |
-| Fretboard mapper (9) | setiap kandidat menghasilkan pitch yang benar; senar standar; capo + Drop D + Eb; nada di luar jangkauan dipindah oktaf; run skala tetap dalam satu posisi (rentang fret ≤ 4); run dua oktaf dengan sedikit perpindahan posisi; legato tetap di satu senar; teknik mustahil dihapus; beginner di posisi rendah |
+| Fretboard mapper (10) | setiap kandidat menghasilkan pitch yang benar; senar standar; capo + Drop D + Eb; nada di luar jangkauan dipindah oktaf; run skala tetap dalam satu posisi (rentang fret ≤ 4); run dua oktaf dengan sedikit perpindahan posisi; legato tetap di satu senar; teknik mustahil dihapus; beginner di posisi rendah; advanced dan professional di tengah leher gitar (fret 3–10), tidak turun ke dekat nut |
 | Generator lokal (12) | semua kombinasi genre × mood × style menghasilkan lagu valid & bisa dimainkan; panjang custom dan tempo ekstrem; capo 0–12 dan tuning custom; seed deterministik; label "Local Generator" (bukan AI); ≥ 90 % nada dalam skala; beginner lebih sederhana; struktur section; validasi request; skala default natural minor; pentatonik mendapat *passing tone* (tidak di ketukan 1, ≤ 1/4 not, tidak ada peringatan key, benar-benar muncul); natural minor memakai leading tone di akor V |
 | Player influence (9) | semua preset × 4 difficulty × semua scale/gitar/tuning/capo valid, beginner tanpa bend; saran preset mempertahankan tonik, panjang, difficulty, tuning, capo dan scale cocok dengan mode; Prog Shred: > 70 % not 1/16 atau lebih cepat dan run tetap di harmonic minor; Cascading Pentatonic: > 20 % sekstuplet dan run cepat tetap pentatonik; Psychedelic Blues: bend 1½ nada & lebih sering bend; Jazz-Gospel: lebih banyak triplet dan enclosure; Blues-Pop Soul: lebih banyak ruang, lebih sedikit not; Modern Blues-Rock: pola cepat 3 nada yang berulang; request lama tanpa `influence` tetap terbaca dan request ke server hanya membawa id (tanpa nama pemain). Tanpa preset, keluaran 308 kombinasi seed/genre/style/difficulty dibandingkan dengan sidik jari sebelum perubahan: identik (Swift dan Kotlin). |
 | Editor (8) | edit di notasi mengubah TAB; edit di TAB mengubah pitch; fret tidak valid ditolak; tambah/hapus/geser; monofoni dipaksakan; aturan teknik; ganti tuning memetakan ulang; undo/redo |
@@ -162,6 +165,7 @@ Port Kotlin (`android/core`, 167 tes) memakai kelompok yang sama; beberapa kasus
 | Link tanpa server (12) | link didukung dikenali dan URL oEmbed resmi dibuat (youtu.be, YouTube Music → www, TikTok, Spotify, SoundCloud, Vimeo); Instagram tanpa oEmbed (perlu kunci aplikasi) dengan pesan jelas; host lain, user:password, port, skema lain dan teks bukan link ditolak; parsing oEmbed (karakter kontrol dibuang, batas panjang, JSON tanpa judul/artis → tidak ada metadata); aturan: nama pemain → preset Player Influence (juga nama channel "JohnMayerVEVO", "Artist - Topic"); caption TikTok dengan hashtag dan key; deskripsi bahasa Indonesia ("lagu galau akustik, pelan"); kata genre mengalahkan daftar artis; "Kunci Gitar …" tidak dibaca sebagai key G; judul tanpa petunjuk → tidak ada yang diubah; key/tempo/birama yang ditulis eksplisit; lofi & neo soul; preset + perubahan eksplisit diterapkan. Kasus yang sama di Swift dan Kotlin. |
 | Kebocoran (2) | fixture bersama Swift + Kotlin + Python (`LeakageFixture.swift`) terbaca sama di ketiga bahasa; mode Full band di perangkat pada 6 skenario dengan batas recall dan kebocoran per skenario (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)) |
 | Dangdut (7) | progresi Am Dm E7 Am (juga di minor natural dan pentatonik; A D E7 A di mayor), genre lain tanpa E7; interval F → G# dan leading tone sering muncul; cengkok muncul (rata-rata 3 per lagu di Swift, 2 di Kotlin, genre lain di bawah 0,4) dan dimainkan sebagai hammer-on/pull-off di satu senar; beginner tanpa ornamen dan tanpa not 1/16; semua difficulty × scale × mood valid; link Shorts pengguna (balasan oEmbed asli) → Dangdut, A minor harmonis, 124 BPM; kata "dangdut koplo" dan nama Rhoma Irama dikenali, "pop melayu" tidak |
+| GuitarSet (1) | menjalankan transkripsi di perangkat dan pemilih senar pada 180 rekaman solo, lalu menulis hasilnya untuk `eval/guitarset/score.py`. Dilewati bila `FWORD_GUITARSET` tidak diisi (dataset tidak ada di repo). Juga dilewati di CI. |
 
 ## Tes aplikasi iPhone (12)
 
@@ -252,6 +256,82 @@ Kesimpulan:
 - Gitar rhythm tetap bocor di semua mode (sekitar 40%), karena stem gitar Demucs memuat semua gitar.
 - Lead di bawah E3 sekarang dibuang di server, sama seperti di HP. Ini mencegah garis melodi mengikuti bass.
 
+## Akurasi TAB pada rekaman gitar sungguhan (GuitarSet)
+
+Tes sebelumnya memakai audio sintetis. Pengukuran ini memakai **rekaman gitar sungguhan**: 180 take solo dari dataset [GuitarSet](https://zenodo.org/records/3371780) (Xi dkk., ISMIR 2018, lisensi CC BY 4.0).
+
+- Isinya enam gitaris dalam lima gaya: bossa nova, funk, jazz, rock dan singer-songwriter. Totalnya 91 menit, 15.877 not di garis melodi.
+- Instrumennya gitar akustik. Rekaman yang dipakai adalah rekaman mikrofon mono, seperti rekaman dari HP (tetapi di studio).
+- Setiap not di dataset punya senar asli pemainnya (dari pickup hexaphonic). Jadi pilihan senar F WORD bisa dibandingkan langsung dengan pilihan pemain.
+- Dataset tidak disimpan di repo. Cara mengulang pengukuran ada di [eval/guitarset](../eval/guitarset/README.md).
+
+### Aturan penilaian
+
+Penilaian memakai `mir_eval`, dengan aturan baku MIREX:
+
+- **Not dianggap ketemu** bila nadanya tepat (±50 cent) dan awal notnya meleset paling banyak 50 ms.
+- **Senar benar**: dari not yang ketemu, berapa persen yang ditaruh di senar yang sama dengan pemain (berarti fret-nya juga sama).
+- **F1 TAB**: not dihitung benar hanya bila nada, waktu dan senarnya semua benar.
+- **Oracle**: nada referensi yang sempurna dimasukkan ke `FretboardMapper`. Ini mengukur pemilihan senar saja, tanpa kesalahan deteksi nada.
+- **Pembagian data**: pemain 00–02 adalah data "dev" (boleh dipakai untuk menyetel), pemain 03–05 adalah data "test" (hanya untuk melaporkan hasil).
+
+### Hasil semua take (180 take, 91 menit)
+
+Angka di bawah sudah memakai pemilih senar baru. Kolom "Senar benar" dan "F1 TAB" memuat angka lama → angka baru.
+
+| Jalur | Presisi | Recall | F1 nada | F1 chroma | Recall < E3 | Senar benar | F1 TAB |
+|---|---|---|---|---|---|---|---|
+| HP: basic-pitch + MelodyLineSelector (mode gitar) | 81,2% | 89,2% | **85,0%** | 85,6% | 85,2% | 60,2% → **67,3%** | 51,2% → **57,2%** |
+| Server (mode full band, stem mix) | 81,7% | 81,2% | 81,5% | 83,8% | 0% | 57,3% → 65,5% | 46,7% → 53,4% |
+| HP: detektor lama (YIN) | 70,3% | 69,2% | 69,7% | 72,8% | 73,6% | 34,9% → 38,7% | 24,3% → 27,0% |
+| Oracle (nada sempurna → FretboardMapper) | 100% | 100% | 100% | 100% | 100% | 59,5% → **67,7%** | 59,5% → 67,7% |
+
+Sebelum garis melodi dipilih, basic-pitch sudah menemukan 94,0% not (di HP) dan 92,5% (di server). Pemilihan satu garis menurunkan recall menjadi 89,2% di HP dan 81,2% di server.
+
+Kecepatan di container Linux: basic-pitch di core Swift 28–34× lebih cepat dari durasi audio. Server Python ±37×, termasuk basic-pitch yang dijalankan dua kali per take untuk pengukuran ini. Ini bukan ukuran kecepatan di iPhone.
+
+### Data test saja (pemain 03–05, tidak dipakai untuk menyetel)
+
+| Jalur | F1 nada | Senar benar (lama → baru) | F1 TAB (lama → baru) |
+|---|---|---|---|
+| HP (mode gitar) | 86,9% | 62,3% → **69,3%** | 54,2% → **60,2%** |
+| Server (stem mix) | 86,4% | 62,0% → 68,0% | 53,6% → 58,8% |
+| Oracle | 100% | 61,5% → **68,2%** | 61,5% → 68,2% |
+
+Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
+
+### Per gaya (semua take, pemilih senar baru)
+
+| Gaya | HP: F1 nada | HP: senar benar | Oracle: senar benar |
+|---|---|---|---|
+| Bossa Nova | 88,3% | 73,1% | 71,4% |
+| Funk | 84,7% | 65,2% | 66,5% |
+| Jazz | 87,8% | 70,3% | 71,1% |
+| Rock | 81,6% | 64,4% | 64,5% |
+| Singer-Songwriter | 84,0% | 65,7% | 66,5% |
+
+### Temuan
+
+1. **Deteksi nada di HP lebih baik dari server untuk gitar saja** (F1 85,0% lawan 81,5%). Server hanya dipakai untuk mode full band. Untuk rekaman gitar saja, aplikasi memproses di HP, jadi pengguna memakai jalur yang lebih baik.
+
+2. **Masalah terbesar ada di pemilihan senar, bukan deteksi nada.**
+   - Dengan nada yang sempurna pun, pemilih senar lama hanya cocok dengan pemain di 59,5% not.
+   - Penyebabnya: pencarian lama condong ke posisi dekat nut (fret 0–5). Pemain di GuitarSet justru paling sering bermain di fret 3–9, dan melodi yang sama hampir selalu muat di kedua posisi.
+   - Perbaikan: untuk tingkat advanced dan professional (yang dipakai transkripsi), ada biaya kecil untuk fret di luar 3–9 (`FretboardMapper.homePosition`). Biaya ini menggantikan dorongan ke arah nut. Beginner dan intermediate tidak berubah.
+   - Nilainya dipilih dari 8 kombinasi, hanya dengan data dev. Pemilihan ini menaikkan kecocokan untuk **keenam pemain**: rata-rata per pemain 59,3% → 67,6%, dan nilai terendah 43,1% → 64,4%.
+   - Pada data test, kenaikannya +6,7 poin (oracle) dan +7,0 poin (HP).
+   - Perubahan yang sama ada di core Kotlin (Android). `GuitarSetEvalTest` (Kotlin) memetakan masukan yang sama: senar dan fret **identik dengan Swift di semua 15.877 not referensi dan 15.785 not server**. Tes baru `testAdvancedPartsStayInTheMiddleOfTheNeck` / `advancedPartsStayInTheMiddleOfTheNeck` gagal dengan pemilih lama dan lolos dengan yang baru.
+   - Perubahan ini juga berlaku untuk melodi hasil generator di tingkat advanced dan professional: melodinya sekarang ditulis di tengah leher gitar.
+
+3. **Sisa ±32% senar yang berbeda adalah selera pemain.** Satu melodi bisa dimainkan di dua atau tiga posisi yang sama-sama wajar. Kecocokan per pemain 64–71%: terendah pemain 02 (64,4%), tertinggi pemain 03 (70,7%). TAB hasil F WORD bisa dimainkan, tetapi belum tentu sama dengan cara pemain aslinya. Senar bisa diubah di editor TAB.
+
+4. **Batas E3 di server membuang 6,7% not solo.**
+   - Di GuitarSet, 1.061 dari 15.877 not solo ada di bawah E3. Server (dan mode full band di HP) sengaja membuang not di bawah E3 supaya garis melodi tidak mengikuti bass (lihat tes kebocoran).
+   - Untuk lagu full band dengan lead di register rendah, not-not itu hilang. Mode gitar di HP tidak memakai batas ini (recall < E3: 85,2%).
+   - Batas ini tidak diubah: menggantinya dengan penolakan bocoran dari stem bass hanya bisa diukur dengan Demucs sungguhan (di CI).
+
+5. **Detektor lama (YIN) jauh tertinggal** (F1 69,7%). basic-pitch tetap menjadi pilihan utama. YIN hanya cadangan bila model gagal dimuat.
+
 ## Pemeriksaan manual
 
 - Melodi lokal dicetak sebagai TAB ASCII dan diperiksa: bisa dimainkan, teknik masuk akal.
@@ -267,12 +347,12 @@ Kesimpulan:
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
 6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.
-7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51). Tes kebocoran juga memakai audio sintetis: belum ada rekaman nyata dengan TAB acuan, dan pemisahan Demucs belum diukur pada lagu sungguhan (melodi sintetis bahkan ditaruh Demucs di stem piano). Mode Full band di HP belum memisahkan vokal.
+7. **Transkripsi rekaman nyata** — gitar saja sudah diukur pada 180 rekaman mikrofon GuitarSet (lihat [Akurasi TAB](#akurasi-tab-pada-rekaman-gitar-sungguhan-guitarset)). Itu rekaman studio gitar akustik. Rekaman lewat mikrofon iPhone/HP di ruangan biasa, gitar elektrik dan gitar terdistorsi belum diukur. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51). Tes kebocoran juga memakai audio sintetis: belum ada rekaman nyata dengan TAB acuan, dan pemisahan Demucs belum diukur pada lagu sungguhan (melodi sintetis bahkan ditaruh Demucs di stem piano). Mode Full band di HP belum memisahkan vokal.
 8. **Link sungguhan** — endpoint oEmbed TikTok/Spotify dll. hanya dites dengan jawaban tiruan. YouTube dites sekali dengan link Shorts sungguhan dari pengguna (19 Des 2026, dari container, dengan kode core yang sama): link dikenali, oEmbed menjawab 200, judul dan channel terbaca. Waktu itu pencocok gaya hanya menemukan kata "melodi", karena genre dan artis dangdut belum ada. Sekarang link yang sama memberi Dangdut (dari nama Evi Tamala), A minor harmonis, 124 BPM (tes `testTheUsersShortsLinkFindsDangdut`). Belum dicoba dari aplikasi di HP.
 9. **Android: impor file dan share sheet** — pemilih file dan menu bagikan sistem tidak dikendalikan oleh tes; dekode MediaCodec belum dijalankan oleh tes.
 10. **Mode Edit & sheet reader di iPhone** — sudah dikompilasi dan tur UI `testSheetEditor` lolos di simulator (CI `a0f84b0`), tetapi belum dicoba di iPhone sungguhan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.
 11. **Chord Finder** — engine dites dengan fixture yang sama di Swift dan Kotlin, alur UI dites di simulator dan emulator. Suara strum belum didengar di perangkat sungguhan. Tidak ada pengenalan chord dari mikrofon; nama chord yang sangat jarang (polychord, `alt`) ditolak dengan pesan.
-12. **basic-pitch pada rekaman nyata** — jaringan dan pembaca not di perangkat sama dengan basic-pitch Python pada fixture; akurasi pada rekaman gitar sungguhan (mikrofon iPhone/HP, ruangan, distorsi) belum diukur.
+12. **basic-pitch pada rekaman nyata** — diukur di Linux dengan core Swift yang sama (F1 nada 85,0% pada GuitarSet). Belum diukur di iPhone/HP sungguhan (kecepatan, rekaman mikrofon perangkat, distorsi). Pemilih senar di core Kotlin (Android) memberi hasil identik dengan Swift pada GuitarSet. Deteksi nada basic-pitch versi Kotlin belum dijalankan pada GuitarSet; kesamaannya dengan Swift hanya dites pada fixture.
 13. **Chord pad dan Chord Change** — alur UI lolos di simulator dan emulator dan hasilnya diperiksa tes core (nada tetap di dalam chord, pergeseran terdekat), tetapi kualitas musikalnya belum dinilai pendengar. Suara pad adalah synth sederhana, bukan sampel keyboard.
 14. **Nama di layar utama** — "F WORD by Ojanlody" kemungkinan terpotong di bawah ikon iPhone/Android, karena label di sana hanya muat nama pendek; belum dilihat di perangkat sungguhan.
 15. **Rasa dangdut** — ciri genre diukur oleh tes (akor, interval, cengkok), tetapi belum dinilai pendengar dan belum dibandingkan dengan pemain dangdut sungguhan. Tidak ada kendang atau suling: playback hanya gitar (dan pad chord).
