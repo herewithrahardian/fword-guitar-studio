@@ -13,14 +13,15 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **182 tes, 0 gagal, 2 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet dan benchmark mix, yang hanya jalan bila datasetnya ada). Versi sebelum Open-Unmix (`0a44b75`): 174 tes lolos di Linux dan macOS CI. |
-| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `0a44b75` (Mac arm64): build berhasil, termasuk genre Dangdut dan pemilih senar baru · **semua tes di simulator lolos** (168 lolos, 1 dilewati: 12 tes app, 6 tur UI, tes core) · IPA dibuat dan diterbitkan (release `latest-build`) |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **177 tes, 0 gagal, 2 dilewati** (Linux; yang dilewati adalah pengukuran GuitarSet dan benchmark mix tanpa dataset). Versi sebelum Open-Unmix (`de06a43`): 169 tes lolos di Linux dan CI. |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `de06a43`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **182 tes, 0 gagal, 2 dilewati** (Linux dan macOS CI `e523a95`; yang dilewati adalah pengukuran GuitarSet dan benchmark mix, yang hanya jalan bila datasetnya ada) |
+| Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `e523a95` (Mac arm64): build berhasil, termasuk Open-Unmix · **semua tes di simulator lolos** (175 lolos, 2 dilewati: 12 tes app, 6 tur UI, tes core) · IPA (16 MB) dibuat dan diterbitkan (release `latest-build`) |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **177 tes, 0 gagal, 2 dilewati** (Linux dan CI `e523a95`; yang dilewati adalah pengukuran GuitarSet dan benchmark mix tanpa dataset) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux dan CI) · versi `e523a95`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
 | Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **53 tes, 0 gagal** (Linux) |
-| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **22 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `0a44b75` semua langkah lolos: 19 tes tanpa Demucs, 2 tes dengan Demucs `htdemucs_6s` sungguhan, dan end-to-end (mode gitar → 422 `no_guitar` untuk melodi sintetis yang ditaruh Demucs di stem piano; mode mix → 12 not). Log CI `59ddc49` sudah menunjukkan masalah yang ditemukan audit: mode lama `auto` diam-diam memakai stem **piano**. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **22 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `e523a95` semua langkah lolos: 22 tes tanpa Demucs, 2 tes dengan Demucs `htdemucs_6s` sungguhan, dan end-to-end (mode gitar → 422 `no_guitar` untuk melodi sintetis yang ditaruh Demucs di stem piano; mode mix → 12 not). Log CI `59ddc49` sudah menunjukkan masalah yang ditemukan audit: mode lama `auto` diam-diam memakai stem **piano**. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
 | Kebocoran instrumen lain | Benchmark lagu sintetis yang sama di Swift, Kotlin dan Python: lead + vokal / drum / bass / gitar rhythm | Semua batas lolos. Di HP, not penyanyi di skenario vokal turun dari **62% menjadi 24%** sejak Open-Unmix membuang vokal. Gitar rhythm tetap 42%. Lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark). |
 | Pembuangan vokal di HP (Open-Unmix) | 100 campuran rekaman sungguhan (lead GuitarSet + penyanyi/band MUSDB18), `mir_eval`; keluaran dibandingkan dengan rujukan numpy | F1 lead + vokal **60,0% → 76,8%**, band lengkap 49,6% → 56,1% (Swift dan Kotlin sama). Server tanpa Demucs memakai model yang sama: 60,0% → 76,4% dan 51,0% → 56,4%. Kecepatan di iPhone/HP belum diukur. Lihat [Pembuangan vokal](#pembuangan-vokal-di-perangkat-open-unmix). |
+| Pemisah audio (server) | 9 pemisah dan tanpa pemisahan, pada 100 campuran rekaman sungguhan (lead GuitarSet + MUSDB18), di CI | Demucs `htdemucs_6s` (server): F1 **85,5%** dengan penyanyi, **67,1%** dengan band lengkap. Yang terbaik, BS-RoFormer SW (87,6% dan 70,1%), 11× lebih lambat di CPU dan berbobot 699 MB, jadi server tetap memakai Demucs. Lihat [Perbandingan pemisah](#perbandingan-pemisah-audio-rekaman-sungguhan). |
 | Rekaman gitar sungguhan | GuitarSet: 180 take solo (91 menit, 6 pemain) dengan senar asli tiap not; `mir_eval` | Di HP (mode gitar): **F1 nada 85,0%**, senar sama dengan pemain **67,3%** (sebelumnya 60,2%), F1 TAB 57,2%. Pada pemain yang tidak dipakai untuk menyetel: 69,3%. Lihat [Akurasi TAB](#akurasi-tab-pada-rekaman-gitar-sungguhan-guitarset). |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
@@ -57,6 +58,7 @@ Lingkungan:
 | `b22a2b9` (Mac arm64) | **Semua lolos**: 165 tes core native (termasuk tes kebocoran), tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Audit langkah 1–2: pilihan stem tanpa Auto dan peringatan server pertama kali dikompilasi untuk iOS. Run cadangan di Mac Intel dihentikan karena runner arm64 tersedia. |
 | `1e5f1bf` (Mac arm64) | **Semua lolos**: 172 tes core native, tes app + tur UI di simulator, IPA dibuat dan diterbitkan | Genre Dangdut pertama kali dikompilasi untuk iOS (pilihan genre memakai `Genre.allCases`, jadi Dangdut langsung muncul). |
 | `0a44b75` (Mac arm64) | **Semua lolos**: 174 tes core native (1 dilewati: GuitarSet tanpa dataset), 169 tes di simulator (168 lolos, 1 dilewati), IPA dibuat dan diterbitkan | Pemilih senar dengan prior posisi dari GuitarSet (`de06a43`) pertama kali dites di macOS. Run untuk `de06a43`, `40ead51` dan `459f518` dibatalkan karena push berikutnya (hanya satu build iOS berjalan sekaligus). |
+| `e523a95` (Mac arm64) | **Semua lolos**: 182 tes core native (2 dilewati: GuitarSet dan benchmark mix tanpa dataset), 177 tes di simulator (175 lolos, 2 dilewati), IPA dibuat dan diterbitkan | Open-Unmix pertama kali dikompilasi untuk iOS. Ketujuh tes Open-Unmix lolos di macOS, dengan jalur Accelerate (`vDSP_mmul`) yang tidak ada di Linux, dan di simulator, dengan bobot dari bundle `FWordCore_FWordCore.bundle`. IPA **16 MB**: hampir semuanya `openunmix-vocals.bin` (16,3 MB, tidak bisa dikompresi). Screenshot Full band menunjukkan teks bantuan baru. Tur UI hanya memeriksa tombol Full band; transkripsi Full band di simulator tidak dijalankan. |
 
 ## Bug yang ditemukan lewat screenshot simulator (sudah diperbaiki)
 
@@ -117,7 +119,7 @@ Tur keempat `chordPadAndChordChange` (lolos di CI `5bee9fc`): Generate → **Cho
 
 ### Smoke test build release (`android/ci/emulator-tests.sh`)
 
-APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan dengan UiAutomator: Generate → Play → Save → aplikasi dimatikan paksa dan dibuka lagi → lagu masih ada di Library → dibuka lagi di Studio. Ini memeriksa bahwa R8 tidak merusak serialisasi library. Logcat diperiksa: tidak boleh ada `FATAL EXCEPTION`.
+APK release (R8, ukuran ±16 MB sejak bobot Open-Unmix; sebelumnya ±1,8 MB) dipasang tanpa paket tes, lalu dikendalikan dengan UiAutomator: Generate → Play → Save → aplikasi dimatikan paksa dan dibuka lagi → lagu masih ada di Library → dibuka lagi di Studio. Ini memeriksa bahwa R8 tidak merusak serialisasi library. Logcat diperiksa: tidak boleh ada `FATAL EXCEPTION`.
 
 ### Riwayat CI Android
 
@@ -142,6 +144,7 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `b22a2b9` | **Semua lolos**: 160 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pilihan stem tanpa Auto dan peringatan server. Sertifikat tetap `76fc6f2b…`. |
 | `1e5f1bf` | **Semua lolos**: 167 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Genre Dangdut. Sertifikat tetap `76fc6f2b…`. |
 | `de06a43` | **Semua lolos**: 169 + 12 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Pemilih senar dengan prior posisi (GuitarSet). Sertifikat tetap `76fc6f2b…`. |
+| `e523a95` | **Semua lolos**: 177 + 12 tes JVM (2 dilewati tanpa dataset), 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Open-Unmix membuang penyanyi di mode Full band. APK release **16,0 MB**: bobot 16,3 MB hampir tidak bisa dikompresi. Screenshot Full band menunjukkan teks bantuan baru. Tur UI hanya memeriksa tombol Full band; transkripsi Full band di emulator tidak dijalankan. Sertifikat tetap `76fc6f2b…`. |
 
 ## Tes mesin inti Swift (182)
 
@@ -260,7 +263,7 @@ Demucs `htdemucs_6s` sungguhan di CI pada lagu yang sama. Tes ini hanya mencetak
 | + vokal | 0,87 | vokal 0,38 | 0 | 0,93 | vokal 0,33 | 1 |
 | Full | 0,67 | vokal 0,48, rhythm 0,09 | 3 | 0,73 | vokal 0,42 | 2 |
 
-Dibanding server tanpa Demucs saat itu (vokal 0,63 dan 0,77), kebocoran vokal turun, tetapi masih besar. Pada lagu sintetis yang lain (tes `test_melody_inside_a_band_mix_with_demucs`), Demucs menaruh melodi di stem piano (−1 dB dari lagu), sedangkan stem gitar 64 dB di bawah lagu. Mode gitar sekarang menjawab `no_guitar` untuk lagu itu; dulu `auto` diam-diam memakai stem piano. Pemisahan pada lagu sungguhan baru bisa dinilai dengan rekaman nyata (audit langkah 3).
+Dibanding server tanpa Demucs saat itu (vokal 0,63 dan 0,77), kebocoran vokal turun, tetapi masih besar. Pada lagu sintetis yang lain (tes `test_melody_inside_a_band_mix_with_demucs`), Demucs menaruh melodi di stem piano (−1 dB dari lagu), sedangkan stem gitar 64 dB di bawah lagu. Mode gitar sekarang menjawab `no_guitar` untuk lagu itu; dulu `auto` diam-diam memakai stem piano. Pada campuran rekaman sungguhan, Demucs bekerja jauh lebih baik: F1 85,5% dengan penyanyi dan 67,1% dengan band lengkap (lihat [Perbandingan pemisah](#perbandingan-pemisah-audio-rekaman-sungguhan)).
 
 Kesimpulan:
 
@@ -347,6 +350,47 @@ Di data dev (pemain 00–02): oracle 57,8% → 67,3%, HP 58,4% → 65,7%.
 
 5. **Detektor lama (YIN) jauh tertinggal** (F1 69,7%). basic-pitch tetap menjadi pilihan utama. YIN hanya cadangan bila model gagal dimuat.
 
+## Perbandingan pemisah audio (rekaman sungguhan)
+
+Audit langkah 3. Pertanyaannya: pemisah mana yang memberi lead gitar paling bersih untuk ditranskripsi? Pilihannya dibuat dari pengukuran, bukan dari popularitas. Workflow [`separation-eval.yml`](../.github/workflows/separation-eval.yml), run [50521939825](https://github.com/herewithrahardian/fword-guitar-studio/actions/runs/50521939825) (`0a44b75`), runner CI 4 core CPU tanpa GPU. Penjelasan lengkapnya ada di [`eval/separation`](../eval/separation/README.md).
+
+Data dan cara mengukur:
+
+- 50 potongan 7 detik dari set *test* MUSDB18 (penyanyi, drum, bass, other sungguhan). Ke setiap potongan dicampurkan lead GuitarSet sungguhan dari pemain 03–05, dengan kekerasan setara penyanyi.
+- Dua skenario: lead + penyanyi saja, dan lead + band lengkap.
+- Lead setiap pemisah masuk ke deteksi not server yang sama (basic-pitch, penolakan bocoran terhadap stem lain pemisah itu, pemilih garis). Hanya pemisahnya yang berbeda.
+- Nilai: F1 nada dengan `mir_eval`, onset ±50 ms, nada ±50 cent.
+
+| Pemisah | Lead + vokal | Lead + band lengkap | Kecepatan di CPU | Bobot |
+|---|---|---|---|---|
+| Lead saja (batas atas) | 87,8% | 87,8% | – | – |
+| BS-RoFormer SW, stem gitar | 87,6% | **70,1%** | 0,18× real time | 699 MB |
+| BS-RoFormer buang vokal → `htdemucs_6s` gitar | **87,9%** | 68,8% | 0,061× | 694 MB |
+| **Demucs `htdemucs_6s`, stem gitar (server)** | 85,5% | 67,1% | **2×** | **55 MB** |
+| Mel-RoFormer Kim, mix − vokal | 87,1% | 62,0% | 0,3× | 913 MB |
+| BS-RoFormer viperx 1297, mix − vokal | 87,6% | 62,0% | 0,051× | 639 MB |
+| Demucs `htdemucs` 4 stem, stem other | 85,3% | 61,2% | 1,3× | 84 MB |
+| Open-Unmix `umxhq`, model vokal saja, mix − vokal | 75,6% | 55,6% | 21× | 36 MB |
+| Tanpa pemisahan | 60,0% | 51,0% | – | – |
+| Open-Unmix `umxhq` 4 target, stem other | 70,9% | 48,3% | 4× | 143 MB |
+| HPSS (cadangan lama server tanpa Demucs) | 50,8% | 34,8% | 27× | – |
+
+Temuan:
+
+1. **Bila hanya ada penyanyi, semua pemisah besar hampir mencapai batas atas** (85–88%). Membuang penyanyi sudah cukup.
+2. **Dengan band lengkap, stem gitar yang menentukan.** Pemisah yang hanya membuang vokal tertahan di 62%, karena keyboard dan drum tetap ada. Tiga yang terbaik semuanya punya stem gitar: BS-RoFormer SW 70,1%, BS-RoFormer → Demucs 68,8%, dan Demucs `htdemucs_6s` 67,1%. Bahkan dengan yang terbaik pun masih ada selisih 18 poin dari batas atas. Gitar rhythm dan keyboard di register yang sama ikut masuk stem gitar.
+3. **Server tetap memakai Demucs `htdemucs_6s`.** BS-RoFormer SW lebih tepat 3 poin, tetapi di CPU 11× lebih lambat: lagu 3 menit butuh ±17 menit, bukan ±1,5 menit. Bobotnya juga 13× lebih besar (699 MB lawan 55 MB). Checkpoint-nya berasal dari komunitas, dengan syarat sendiri dan data latih yang tidak disebutkan. Kalau model itu pernah melihat potongan MUSDB18 test ini, keunggulannya terlalu besar. Di server dengan GPU, perbandingan kecepatannya berbeda dan belum diukur.
+4. **Untuk HP dipilih Open-Unmix model vokal** (lihat [Pembuangan vokal](#pembuangan-vokal-di-perangkat-open-unmix)). Hanya model ini yang kecil, berlisensi MIT dan bisa dijalankan tanpa runtime ML. Di CI (PyTorch, dengan penolakan bocoran terhadap stem vokal) hasilnya 75,6% dan 55,6%. Port F WORD tanpa penolakan bocoran memberi 76,8% dan 56,1%.
+5. **Open-Unmix 4 target tidak dipakai.** Stem other-nya lebih buruk daripada tanpa pemisahan saat ada band lengkap (48,3% lawan 51,0%), dan bobotnya 143 MB.
+6. **HPSS lebih buruk daripada tanpa pemisahan**, jadi tidak dipakai lagi.
+
+Batasan:
+
+- Demucs dan Open-Unmix dilatih dengan set *training* MUSDB18, sedangkan potongan di sini dari set *test*.
+- Mix ini bukan lagu sungguhan: gitar dan band tidak direkam bersama, jadi key dan tempo-nya tidak cocok.
+- Open-Unmix versi PyTorch mengeluarkan NaN pada 1 mix vokal dan 2 mix band. Mix itu dihitung tanpa not. Port F WORD tidak menghasilkan NaN.
+- Semua kecepatan diukur di CPU.
+
 ## Ekstraksi melodi (pemilih garis)
 
 Audit langkah 4. basic-pitch menemukan hampir semua not lead (93–94% di GuitarSet), tetapi banyak yang hilang saat satu garis melodi dipilih, terutama di server (92,5% → 81,2%). Server dan aplikasi memilih dengan cara berbeda:
@@ -371,6 +415,19 @@ Cara mengukur:
 | Lead + vokal, HPSS | 49,5% | 50,8% |
 | Lead + band lengkap, HPSS | 33,9% | 34,8% |
 | Lagu uji sintetis, stem terpisah dengan bocoran | recall 0,60, presisi 0,41 | recall 0,80, presisi 0,80 |
+
+Kedua pemilih juga dijalankan pada stem yang dihasilkan pemisah sungguhan di benchmark (workflow [`line-selection-eval.yml`](../.github/workflows/line-selection-eval.yml), run [50530062931](https://github.com/herewithrahardian/fword-guitar-studio/actions/runs/50530062931); stem disimpan sebagai FLAC 22.050 Hz, jadi angkanya bisa beda ±0,2 poin dari [perbandingan pemisah](#perbandingan-pemisah-audio-rekaman-sungguhan)):
+
+| Stem (F1 nada) | Lead + vokal: lama → baru | Lead + band lengkap: lama → baru | Baru tanpa penolakan bocoran (vokal / band) |
+|---|---|---|---|
+| Demucs `htdemucs_6s` gitar (server) | 84,0% → **85,4%** | 60,1% → **67,2%** | 85,2% / 67,1% |
+| BS-RoFormer SW gitar | 86,2% → 87,8% | 65,2% → 70,2% | 87,9% / 70,3% |
+| BS-RoFormer → `htdemucs_6s` | 86,7% → 87,8% | 61,7% → 68,7% | 88,0% / 68,7% |
+| Demucs `htdemucs` 4 stem, other | 82,7% → 85,2% | 55,9% → 61,6% | 85,6% / 61,7% |
+| Open-Unmix vokal, mix − vokal | 73,1% → 75,7% | 49,0% → 55,8% | **76,9% / 56,2%** |
+| Tanpa pemisahan | 58,2% → 60,2% | 47,0% → 50,7% | 60,2% / 50,7% |
+
+Dengan setiap pemisah, pemilih baru lebih baik. Dengan stem Demucs, kenaikannya 7 poin pada band lengkap. Pemilih baru juga hampir tidak membutuhkan penolakan bocoran lagi (selisihnya ±0,4 poin). Satu pengecualian adalah Open-Unmix: penolakan bocoran terhadap stem vokalnya menurunkan F1 (75,7% lawan 76,9%), jadi di HP dan di server tanpa Demucs penolakan bocoran tidak dipakai.
 
 Hasil:
 

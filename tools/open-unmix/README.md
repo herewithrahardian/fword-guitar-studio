@@ -47,5 +47,5 @@ Checksums: `vocals-b62c91ce.pth` sha256 `b62c91ce…9d083`, `openunmix-vocals.bi
 
 What it does not do: only the singer is removed. Drums, bass, keyboards and rhythm guitar stay in
 the audio (the line selection then deals with them as before). The 4-target model's "other" stem
-(drums, bass and vocals all removed) is measured in the benchmark as `umx4-other`; it would need
-four networks (65 MB) on the phone.
+(drums, bass and vocals all removed) was measured too (`umx4-other`): 70.9% with a singer, but
+48.3% with a whole band, below the 51.0% of no separation at all, from four networks (143 MB).

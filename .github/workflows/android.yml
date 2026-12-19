@@ -9,7 +9,8 @@ on:
     branches: [main]
     # ChordFixtures.swift holds the chord cases both apps are tested against.
     paths: ["android/**", ".github/workflows/android.yml", "Packages/FWordCore/Tests/FWordCoreTests/ChordFixtures.swift",
-            "Packages/FWordCore/Tests/FWordCoreTests/BasicPitchFixture.swift", "Packages/FWordCore/Sources/FWordCore/Resources/**"]
+            "Packages/FWordCore/Tests/FWordCoreTests/BasicPitchFixture.swift", "Packages/FWordCore/Tests/FWordCoreTests/OpenUnmixFixture.swift",
+            "Packages/FWordCore/Tests/FWordCoreTests/LeakageFixture.swift", "Packages/FWordCore/Sources/FWordCore/Resources/**"]
   workflow_dispatch:
 
 concurrency:

@@ -8,7 +8,7 @@ Aplikasi untuk **iPhone** (iOS 18+, Swift + SwiftUI) dan **Android** (8.0+, Kotl
 |---|---|---|
 | **Parameter** | Genre, mood, style, key, scale, tempo, birama, panjang, difficulty, jenis gitar, tuning, capo, dan **Player Influence** opsional (8 preset frasa yang terinspirasi ciri umum gitaris seperti John Mayer, Eric Johnson, John Petrucci, Jimi Hendrix; tidak menyalin lick atau lagu mereka). Dikomposisi oleh **Claude** lewat server Anda (Cloud AI), atau oleh **Local Generator** (offline, rule-based, selalu diberi label dan tidak pernah disebut AI). | Hanya untuk Cloud AI |
 | **Rekam / impor audio** (gitar atau suara) | Nada dibaca langsung di HP (deteksi pitch YIN + segmentasi not), lalu dikuantisasi ke tempo dan key yang diperkirakan, dan dipetakan ke senar/fret. | Tidak |
-| **Full band** (rekam atau impor lagu/rekaman band) | **Di HP:** drum disaring, bass diabaikan, lalu garis melodi terkuat di register gitar lead diikuti (bukan pemisahan stem). **Di server (lebih akurat):** **Demucs** (`htdemucs_6s`) memisahkan stem gitar, **basic-pitch** membaca nadanya, not yang bocor dari stem vokal/piano/bass dibuang, strum akord rhythm tidak boleh memotong nada lead, lalu HP menyusunnya menjadi notasi + TAB. Mode gitar tidak pernah diam-diam pindah ke vokal: lagu tanpa gitar memberi pesan "No guitar was found". | Tidak (di HP) · Ya (mode server) |
+| **Full band** (rekam atau impor lagu/rekaman band) | **Di HP:** **Open-Unmix** (jaringan pemisah vokal, MIT, 16 MB, berjalan di HP) membuang penyanyi, **basic-pitch** membaca semua not, lalu satu garis melodi dipilih; drum, bass dan keyboard tidak dipisahkan. Pada campuran rekaman sungguhan: F1 nada 77% dengan penyanyi, 56% dengan band lengkap. **Di server (lebih akurat: 86% dan 67%):** **Demucs** (`htdemucs_6s`) memisahkan stem gitar, **basic-pitch** membaca nadanya, not yang bocor dari stem vokal/piano/bass dibuang, strum akord rhythm tidak boleh memotong nada lead, lalu HP menyusunnya menjadi notasi + TAB. Mode gitar tidak pernah diam-diam pindah ke vokal: lagu tanpa gitar memberi pesan "No guitar was found". | Tidak (di HP) · Ya (mode server) |
 | **Link** (YouTube, TikTok, Spotify, SoundCloud, Vimeo, Instagram) | **Di HP:** aplikasi membaca **metadata publik** (judul, artis) langsung dari oEmbed platform, lalu **daftar kata kunci & artis bawaan** (bukan AI; bahasa Inggris & Indonesia) mengubah judul, artis dan deskripsi Anda menjadi setting, lengkap dengan alasan tiap setting. **Dengan server:** tombol *Ask the AI* meminta saran dari Claude. **Audio dari link tidak pernah diunduh**; hasilnya melodi baru. | Tidak (di HP) · Ya (saran AI) |
 
 Transkripsi dari rekaman atau lagu ditujukan untuk latihan pribadi, dan hasilnya selalu perkiraan. Generator AI hanya membuat melodi baru dan dilarang meniru melodi yang sudah ada.
@@ -53,12 +53,13 @@ Semua tes berjalan otomatis di GitHub Actions pada setiap push. Rinciannya ada d
 
 | Bagian | Tes |
 |---|---|
-| Core Swift (Linux; macOS + simulator iOS di CI) | 112 |
-| Aplikasi iPhone (simulator) | 12 tes app + 5 tur UI |
-| Core Kotlin (JVM) | 107 |
-| Aplikasi Android | 11 tes JVM + 3 tur UI di emulator Pixel 6 + smoke test build release |
-| Backend Node | 46 |
-| Transcriber Python | 13 + 1 tes end-to-end (MP3 → server → Demucs → nada) |
+| Core Swift (Linux; macOS + simulator iOS di CI) | 182 |
+| Aplikasi iPhone (simulator) | 12 tes app + 6 tur UI |
+| Core Kotlin (JVM) | 177 |
+| Aplikasi Android | 12 tes JVM + 4 tur UI di emulator Pixel 6 + smoke test build release |
+| Backend Node | 53 |
+| Transcriber Python | 22 + 2 tes Demucs + 1 tes end-to-end (MP3 → server → Demucs → nada) |
+| Pengukuran pada rekaman sungguhan | GuitarSet (180 take), 100 campuran lead + MUSDB18, 9 pemisah audio dibandingkan |
 
 > Catatan jujur: aplikasi iPhone baru dijalankan di **simulator**, dan aplikasi Android di **emulator**; belum ada yang diuji di perangkat fisik. Panggilan Claude sungguhan belum pernah dijalankan karena butuh kredensial Anthropic di server Anda. Detailnya ada di [docs/FEATURES.md](docs/FEATURES.md).
 
