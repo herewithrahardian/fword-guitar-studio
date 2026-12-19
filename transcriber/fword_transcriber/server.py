@@ -2,7 +2,8 @@
 (which does authentication and rate limiting), so it listens on 127.0.0.1 by default.
 
     GET  /health                -> {"status": "ok", "demucs": bool, "version": "..."}
-    POST /transcribe?stem=auto|guitar|vocals|other|mix  -> body: raw audio bytes (MP3, WAV, FLAC, OGG; M4A with ffmpeg)
+    POST /transcribe?stem=guitar|vocals|other|mix  -> body: raw audio bytes (MP3, WAV, FLAC, OGG; M4A with ffmpeg)
+                                   ("auto", sent by older apps, means guitar)
                                    200 {"notes": [...], "separation": "...", ...}
                                    4xx/5xx {"error": {"code": "...", "message": "..."}}
 
@@ -82,7 +83,7 @@ def make_handler(token: str | None, max_bytes: int, run=transcribe):
             try:
                 result = run(data, stem=stem)
             except TranscriptionError as e:
-                status = 422 if e.code in ("no_melody", "silent_audio") else 415 if e.code == "unsupported_format" else 400
+                status = 422 if e.code in ("no_melody", "silent_audio", "no_guitar") else 415 if e.code == "unsupported_format" else 400
                 return self._error(status, e.code, e.message)
             except Exception:
                 log.exception("transcription failed")

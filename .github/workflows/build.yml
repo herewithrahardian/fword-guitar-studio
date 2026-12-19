@@ -81,8 +81,8 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          # The transcription and basic-pitch suites already ran natively in release (Core tests
-          # step). In a Debug simulator build they are very slow (the transcription suite takes
+          # The transcription, basic-pitch and leakage suites already ran natively in release (Core
+          # tests step). In a Debug simulator build they are very slow (the transcription suite takes
           # about 6 minutes a test on an Intel Mac; basic-pitch runs a neural network).
           # A failed test is run once more: the hosted simulators sometimes fail to start the UI
           # test runner or to take a screenshot. A test that is really broken fails both times.
@@ -91,6 +91,7 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -skip-testing:FWordCoreTests/TranscriptionTests \
             -skip-testing:FWordCoreTests/BasicPitchTests \
+            -skip-testing:FWordCoreTests/LeakageTests \
             -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath ci/FWord.xcresult \
             -quiet CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/app.log

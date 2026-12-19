@@ -106,15 +106,33 @@ def test_strum_does_not_cut_a_held_lead_note():
     assert [n.pitch for n in melody_line([events[0], (0.40, 0.9, 71, 0.65), events[4]])] == [72, 71, 74]
 
 
-def test_choose_stem_prefers_the_guitar():
-    loud, quiet = np.ones(100, dtype=np.float32), np.full(100, 0.05, dtype=np.float32)
-    six = {"guitar": loud * 0.5, "vocals": loud, "other": quiet, "piano": quiet, "bass": loud, "drums": loud}
-    assert pipeline.choose_stem(six, "auto") == "guitar"
-    assert pipeline.choose_stem(dict(six, guitar=quiet * 0.1), "auto") == "vocals"
-    assert pipeline.choose_stem(six, "vocals") == "vocals"
-    four = {"vocals": quiet, "other": loud, "bass": loud, "drums": loud}
-    assert pipeline.choose_stem(four, "guitar") == "other"
-    assert pipeline.choose_stem(four, "auto") == "other"
+def test_guitar_never_becomes_the_vocals_stem():
+    rng = np.random.default_rng(0)
+
+    def stems(**gains):  # independent noise per stem, at these levels
+        return {k: (rng.normal(0, 0.3, 8000) * g).astype(np.float32) for k, g in gains.items()}
+
+    band = dict(vocals=1.0, other=0.05, piano=0.05, bass=1.0, drums=1.0)
+    six = stems(guitar=0.5, **band)
+    for asked in ("auto", "guitar"):
+        assert pipeline.choose_stem(six, asked) == ("guitar", [])
+        # A quiet guitar (about -25 dB under the song) is still the guitar: never the singer instead.
+        assert pipeline.choose_stem(stems(guitar=0.1, **band), asked) == ("guitar", [])
+        # Only bleed left (about -50 dB): say so, and point to Vocals.
+        with pytest.raises(TranscriptionError) as e:
+            pipeline.choose_stem(stems(guitar=0.005, **band), asked)
+        assert e.value.code == "no_guitar" and "Vocals" in e.value.message
+    assert pipeline.choose_stem(six, "vocals") == ("vocals", [])
+    four = stems(vocals=1.0, other=0.5, bass=1.0, drums=1.0)
+    assert pipeline.choose_stem(four, "guitar") == ("other", [pipeline.NO_GUITAR_STEM_WARNING])
+    assert pipeline.choose_stem(four, "auto")[0] == "other"
+    sep = pipeline.from_stems(six, "guitar")
+    assert sep.stem == "guitar" and set(sep.others) == {"vocals", "other", "piano", "bass"}
+
+
+def test_without_demucs_the_answer_says_vocals_stay_in():
+    sep = pipeline.separate(song(with_band=True), "guitar")
+    assert sep.method == "hpss" and sep.warnings == [pipeline.NO_DEMUCS_WARNING]
 
 
 def test_melody_line_empty():
@@ -172,16 +190,25 @@ def test_lead_over_strummed_rhythm_guitar_without_demucs():
 def test_melody_inside_a_band_mix_with_demucs(monkeypatch):
     monkeypatch.delenv("FWORD_DISABLE_DEMUCS", raising=False)
     assert pipeline.demucs_available()
-    # The synthetic melody is a harmonic tone, not a recorded guitar, so Demucs may file it under any
-    # melodic stem. Print where it went, then check that "auto" finds it.
+    # The synthetic melody is a plucked-string model, not a recorded guitar, and Demucs (trained on
+    # real recordings) has filed it under "piano" before. Print where it went. Whatever it does,
+    # guitar mode must answer from the guitar stem or say there is no guitar: before this check,
+    # "auto" moved to the piano stem without telling anyone.
     for strums in (False, True):
         y = song(with_band=True, strums=strums)
         stems = pipeline._separate_demucs(y)
+        mix = pipeline._rms(sum(stems.values()))
         for name, audio in sorted(stems.items()):
             notes = [n.__dict__ for n in melody_line(pipeline.detect_notes(audio))]
-            print(f"demucs strums={strums} stem={name} level={pipeline._rms(audio):.3f} recall={recall(notes):.2f}")
-    result = pipeline.transcribe(encode(song(with_band=True), "WAV"), stem="auto")
-    assert result["separation"] == "demucs"
-    r = recall(result["notes"])
-    print("demucs auto stem", result["stem"], "recall", r)
-    assert r >= 0.6
+            level = pipeline._db(pipeline._rms(audio) / mix)
+            print(f"demucs strums={strums} stem={name} level={level:.1f} dB recall={recall(notes):.2f}")
+    data = encode(song(with_band=True), "WAV")
+    for stem in ("auto", "guitar"):
+        try:
+            result = pipeline.transcribe(data, stem=stem)
+        except pipeline.TranscriptionError as e:
+            print(f"demucs {stem}: {e.code}: {e.message}")
+            assert e.code == "no_guitar" and "Vocals" in e.message
+            continue
+        assert result["separation"] == "demucs" and result["stem"] == "guitar"
+        print(f"demucs {stem} stem guitar recall {recall(result['notes']):.2f}")

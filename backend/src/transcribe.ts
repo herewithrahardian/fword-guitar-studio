@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { ComposeError } from "./composer.js";
 
+// "auto" (older apps) means guitar: the transcriber never switches a guitar request to the vocals.
 export const STEMS = ["auto", "guitar", "vocals", "other", "mix"] as const;
 
 export interface TranscriberConfig {
@@ -29,6 +30,10 @@ export const TranscriberResultSchema = z.object({
   stem: z.string().max(20),
   durationSeconds: z.number(),
   noteEventsDetected: z.number().int(),
+  /** What the user should know, e.g. that vocals were not removed (no Demucs on the transcriber). */
+  warnings: z.array(z.string().max(400)).max(10).default([]),
+  /** Notes dropped because they leaked in from another stem (Demucs only). */
+  bleedNotesRemoved: z.number().int().min(0).default(0),
 });
 export type TranscriberResult = z.infer<typeof TranscriberResultSchema>;
 

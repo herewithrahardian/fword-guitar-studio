@@ -156,11 +156,21 @@ class BackendClientTest {
         route("/v1/transcribe", 200, """{"notes":[{"pitch":64,"onset":0.5,"offset":1.0,"confidence":0.9}],"separation":"demucs","stem":"vocals","durationSeconds":12.5,"noteEventsDetected":1}""")
         start()
         val f = File.createTempFile("upload", ".mp3").apply { writeBytes(ByteArray(2048)) }
-        val r = BackendClient(url(), null).transcribe(f, "audio/mpeg", "auto")
+        val r = BackendClient(url(), null).transcribe(f, "audio/mpeg", "guitar")
         f.delete()
         assertEquals(1, r.notes.size)
         assertEquals(64, r.notes[0].pitch)
         assertEquals("demucs", r.separation)
+        assertEquals(emptyList<String>(), r.warnings) // an older server sends none
+    }
+
+    @Test fun transcribeWarningsArePassedOn() {
+        route("/v1/transcribe", 200, """{"notes":[{"pitch":64,"onset":0.5,"offset":1.0,"confidence":0.9}],"separation":"hpss","stem":"harmonic","durationSeconds":12.5,"noteEventsDetected":1,"warnings":["Demucs is not installed on this server, so vocals stay in."],"bleedNotesRemoved":0}""")
+        start()
+        val f = File.createTempFile("upload", ".mp3").apply { writeBytes(ByteArray(2048)) }
+        val r = BackendClient(url(), null).transcribe(f, "audio/mpeg", "guitar")
+        f.delete()
+        assertEquals(listOf("Demucs is not installed on this server, so vocals stay in."), r.warnings)
     }
 
     @Test fun malformedAnswerIsReported() {

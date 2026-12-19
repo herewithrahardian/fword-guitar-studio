@@ -4,9 +4,16 @@
    it is installed) to mono float audio.
 2. Separate: Demucs (if installed; six-source model htdemucs_6s by default) gives guitar,
    vocals, piano, bass, drums and "other" stems; without Demucs, harmonic/percussive separation
-   removes most of the drums. "auto" takes the guitar stem when it carries enough of the song.
+   removes most of the drums (and nothing else: the response then warns that vocals stay in).
+   Guitar ("auto" means the same) only ever uses the guitar stem: it never switches to the vocals
+   or piano stem. If the guitar stem is nearly silent the request fails with "no_guitar" and says
+   to choose Vocals for the sung melody. Vocals are transcribed only when asked for.
 3. basic-pitch (Spotify, Apache-2.0) turns the chosen stem into note events, polyphonic.
-4. A melody line is picked from those notes: at any moment one note, preferring loud, higher and
+4. Bleed rejection (Demucs only): a note found in the chosen stem whose pitch is clearly louder in
+   another pitched stem at that time (vocals, piano, other, bass) is that instrument leaking
+   through the separation, and is dropped.
+5. Guitar lines leave out the bass register (below E3), as the phone does.
+6. A melody line is picked from those notes: at any moment one note, preferring loud, higher and
    continuous notes. Strummed chords (three or more notes starting within 60 ms) never cut a
    lead note that is already sounding: rhythm and lead guitar share the guitar stem, and this
    keeps the rhythm part from breaking up the lead line. The result is a list of RawNote dicts
@@ -32,6 +39,20 @@ SAMPLE_RATE = 22050
 MAX_SECONDS = 360.0
 STEMS = ("auto", "guitar", "vocals", "other", "mix")
 DEFAULT_DEMUCS_MODEL = "htdemucs_6s"
+# A guitar stem quieter than this (RMS, relative to the whole song) holds no guitar, only bleed.
+MIN_GUITAR_LEVEL_DB = -30.0
+# A note is bleed when another stem holds at least this much more of its energy (10 dB).
+BLEED_RATIO = 10.0
+PITCHED_STEMS = ("guitar", "vocals", "piano", "other", "bass")
+# Lowest note of a guitar line (E3): below it is the bass register, as on the phone. Without this
+# the line follows a loud bass whenever the lead rests (measured with tests/leakage.py).
+LEAD_FLOOR_MIDI = 52
+
+NO_DEMUCS_WARNING = ("Demucs is not installed on this server, so only drums were reduced: vocals and keys "
+                     "are still in the audio and the line can follow the singer. Install the server with "
+                     "--with-demucs for guitar-only transcription.")
+NO_GUITAR_STEM_WARNING = ("This separation model has no guitar stem: the guitars were taken from the "
+                          "\"other\" stem, which also holds keys and synths.")
 
 
 class TranscriptionError(Exception):
@@ -121,38 +142,63 @@ def _rms(x: np.ndarray) -> float:
     return float(np.sqrt(np.mean(x.astype(np.float64) ** 2))) if len(x) else 0.0
 
 
-def choose_stem(stems: dict[str, np.ndarray], requested: str) -> str:
-    """Which separated stem to transcribe. "auto" prefers the guitar stem (lead guitar first)
-    when it holds at least a fifth of the level of the loudest melodic stem; otherwise vocals,
-    then the louder of piano and "other"."""
-    if requested in stems and requested != "auto":
-        return requested
-    if requested == "guitar":  # a four-source model has no guitar stem: guitars are in "other"
-        return "other"
-    level = {k: _rms(v) for k, v in stems.items() if k in ("guitar", "vocals", "other", "piano")}
-    loudest = max(level.values()) if level else 0.0
-    if "guitar" in level and loudest > 0 and level["guitar"] >= 0.2 * loudest:
-        return "guitar"
-    instruments = max((k for k in ("other", "piano") if k in level), key=lambda k: level[k], default="other")
-    if "vocals" in level and level["vocals"] >= 0.6 * level.get(instruments, 0.0):
-        return "vocals"
-    return instruments
+def _db(ratio: float) -> float:
+    return 20 * float(np.log10(max(ratio, 1e-12)))
 
 
-def separate(y: np.ndarray, stem: str = "auto") -> tuple[np.ndarray, str, str]:
-    """Returns (audio, separation method, stem used)."""
+def choose_stem(stems: dict[str, np.ndarray], requested: str) -> tuple[str, list[str]]:
+    """Which separated stem to transcribe, and what the user should know about it.
+
+    Guitar ("auto" is the same) takes the guitar stem, or "other" from a four-source model that
+    has none (with a warning). It never moves to the vocals or piano stem: a song without guitar
+    fails with "no_guitar" instead of silently giving the singer's melody. Vocals and "other" are
+    used only when asked for."""
+    want = "guitar" if requested in ("auto", "guitar") else requested
+    if want != "guitar":
+        if want not in stems:
+            raise TranscriptionError("bad_stem", f"This separation model has no {want} stem.")
+        return want, []
+    if "guitar" not in stems:
+        return "other", [NO_GUITAR_STEM_WARNING]
+    mix = sum(stems.values())
+    level = _db(_rms(stems["guitar"]) / max(_rms(mix), 1e-9))
+    if level < MIN_GUITAR_LEVEL_DB:
+        raise TranscriptionError(
+            "no_guitar",
+            f"No guitar was found in this recording (the separated guitar part is {abs(level):.0f} dB "
+            "below the song). To transcribe the sung melody instead, choose Vocals.")
+    return "guitar", []
+
+
+@dataclass
+class Separation:
+    audio: np.ndarray
+    method: str  # demucs | hpss | none
+    stem: str
+    warnings: list
+    # The other pitched stems (Demucs only), to recognise notes that leaked into `audio`.
+    others: dict
+
+
+def separate(y: np.ndarray, stem: str = "auto") -> Separation:
     if stem == "mix":
-        return y, "none", "mix"
+        return Separation(y, "none", "mix", [], {})
     if demucs_available():
         try:
             stems = _separate_demucs(y)
-            stem = choose_stem(stems, stem)
-            return stems[stem], "demucs", stem
         except Exception as e:  # fall back rather than fail the request
             log.warning("Demucs failed, using HPSS: %s", e)
+        else:
+            return from_stems(stems, stem)
     import librosa
     harmonic = librosa.effects.harmonic(y, margin=3.0)
-    return harmonic.astype(np.float32), "hpss", "harmonic"
+    return Separation(harmonic.astype(np.float32), "hpss", "harmonic", [NO_DEMUCS_WARNING], {})
+
+
+def from_stems(stems: dict[str, np.ndarray], requested: str, method: str = "demucs") -> Separation:
+    used, warnings = choose_stem(stems, requested)
+    others = {k: v for k, v in stems.items() if k != used and k in PITCHED_STEMS}
+    return Separation(stems[used], method, used, warnings, others)
 
 
 def _separate_demucs(y: np.ndarray) -> dict[str, np.ndarray]:
@@ -227,6 +273,48 @@ def drop_harmonics(events):
         if not harmonic:
             keep.append((s, e, p, a))
     return keep
+
+
+def note_energy(spec: np.ndarray, start: float, end: float, midi: int, harmonics: int = 4,
+                n_fft: int = 4096, hop: int = 512) -> float:
+    """Energy of a note's fundamental and first harmonics (each within a quarter tone) over its
+    first second, from a magnitude spectrogram (bins x frames) at SAMPLE_RATE."""
+    f0 = 440.0 * 2 ** ((midi - 69) / 12)
+    a = max(0, int(start * SAMPLE_RATE / hop))
+    b = min(spec.shape[1], max(a + 1, int(min(end, start + 1.0) * SAMPLE_RATE / hop) + 1))
+    total = 0.0
+    for h in range(1, harmonics + 1):
+        lo = int(np.floor(f0 * h * 2 ** (-0.5 / 12) * n_fft / SAMPLE_RATE))
+        hi = int(np.ceil(f0 * h * 2 ** (0.5 / 12) * n_fft / SAMPLE_RATE))
+        if lo >= spec.shape[0]:
+            break
+        band = spec[lo:min(hi + 1, spec.shape[0]), a:b]
+        total += float(np.sum(band.astype(np.float64) ** 2)) / h  # upper partials count for less
+    return total
+
+
+def reject_bleed(events, audio: np.ndarray, others: dict, ratio: float = BLEED_RATIO):
+    """Drops notes that leaked into `audio` from another stem: the note's partials carry at least
+    `ratio` times more energy in another pitched stem (vocals, piano, other, bass) over the same
+    time. Separation leaves such ghosts typically 10-20 dB under the real instrument; a note the
+    guitar really plays (even in unison with the singer) is not that much weaker in its own stem.
+    Returns (kept events, dropped events)."""
+    if not events or not others:
+        return list(events), []
+    import librosa
+
+    def spectrum(x):
+        return np.abs(librosa.stft(np.asarray(x, dtype=np.float32), n_fft=4096, hop_length=512))
+
+    own = spectrum(audio)
+    rival = {k: spectrum(v) for k, v in others.items()}
+    kept, dropped = [], []
+    for e in events:
+        s, end, p = e[0], e[1], e[2]
+        mine = note_energy(own, s, end, p)
+        loudest = max(note_energy(spec, s, end, p) for spec in rival.values())
+        (dropped if loudest > ratio * mine else kept).append(e)
+    return kept, dropped
 
 
 def strummed(events, window: float = 0.06, min_notes: int = 3) -> set:
@@ -321,17 +409,27 @@ def melody_line(events, min_duration: float = 0.07) -> list[RawNote]:
 
 def transcribe(data: bytes, stem: str = "auto") -> dict:
     y = decode_audio(data)
-    duration = len(y) / SAMPLE_RATE
-    audio, method, used = separate(y, stem)
-    low, high = (80.0, 1100.0) if used == "vocals" else (70.0, 1400.0)
-    events = detect_notes(audio, low, high)
-    notes = melody_line(events)
+    result = transcribe_separation(separate(y, stem))
+    result["durationSeconds"] = round(len(y) / SAMPLE_RATE, 3)
+    return result
+
+
+def transcribe_separation(sep: Separation) -> dict:
+    """Notes of one separated stem (see `separate` / `from_stems`)."""
+    low, high = (80.0, 1100.0) if sep.stem == "vocals" else (70.0, 1400.0)
+    events = detect_notes(sep.audio, low, high)
+    if sep.stem != "vocals":
+        events = [e for e in events if e[2] >= LEAD_FLOOR_MIDI]
+    kept, dropped = reject_bleed(events, sep.audio, sep.others)
+    notes = melody_line(kept)
     if not notes:
         raise TranscriptionError("no_melody", "No clear melody was found in this audio.")
     return {
         "notes": [asdict(n) for n in notes],
-        "separation": method,
-        "stem": used,
-        "durationSeconds": round(duration, 3),
+        "separation": sep.method,
+        "stem": sep.stem,
+        "warnings": list(sep.warnings),
+        "durationSeconds": round(len(sep.audio) / SAMPLE_RATE, 3),
         "noteEventsDetected": len(events),
+        "bleedNotesRemoved": len(dropped),
     }

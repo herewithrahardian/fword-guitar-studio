@@ -31,12 +31,14 @@ object TranscriptionService {
 
     fun onServer(client: BackendClient, file: File, mime: String, stem: String, options: TranscriptionOptions): Outcome {
         val r = client.transcribe(file, mime, stem)
-        val separation = when (r.separation) {
+        var separation = when (r.separation) {
             "demucs" -> "Demucs stem separation (${r.stem})"
-            "hpss" -> "harmonic/percussive separation (Demucs not installed on the server)"
+            "hpss" -> "harmonic/percussive separation (Demucs not installed on the server: vocals not removed)"
             else -> "no separation"
         }
-        return Outcome(MelodyTranscriber.compose(r.notes, options, onDevice = false), "Transcribed by the F WORD server · $separation", r.notes)
+        if (r.bleedNotesRemoved > 0) separation += " · ${r.bleedNotesRemoved} note${if (r.bleedNotesRemoved == 1) "" else "s"} from other instruments left out"
+        val result = MelodyTranscriber.compose(r.notes, options, onDevice = false)
+        return Outcome(result.copy(warnings = r.warnings + result.warnings), "Transcribed by the F WORD server · $separation", r.notes)
     }
 
     /** Copies a picked file into the cache (so it can be uploaded with a known length). */

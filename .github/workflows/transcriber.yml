@@ -64,16 +64,30 @@ jobs:
           for i in $(seq 30); do curl -sf http://127.0.0.1:8790/health && break; sleep 1; done
           curl -sf -H "Authorization: Bearer app-secret" http://127.0.0.1:8787/health | tee /tmp/health.json
           grep -q '"transcription":true' /tmp/health.json
+          # Guitar mode: the synthetic melody is a plucked-string model that Demucs has filed under
+          # "piano", so the honest answers are notes from the guitar stem or 422 no_guitar (which
+          # only Demucs can give: the fallback has no guitar stem to measure). Never another stem.
           curl -s -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer app-secret" -H "Content-Type: audio/mpeg" \
-            --data-binary @/tmp/song.mp3 "http://127.0.0.1:8787/v1/transcribe?stem=auto" | tee /tmp/result.txt
-          grep -q 'HTTP 200' /tmp/result.txt
-          grep -q '"separation": *"demucs"' /tmp/result.txt
+            --data-binary @/tmp/song.mp3 "http://127.0.0.1:8787/v1/transcribe?stem=guitar" | tee /tmp/result.txt
+          # Whole mix: notes must come back through both servers.
+          curl -s -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer app-secret" -H "Content-Type: audio/mpeg" \
+            --data-binary @/tmp/song.mp3 "http://127.0.0.1:8787/v1/transcribe?stem=mix" | tee /tmp/mix.txt
           python3 - <<'EOF'
           import json
-          body = open('/tmp/result.txt').read().rsplit('\nHTTP', 1)[0]
-          notes = json.loads(body)['notes']
-          print(len(notes), 'notes:', [n['pitch'] for n in notes])
-          assert len(notes) >= 6
+          def read(path):
+              body, status = open(path).read().rsplit('\nHTTP ', 1)
+              return int(status), json.loads(body)
+          status, guitar = read('/tmp/result.txt')
+          if status == 200:
+              assert guitar['separation'] == 'demucs' and guitar['stem'] == 'guitar', guitar
+              print('guitar stem:', len(guitar['notes']), 'notes', guitar.get('warnings'))
+          else:
+              assert status == 422 and guitar['error']['code'] == 'no_guitar', guitar
+              print('guitar stem: no_guitar:', guitar['error']['message'])
+          status, mix = read('/tmp/mix.txt')
+          assert status == 200 and mix['separation'] == 'none', mix
+          print('whole mix:', len(mix['notes']), 'notes:', [n['pitch'] for n in mix['notes']])
+          assert len(mix['notes']) >= 6
           EOF
 
       - name: Logs

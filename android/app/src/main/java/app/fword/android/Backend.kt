@@ -20,7 +20,11 @@ class BackendClient(private val baseURL: String, private val accessToken: String
 
     @Serializable private data class ServerError(val error: Body) { @Serializable data class Body(val code: String = "", val message: String = "") }
     @Serializable data class Health(val status: String, val model: String? = null, val contractVersion: Int? = null)
-    @Serializable data class TranscribeResponse(val notes: List<RawNote>, val separation: String, val stem: String, val durationSeconds: Double, val noteEventsDetected: Int)
+    /** `warnings` (e.g. vocals not removed without Demucs) and `bleedNotesRemoved` are missing from older servers. */
+    @Serializable data class TranscribeResponse(
+        val notes: List<RawNote>, val separation: String, val stem: String, val durationSeconds: Double, val noteEventsDetected: Int,
+        val warnings: List<String> = emptyList(), val bleedNotesRemoved: Int = 0,
+    )
     @Serializable data class LinkInfo(val metadata: Metadata, val metadataFound: Boolean, val suggestion: Suggestion, val model: String, val note: String) {
         @Serializable data class Metadata(val platform: String, val title: String? = null, val author: String? = null, val url: String)
         @Serializable data class Suggestion(

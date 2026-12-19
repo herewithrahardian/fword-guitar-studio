@@ -10,6 +10,10 @@ extension BackendClient {
         var stem: String
         var durationSeconds: Double
         var noteEventsDetected: Int
+        /// e.g. that vocals were not removed (no Demucs on the server). Missing from older servers.
+        var warnings: [String]?
+        /// Notes dropped because they leaked in from another stem (vocals, keys, bass).
+        var bleedNotesRemoved: Int?
     }
 
     /// Uploads an audio file; the server separates the melody stem and detects its notes.
@@ -133,11 +137,15 @@ struct TranscriptionService: Sendable {
 
     func transcribeOnServer(fileURL: URL, stem: String, client: BackendClient, options: TranscriptionOptions) async throws -> (Outcome, [RawNote]) {
         let response = try await client.transcribe(fileURL: fileURL, stem: stem)
-        let result = try MelodyTranscriber.compose(response.notes, options: options, onDevice: false)
-        let separation = switch response.separation {
+        var result = try MelodyTranscriber.compose(response.notes, options: options, onDevice: false)
+        result.warnings = (response.warnings ?? []) + result.warnings
+        var separation = switch response.separation {
         case "demucs": "Demucs stem separation (\(response.stem))"
-        case "hpss": "harmonic/percussive separation (Demucs not installed on the server)"
+        case "hpss": "harmonic/percussive separation (Demucs not installed on the server: vocals not removed)"
         default: "no separation"
+        }
+        if let removed = response.bleedNotesRemoved, removed > 0 {
+            separation += " · \(removed) note\(removed == 1 ? "" : "s") from other instruments left out"
         }
         return (Outcome(result: result, detail: "Transcribed by the F WORD server · \(separation)"), response.notes)
     }

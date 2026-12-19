@@ -182,7 +182,7 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
     var guitar by remember { mutableStateOf(GuitarType.CLEAN_ELECTRIC) }
     var tuning by remember { mutableStateOf(Tuning.STANDARD) }
     var fit by rememberSaveable { mutableStateOf(true) }
-    var stem by rememberSaveable { mutableStateOf("auto") }
+    var stem by rememberSaveable { mutableStateOf("guitar") }
     // Full band: transcribe on the F WORD server (stem separation) instead of on this phone.
     var fullSongOnServer by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf<String?>(null) }
@@ -238,13 +238,13 @@ private fun AudioTranscribePanel(vm: AppViewModel) {
                 Segmented(listOf(false, true), fullSongOnServer, { if (it) "F WORD server" else "This phone" }, tag = "fullSongProcessor") { fullSongOnServer = it }
                 if (fullSongOnServer) {
                     if (vm.backendClient == null) Notice(vm.serverUnavailableReason, icon = Icons.Filled.Warning)
-                    Choice("Melody from", listOf("auto", "guitar", "vocals", "other", "mix"), stem, {
-                        when (it) { "auto" -> "Auto (lead guitar first)"; "guitar" -> "Lead guitar"; "vocals" -> "Vocals"; "other" -> "Other instruments"; else -> "Whole mix" }
+                    Choice("Melody from", listOf("guitar", "vocals", "other", "mix"), stem, {
+                        when (it) { "guitar" -> "Lead guitar"; "vocals" -> "Vocals (sung melody)"; "other" -> "Other instruments"; else -> "Whole mix" }
                     }) { stem = it }
                     PrimaryButton("Choose a song file…", Modifier.testTag("chooseSongButton"), enabled = busy == null && vm.backendClient != null, icon = Icons.Filled.MusicNote) {
                         pickSong.launch(arrayOf("audio/*"))
                     }
-                    SmallLabel("Up to 25 MB by default (server setting). The file is sent to your F WORD server only. With Demucs the server separates a guitar stem, removes strummed chords and keeps the lead line; rhythm and lead guitar share that stem, so the lead is picked by register and loudness.")
+                    SmallLabel("Up to 25 MB by default (server setting). The file is sent to your F WORD server only. With Demucs the server separates a guitar stem, drops notes that leaked in from the singer or keys, removes strummed chords and keeps the lead line; rhythm and lead guitar share that stem, so the lead is picked by register and loudness. Lead guitar never switches to the singer: a song without guitar gives a message instead. Without Demucs the server cannot remove vocals and says so with the result.")
                 } else {
                     SmallLabel("On this phone, without uploading: basic-pitch finds every note in the mix, then F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. For songs like that, the F WORD server (stem separation) is more accurate.")
                 }

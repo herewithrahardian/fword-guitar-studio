@@ -1,6 +1,6 @@
 # Laporan tes
 
-Tanggal: 18 Desember 2026.
+Tanggal: 19 Desember 2026.
 
 Lingkungan:
 
@@ -13,12 +13,13 @@ Lingkungan:
 
 | Bagian | Cara dites | Hasil |
 |---|---|---|
-| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi, yang sudah berjalan native) | **163 tes, 0 gagal** (Linux dan macOS CI, commit `4923fb1`) |
+| Mesin inti `FWordCore` (Swift) | `swift test -c release` di Linux dan macOS (CI), plus di simulator iOS (tanpa suite transkripsi dan kebocoran, yang sudah berjalan native) | **165 tes, 0 gagal** (Linux; 163 di macOS CI `4923fb1`, ditambah 2 tes kebocoran baru) |
 | Aplikasi iPhone | `xcodebuild test` di simulator, target iOS 18.0 | Versi `4923fb1`: build berhasil · **160 tes di simulator, 0 gagal** (12 tes app + 6 tur UI, termasuk `testChordPadAndChordChange` dan Link tanpa server + 142 tes core) · IPA dibuat dan diterbitkan (release `latest-build`) |
-| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **158 tes, 0 gagal** (Linux dan CI, `8e17859`) |
-| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **11 tes JVM, 0 gagal** (Linux dan CI) · versi `eacf8d1`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
-| Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **49 tes, 0 gagal** (Linux) |
-| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **13 tes, 0 gagal** tanpa Demucs (Linux dan CI `98b854f`). Tes Demucs sungguhan dengan model 6 sumber **gagal** di `98b854f` (recall 0,55 < 0,6 pada lagu sintetis + strum, stem `other`); tes diubah di `54e1d16` tetapi CI tidak berjalan (jatah GitHub Actions habis), jadi tes Demucs dan end-to-end untuk model `htdemucs_6s` **belum terverifikasi**. |
+| Mesin inti Kotlin (`android/core`) | JUnit di JVM (Linux dan CI) | **160 tes, 0 gagal** (Linux; 158 di CI `8e17859`, ditambah 2 tes kebocoran baru) |
+| Aplikasi Android | JUnit di JVM; tur UI Compose di emulator Pixel 6 (API 33); smoke test build release (R8) dengan UiAutomator | **12 tes JVM, 0 gagal** (Linux; 11 di CI sebelumnya) · versi `eacf8d1`: keempat tur UI (`tour` termasuk Link tanpa server, `sheetEditor`, `chordFinder`, `chordPadAndChordChange`) dan smoke test release **lolos** di emulator, logcat tanpa crash. |
+| Backend (Node 22 + TypeScript) | `npm test` di Linux dan CI | **51 tes, 0 gagal** (Linux) |
+| Transcriber (Python) | `pytest` dengan lagu sintetis; Demucs sungguhan di CI; end-to-end lewat server Node | **18 tes lolos, 2 dilewati** (butuh Demucs) di Linux. Di CI `59ddc49` semua langkah lolos, termasuk Demucs `htdemucs_6s` sungguhan dan end-to-end. Log CI itu juga menunjukkan masalah yang ditemukan audit: Demucs menaruh melodi sintetis di stem **piano** (stem gitar hampir senyap) dan mode lama `auto` diam-diam memakai stem piano. Sekarang mode gitar tidak pernah pindah stem (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)). |
+| Kebocoran instrumen lain | Benchmark lagu sintetis yang sama di Swift, Kotlin dan Python: lead + vokal / drum / bass / gitar rhythm | Semua batas lolos. Di HP (tanpa pemisahan): **62% not hasil skenario vokal berasal dari penyanyi**, 42% di skenario rhythm dari gitar rhythm. Lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark). |
 | Request ke API Anthropic | Panggilan SDK ditangkap dengan `fetch` palsu (tanpa memanggil API) | Body sesuai: `claude-opus-5-5`, streaming, `thinking: adaptive`, `fallbacks: "default"` + header beta, `output_config.format` = skema JSON |
 
 ## Riwayat build CI
@@ -63,6 +64,7 @@ Lingkungan:
 
 1. **Memilih Overdrive, suaranya tetap clean.** Penyebab: jenis gitar lagu (mis. *Overdrive Electric Guitar* di Generate) tidak pernah dipakai untuk memilih suara playback; playback selalu memakai voice default di Settings (Clean). Sekarang suara mengikuti jenis gitar lagu (iPhone & Android), bisa diganti per lagu di lembar playback, dan di Settings ada pilihan "Match the song's guitar". Tur UI Android memeriksa: setelah generate preset Prog Shred (gitar distortion) voice = distortion; pilih Nylon → nylon; ganti gitar ke Overdrive Electric → overdrive.
 2. **Suara overdrive/distortion lama kurang bagus**: dulu hanya satu `tanh` + low-pass, tanpa kabinet, dan nada tinggi mati terlalu cepat. Sekarang ada rantai pedal → amp (oversampling 4×) → EQ → kabinet → reverb, plus model senar dengan interpolasi Lagrange (lihat kelompok tes "Nada gitar"). Nilai diatur dengan pengukuran (crest factor, sustain, spektrum, alias), bukan didengar manusia.
+3. **Mode gitar di server bisa diam-diam mentranskripsi stem lain** (temuan audit). Penyebab: `auto` memilih stem lain jika stem gitar lemah; di CI `59ddc49` Demucs menaruh melodi sintetis di stem piano dan `auto` memakainya. Sekarang mode gitar hanya memakai stem gitar atau menjawab `no_guitar` dengan saran memilih Vocals; pilihan "Auto" dihapus dari aplikasi (iPhone dan Android).
 
 ## Tur UI (`UITests/ScreenshotTourTests.swift`)
 
@@ -133,9 +135,9 @@ APK release (R8, ukuran ~1,8 MB) dipasang tanpa paket tes, lalu dikendalikan den
 | `8e17859` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Link tanpa server di emulator: link YouTube yang tidak ada + deskripsi "slow sad blues in A minor" → **Suggest settings** (HP mencoba membaca judul lewat oEmbed; video itu tidak ada, jadi saran berasal dari deskripsi) → alasan "Genre: Blues" → **Use these settings** → request = Blues, A minor. Sertifikat tetap `76fc6f2b…`. |
 | `eacf8d1` | **Semua lolos**: 158 + 11 tes JVM, 4 tur UI, smoke test release, logcat bersih; APK diterbitkan | Tur `sheetEditor` sekarang juga mengetuk kartu **New Blank Sheet** di Home: lembar baru "Untitled sheet" kosong dan terbuka di mode Edit. Settings menampilkan lisensi basic-pitch. |
 
-## Tes mesin inti Swift (163)
+## Tes mesin inti Swift (165)
 
-Port Kotlin (`android/core`, 158 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
+Port Kotlin (`android/core`, 160 tes) memakai kelompok yang sama; beberapa kasus Swift digabung menjadi satu tes JUnit.
 
 | Kelompok | Tes |
 |---|---|
@@ -156,6 +158,7 @@ Port Kotlin (`android/core`, 158 tes) memakai kelompok yang sama; beberapa kasus
 | basic-pitch di perangkat (7) | sinyal fixture dibuat sama dengan referensi; bobot model terbaca (format sendiri, tanpa Core ML/ONNX); keluaran jaringan sama dengan basic-pitch Python (jumlah per matriks dalam 2·10⁻⁴, nilai sampel dalam 3·10⁻³); not yang dibaca sama dengan `note_creation.py` basic-pitch (jumlah & pitch persis; awal/akhir ±3 frame ≈ 35 ms karena pustaka matematika Apple dan Linux berbeda di digit terakhir); "hantu" overtone dibuang dari garis melodi; resampler menjaga pitch dan level; diam → tidak ada not |
 | Chord track & chord pad (31) | lagu lama tanpa chord tetap terbuka; simbol → root/suffix/bass dan transpose; ejaan root mengikuti key; pad diatonik + angka Romawi (juga borrowed: bVI, bVII, V7 di minor) dan sebaliknya; mode menjaga nama nada; progresi ikut pindah key dan terbaca kembali dari chord track; satu chord per bar, layout berulang/menggabung; skala chord meminjam nada dengan huruf sama; voicing pad rapat dan bergerak halus; generator menulis chord-nya sendiri / **mengikuti chord pilihan** (nada panjang di ketukan kuat = nada chord) dan nada pinjaman tidak dianggap salah oleh validator; progresi buruk ditolak; **Chord Change**: not pindah ke nada chord baru yang terdekat (jarak terpendek, nada skala tetap kecuali bentrok), ke chord pinjaman, opsi *Keep notes*, hanya not di bawah chord itu, ganti semua chord yang sama, ganti seluruh progresi, tambah/hapus chord; edit bar (sisip/hapus/duplikat) menjaga chord track; pad berbunyi di bawah gitar; simbol chord tepat di atas ketukannya; MusicXML `<harmony>` dan MIDI (track "Chords") round-trip, `<harmony>` dari aplikasi lain terbaca; kontrak AI membawa chord |
 | Link tanpa server (12) | link didukung dikenali dan URL oEmbed resmi dibuat (youtu.be, YouTube Music → www, TikTok, Spotify, SoundCloud, Vimeo); Instagram tanpa oEmbed (perlu kunci aplikasi) dengan pesan jelas; host lain, user:password, port, skema lain dan teks bukan link ditolak; parsing oEmbed (karakter kontrol dibuang, batas panjang, JSON tanpa judul/artis → tidak ada metadata); aturan: nama pemain → preset Player Influence (juga nama channel "JohnMayerVEVO", "Artist - Topic"); caption TikTok dengan hashtag dan key; deskripsi bahasa Indonesia ("lagu galau akustik, pelan"); kata genre mengalahkan daftar artis; "Kunci Gitar …" tidak dibaca sebagai key G; judul tanpa petunjuk → tidak ada yang diubah; key/tempo/birama yang ditulis eksplisit; lofi & neo soul; preset + perubahan eksplisit diterapkan. Kasus yang sama di Swift dan Kotlin. |
+| Kebocoran (2) | fixture bersama Swift + Kotlin + Python (`LeakageFixture.swift`) terbaca sama di ketiga bahasa; mode Full band di perangkat pada 6 skenario dengan batas recall dan kebocoran per skenario (lihat [Tes kebocoran](#tes-kebocoran-leakage-benchmark)) |
 
 ## Tes aplikasi iPhone (12)
 
@@ -170,17 +173,72 @@ Tur UI `testChordFinder`: Home → **Chord Finder** → shape awal `x32010` = **
 
 Tur UI kedua (`testGenerateModes`) membuka mode Audio (tombol rekam & impor), Full band (tanpa server: rekam & impor aktif di iPhone; mode server: unggah dinonaktifkan) dan Link.
 
-## Tes backend (49)
+## Tes backend (51)
 
 - **Validator (14)** — 5 fixture yang dibuat oleh core Swift aplikasi (4/4, 6/8 + capo, Drop D solo blues, 3/4 Eb Standard 32 bar, pop C dengan chord) lolos validasi server; penolakan bar/tempo/birama salah, nada di luar jangkauan, chord & tumpang tindih, timing di luar grid, not melewati akhir, aturan teknik, section; triplet desimal diterima; nada di luar key hanya peringatan.
 - **Composer (11)** — lagu valid dikembalikan dengan model yang menjawab; lagu rusak dikirim kembali ke Claude sekali (giliran assistant dipertahankan); menyerah setelah satu perbaikan gagal; `refusal` dan `max_tokens` ditangani; error SDK dipetakan tanpa membocorkan kredensial; normalisasi; prompt memuat semua parameter dan aturan orisinalitas; preset influence menambahkan ciri frasa umum tanpa nama pemain dan nilai tak dikenal ditolak; teks ciri di server sama persis dengan teks di core Swift. Chord pilihan pengguna menang atas chord dari model, chord dari model dibersihkan, dan prompt mencantumkan chord tetap atau meminta model memilihnya.
 - **Server HTTP (8)** — `/health`; `/v1/generate` sukses; token salah → 401; request tidak valid, JSON rusak, body terlalu besar ditolak sebelum memanggil Claude; error diteruskan sebagai JSON; rate limit; reset jendela rate limit; 404/405.
 - **Link-info (10)** — platform yang didukung dikenali dan link dinormalisasi; host lain, skema lain dan trik alamat ditolak (tidak ada fetch sembarangan); metadata oEmbed dibaca dari endpoint tetap platform lalu Claude ditanya; Instagram tanpa token Meta tidak mengirim request; Instagram dengan token memakai Graph oEmbed; video privat/dihapus memberi error jelas kecuali pengguna mendeskripsikannya; refusal & output buruk; saran dibatasi; metadata dikutip sebagai data JSON di prompt; endpoint HTTP.
-- **Transcribe (6)** — audio diteruskan dengan token bersama dan not dikembalikan; auth, stem, tipe, ukuran dan body kosong diperiksa sebelum diteruskan; error transcriber diteruskan; sibuk, token tidak cocok, crash dan jawaban buruk dipetakan; transcriber tidak dikonfigurasi / tidak terjangkau; rate limit terpisah.
+- **Transcribe (8)** — audio diteruskan dengan token bersama dan not dikembalikan; auth, stem, tipe, ukuran dan body kosong diperiksa sebelum diteruskan; error transcriber diteruskan; sibuk, token tidak cocok, crash dan jawaban buruk dipetakan; transcriber tidak dikonfigurasi / tidak terjangkau; rate limit terpisah; peringatan transcriber (mis. Demucs tidak terpasang) diteruskan ke aplikasi, dan transcriber lama tanpa peringatan tetap diterima; "tidak ada gitar" (`no_guitar`) menjadi 422 dengan kodenya.
 
-## Tes transcriber Python (13 + end-to-end)
+## Tes transcriber Python (18 + 2 dengan Demucs + end-to-end)
 
-Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu; dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7; sekarang 0,91); melodi di atas akor rhythm yang di-strum tanpa Demucs (recall ≥ 0,7; 0,82); strum tidak memotong nada lead yang ditahan; pemilihan stem (`auto` memilih gitar dulu; `guitar` pada model 4 sumber → `other`); dengan Demucs sungguhan, `auto` (recall ≥ 0,6); server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal). Tes end-to-end di CI: MP3 → server Node → transcriber dengan Demucs → not.
+Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikodekan sebagai WAV/FLAC/MP3: pemilihan satu not per waktu; dekode tiga format; file kosong, senyap dan rusak ditolak; melodi solo dari MP3 (recall ≥ 0,9); melodi di dalam mix band tanpa Demucs (recall ≥ 0,7); melodi di atas akor rhythm yang di-strum tanpa Demucs (recall ≥ 0,7); strum tidak memotong nada lead yang ditahan; server HTTP (health, transkripsi, auth/ukuran/validasi, error tanpa detail internal).
+
+Pemilihan stem (perbaikan audit langkah 1):
+
+- mode gitar (dan `auto` dari aplikasi lama) **tidak pernah pindah** ke stem vokal atau piano: gitar yang pelan (sekitar −25 dB dari lagu) tetap dipakai; stem gitar yang lebih dari 30 dB di bawah lagu memberi error `no_guitar` dengan saran memilih **Vocals**;
+- model 4 sumber tanpa stem gitar memakai `other` dengan peringatan;
+- tanpa Demucs, jawaban server membawa peringatan bahwa vokal dan keyboard masih ada di audio;
+- not yang bocor dari stem lain dibuang (lihat di bawah), tetapi not yang benar-benar dimainkan gitar bersama penyanyi (unison, penyanyi 4 dB lebih keras) tetap ada.
+
+Tes Demucs sungguhan (hanya di CI): mencetak ke stem mana Demucs menaruh setiap bagian lagu sintetis, lalu memeriksa bahwa mode gitar menjawab dari stem gitar atau dengan `no_guitar`, tidak pernah dari stem lain. End-to-end di CI: MP3 → server Node → transcriber dengan Demucs, mode gitar (not dari stem gitar atau 422 `no_guitar`) dan mode mix (not harus kembali lewat kedua server).
+
+## Tes kebocoran (leakage benchmark)
+
+Audit langkah 2. Lagu uji 5 bar (100 BPM) dengan lead gitar di bar 1, 3 dan 5. Penyanyi bernyanyi sendirian di bar 2 dan 4 dan di bawah gitar di bar 3 dan 5. Setiap skenario menambahkan satu bagian ke lead: **vokal**, **drum**, **bass**, **gitar rhythm** (strum), atau semuanya (**full**), dengan level RMS relatif terhadap lead (vokal 0 dB, bass −3, rhythm −6, drum −3). Lagu, level, dan batas lolos ditulis sekali di `LeakageFixture.swift` dan dibaca oleh tes Swift, Kotlin dan Python, jadi ketiganya mengukur audio yang sama.
+
+- **Recall**: bagian dari 15 not lead yang ditemukan dengan pitch tepat dan onset dalam ±80 ms.
+- **Bocor**: bagian dari not hasil yang sama pitch-nya dengan not bagian lain dan tumpang tindih ≥ 50% dengannya (vokal, bass atau rhythm).
+- Batas lolos diatur sedikit di bawah hasil sekarang. Tujuannya menangkap kemunduran, bukan menyatakan hasilnya bagus.
+
+**Audionya sintetis**: gitar adalah model senar Karplus-Strong, vokal adalah sumber dengan formant /a/, vibrato dan napas. Angka di bawah menunjukkan arah dan besar masalah, bukan akurasi pada lagu sungguhan.
+
+Di HP, mode Full band tanpa server (Swift dan Kotlin memberi angka yang sama):
+
+| Skenario | Recall | Presisi | Bocor |
+|---|---|---|---|
+| Solo | 0,93 | 0,93 | — |
+| + vokal | 0,80 | 0,38 | **vokal 0,62** |
+| + drum | 0,93 | 0,95 | — |
+| + bass | 0,67 | 1,00 | — |
+| + rhythm | 0,73 | 0,58 | **rhythm 0,42** |
+| Full | 0,80 | 0,39 | **vokal 0,58** |
+
+Server tanpa Demucs (HPSS hanya mengurangi drum):
+
+| Skenario | Recall | Bocor |
+|---|---|---|
+| Solo | 0,93 | — |
+| + vokal | 0,73 | vokal 0,63 |
+| + drum | 1,00 | — |
+| + bass | 0,60 | — (31% not lain) |
+| + rhythm | 0,73 | rhythm 0,48 |
+| Full | 0,47 | vokal 0,77 |
+
+Server dengan stem terpisah (stem tiruan dengan sisa bocoran yang diketahui: vokal −15 dB dan bass −20 dB di stem gitar, dst.):
+
+| | Recall | Bocor vokal | Bocor rhythm | Not dibuang |
+|---|---|---|---|---|
+| Tanpa penolakan bocoran | 0,60 | 0,33 | 0,33 | — |
+| Dengan penolakan bocoran | 0,60 | **0,18** | 0,41 | 9 |
+
+Kesimpulan:
+
+- Drum dan bass hampir tidak bocor ke TAB.
+- Masalah utamanya vokal. Di HP tidak ada pemisahan sama sekali, jadi lebih dari separuh not hasil adalah not penyanyi. Perbaikan di server tidak mengubah hasil di HP.
+- Gitar rhythm tetap bocor di semua mode (sekitar 40%), karena stem gitar Demucs memuat semua gitar.
+- Lead di bawah E3 sekarang dibuang di server, sama seperti di HP. Ini mencegah garis melodi mengikuti bass.
 
 ## Pemeriksaan manual
 
@@ -197,7 +255,7 @@ Lagu sintetis dengan melodi yang diketahui (ditambah bass, pad dan drum), dikode
 4. **Ekspor dari UI** — MIDI/MusicXML/WAV dites di core; render PDF dan share sheet belum dijalankan oleh tes.
 5. **Generate sungguhan lewat Claude** — butuh server dengan kredensial Anthropic.
 6. Edit lanjutan dari UI di iPhone (ganti pitch/fret/teknik lewat tombol panel) — panel terbuka di tes UI, tetapi tombolnya belum diketuk; di Android, tombol pitch + undo diketuk oleh tur UI.
-7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51).
+7. **Transkripsi rekaman nyata** — akurasi hanya diukur dengan lagu sintetis. Mikrofon simulator/emulator tidak memberi suara gitar sungguhan. Mode full band di perangkat belum dicoba pada lagu sungguhan (vokal, reverb, gitar terdistorsi asli) dan kecepatannya belum diukur di iPhone XR. Lead yang dimainkan serendah akor rhythm sering terlewat (tes sintetis P 0,66 / R 0,51). Tes kebocoran juga memakai audio sintetis: belum ada rekaman nyata dengan TAB acuan, dan pemisahan Demucs belum diukur pada lagu sungguhan (melodi sintetis bahkan ditaruh Demucs di stem piano). Mode Full band di HP belum memisahkan vokal.
 8. **Link sungguhan** — endpoint oEmbed YouTube/TikTok/Spotify dll. hanya dites dengan jawaban tiruan.
 9. **Android: impor file dan share sheet** — pemilih file dan menu bagikan sistem tidak dikendalikan oleh tes; dekode MediaCodec belum dijalankan oleh tes.
 10. **Mode Edit & sheet reader di iPhone** — sudah dikompilasi dan tur UI `testSheetEditor` lolos di simulator (CI `a0f84b0`), tetapi belum dicoba di iPhone sungguhan. Pemilih file (`fileImporter` / SAF) tidak bisa dikendalikan tes UI; impor diuji di core (Swift & Kotlin) dan lewat ViewModel Android. Partitur nyata dari MuseScore/Guitar Pro/TuxGuitar hanya diwakili fixture buatan.

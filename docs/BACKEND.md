@@ -101,19 +101,21 @@ Respons: `{ metadata: {platform, title, author, url}, metadataFound, suggestion:
 
 ## Transkripsi lagu penuh (`POST /v1/transcribe`)
 
-Body: file audio itu sendiri (MP3, M4A, WAV, FLAC, OGG; `Content-Type: audio/…` atau `application/octet-stream`), maksimal `FWORD_TRANSCRIBE_MAX_MB`. Query `stem`: `auto` (default; gitar lead dulu), `guitar` (stem gitar: rhythm + lead), `vocals`, `other` (instrumen lain selain gitar, piano, bass, drum), atau `mix` (tanpa pemisahan, untuk rekaman solo).
+Body: file audio itu sendiri (MP3, M4A, WAV, FLAC, OGG; `Content-Type: audio/…` atau `application/octet-stream`), maksimal `FWORD_TRANSCRIBE_MAX_MB`. Query `stem`: `guitar` (default; stem gitar: rhythm + lead), `vocals` (melodi yang dinyanyikan), `other` (instrumen lain selain gitar, piano, bass, drum), atau `mix` (tanpa pemisahan, untuk rekaman solo). `auto` dari aplikasi versi lama sama dengan `guitar`.
 
 Server Node memeriksa token aplikasi, rate limit, tipe dan ukuran file, lalu meneruskan audio ke layanan Python di `transcriber/`:
 
-1. **Pemisahan stem** dengan [Demucs](https://github.com/facebookresearch/demucs) (MIT, model enam sumber `htdemucs_6s`: gitar, vokal, piano, bass, drum, other; bisa diganti dengan `FWORD_DEMUCS_MODEL`) jika terpasang. `auto` memilih stem gitar bila levelnya paling tidak seperlima stem melodi terkeras; kalau tidak, vokal, lalu piano/other yang lebih keras. Dengan model empat sumber, `guitar` jatuh ke `other`. Tanpa Demucs: pemisahan harmonik/perkusif (HPSS librosa) — drum hilang, tapi bass dan iringan tetap ada, jadi hasilnya lebih kasar.
+1. **Pemisahan stem** dengan [Demucs](https://github.com/facebookresearch/demucs) (MIT, model enam sumber `htdemucs_6s`: gitar, vokal, piano, bass, drum, other; bisa diganti dengan `FWORD_DEMUCS_MODEL`) jika terpasang. Mode gitar **tidak pernah pindah ke stem vokal atau piano**: kalau stem gitar hampir senyap (lebih dari 30 dB di bawah lagu), jawabannya error `no_guitar` dengan saran memilih Vocals. Vokal hanya ditranskripsi bila diminta. Dengan model empat sumber (tanpa stem gitar), `guitar` memakai `other` dan jawabannya memberi peringatan bahwa keyboard/synth ikut di sana. Tanpa Demucs: pemisahan harmonik/perkusif (HPSS librosa) — drum berkurang, tapi vokal, bass dan iringan tetap ada; jawabannya memberi peringatan bahwa vokal tidak dibuang.
 2. **Deteksi nada polifonik** dengan [basic-pitch](https://github.com/spotify/basic-pitch) (Apache-2.0, model ONNX bawaan via onnxruntime; tanpa TensorFlow).
-3. **Pemilihan garis melodi**: satu nada pada satu waktu, ditimbang menurut kekerasan dan kedekatan ke register melodi; harmonik oktaf/12th dibuang; nada bass dan iringan yang jauh dari register melodi diabaikan. Strum akor (≥ 3 nada berbeda yang mulai dalam 60 ms) tidak boleh memotong nada lead yang sedang berbunyi; ini yang memisahkan lead dari rhythm di stem gitar yang sama.
+3. **Buang not bocoran** (hanya dengan Demucs): not di stem gitar yang energinya (nada dasar + 3 harmonik pertama selama not itu) **10 dB lebih kuat** di stem lain (vokal, piano, other, bass) adalah suara instrumen lain yang bocor lewat pemisahan, jadi dibuang. Not gitar sungguhan, bahkan yang unisono dengan penyanyi, tidak selemah itu di stemnya sendiri. Jumlah not yang dibuang dikirim sebagai `bleedNotesRemoved`.
+4. **Register bass dibuang** untuk garis gitar: nada di bawah E3, sama seperti di HP. Tanpa ini garis mengikuti bass yang keras setiap kali lead diam (terukur di tes kebocoran).
+5. **Pemilihan garis melodi**: satu nada pada satu waktu, ditimbang menurut kekerasan dan kedekatan ke register melodi; harmonik oktaf/12th dibuang; nada bass dan iringan yang jauh dari register melodi diabaikan. Strum akor (≥ 3 nada berbeda yang mulai dalam 60 ms) tidak boleh memotong nada lead yang sedang berbunyi; ini yang memisahkan lead dari rhythm di stem gitar yang sama.
 
-Hasilnya nada mentah (detik, MIDI, confidence). Aplikasi mengubahnya menjadi komposisi (tempo, kuantisasi 1/16, key, oktaf, TAB) dengan kode yang sama seperti transkripsi di perangkat.
+Hasilnya nada mentah (detik, MIDI, confidence) plus `warnings` (ditampilkan aplikasi bersama hasil). Aplikasi mengubahnya menjadi komposisi (tempo, kuantisasi 1/16, key, oktaf, TAB) dengan kode yang sama seperti transkripsi di perangkat.
 
-Kode error: `transcriber_not_configured` (503), `transcriber_unavailable` (503), `transcriber_busy` (503), `no_melody`/`silent_audio` (422), `unsupported_format` (415), `too_large` (413), `timeout` (504), `server_misconfigured` (502, token Node ↔ transcriber tidak cocok), `transcriber_error` (502). Detail error internal tidak diteruskan ke aplikasi.
+Kode error: `transcriber_not_configured` (503), `transcriber_unavailable` (503), `transcriber_busy` (503), `no_melody`/`silent_audio`/`no_guitar` (422), `unsupported_format` (415), `too_large` (413), `timeout` (504), `server_misconfigured` (502, token Node ↔ transcriber tidak cocok), `transcriber_error` (502). Detail error internal tidak diteruskan ke aplikasi.
 
-**Batasan jujur:** ini perkiraan otomatis, bukan transkripsi sempurna. Gitar rhythm dan lead ada di satu stem gitar, jadi lead dipilih secara heuristik (register, kekerasan, strum). Pada mix yang padat, nada iringan bisa masuk dan nada melodi bisa terlewat; vokal dengan banyak vibrato/glissando terkuantisasi kasar. Hasilnya selalu bisa diedit di Studio. Gunakan untuk latihan pribadi atas lagu yang Anda berhak gunakan; generator AI tetap hanya membuat melodi orisinal.
+**Batasan jujur:** ini perkiraan otomatis, bukan transkripsi sempurna. Gitar rhythm dan lead ada di satu stem gitar, jadi lead dipilih secara heuristik (register, kekerasan, strum); tes kebocoran mengukur bahwa sekitar 40 % not hasil pada lagu uji dengan rhythm gitar masih berasal dari rhythm (lihat [TEST_REPORT](TEST_REPORT.md#tes-kebocoran-leakage-benchmark)). Not lead di bawah E3 ikut terbuang. Pada mix yang padat, nada iringan bisa masuk dan nada melodi bisa terlewat; vokal dengan banyak vibrato/glissando terkuantisasi kasar. Hasilnya selalu bisa diedit di Studio. Gunakan untuk latihan pribadi atas lagu yang Anda berhak gunakan; generator AI tetap hanya membuat melodi orisinal.
 
 ### Menjalankan transcriber
 
@@ -134,7 +136,7 @@ Lalu jalankan server Node dengan `FWORD_TRANSCRIBER_URL=http://127.0.0.1:8790` d
 npm test
 ```
 
-44 tes: validator (termasuk fixture yang dibuat oleh core Swift aplikasi), alur komposisi dengan klien Claude palsu (perbaikan, penolakan, jawaban terpotong, pemetaan error), server HTTP (auth, validasi, batas ukuran, rate limit, routing), link-info (pengenalan platform, penolakan host lain/SSRF, oEmbed palsu, Instagram tanpa token, video privat, pembatasan saran) dan transcribe (dengan layanan transcriber palsu: token bersama, batas ukuran/tipe, pemetaan error, rate limit). Tes tidak memanggil API Anthropic atau platform sungguhan.
+51 tes: validator (termasuk fixture yang dibuat oleh core Swift aplikasi), alur komposisi dengan klien Claude palsu (perbaikan, penolakan, jawaban terpotong, pemetaan error), server HTTP (auth, validasi, batas ukuran, rate limit, routing), link-info (pengenalan platform, penolakan host lain/SSRF, oEmbed palsu, Instagram tanpa token, video privat, pembatasan saran) dan transcribe (dengan layanan transcriber palsu: token bersama, batas ukuran/tipe, pemetaan error, `no_guitar`, peringatan diteruskan, rate limit). Tes tidak memanggil API Anthropic atau platform sungguhan.
 
 Transcriber Python:
 
@@ -142,7 +144,7 @@ Transcriber Python:
 cd transcriber && .venv/bin/pip install pytest && FWORD_DISABLE_DEMUCS=1 .venv/bin/python -m pytest -q
 ```
 
-11 tes dengan lagu sintetis (melodi diketahui + bass/pad/drum), dikodekan sebagai WAV/FLAC/MP3: dekode, penolakan file kosong/senyap/rusak, melodi solo dari MP3 (recall ≥ 0,9), melodi di dalam mix band tanpa Demucs (recall ≥ 0,7, monofonik), dengan Demucs (recall ≥ 0,6; berjalan di CI), dan server HTTP. Workflow `.github/workflows/transcriber.yml` menjalankan semuanya di Ubuntu plus tes end-to-end: MP3 → server Node → transcriber (Demucs) → nada.
+18 tes (+ 2 yang butuh Demucs, berjalan di CI) dengan lagu sintetis, dikodekan sebagai WAV/FLAC/MP3: dekode, penolakan file kosong/senyap/rusak, pemilihan stem (gitar tidak pernah jadi vokal; `no_guitar`; peringatan tanpa Demucs), melodi solo dari MP3 (recall ≥ 0,9), melodi di dalam mix band tanpa Demucs (recall ≥ 0,7, monofonik), dengan Demucs (recall ≥ 0,6), server HTTP, dan **tes kebocoran** (`tests/test_leakage.py`): lagu uji yang sama dengan aplikasi, lead gitar dicampur satu per satu dengan vokal, drum, bass dan rhythm gitar, plus stem terpisah dengan bocoran yang diketahui untuk menguji pembuangan not bocoran. Workflow `.github/workflows/transcriber.yml` menjalankan semuanya di Ubuntu plus tes end-to-end: MP3 → server Node → transcriber (Demucs) → nada.
 
 Membuat ulang fixture dari core Swift:
 

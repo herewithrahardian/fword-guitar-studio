@@ -9,7 +9,7 @@ const notes = [
   { pitch: 64, onset: 0.01, offset: 0.58, confidence: 0.9, velocity: 0.8 },
   { pitch: 67, onset: 0.59, offset: 1.2, confidence: 0.85, velocity: 0.75 },
 ];
-const okResult = { notes, separation: "demucs", stem: "vocals", durationSeconds: 7.3, noteEventsDetected: 30 };
+const okResult = { notes, separation: "demucs", stem: "vocals", durationSeconds: 7.3, noteEventsDetected: 30, warnings: [], bleedNotesRemoved: 2 };
 
 interface Seen { path: string; token: string | undefined; bytes: number }
 
@@ -64,6 +64,31 @@ test("forwards the audio with the shared token and returns the notes", () =>
       assert.deepEqual(await res.json(), okResult);
       assert.deepEqual(seen, [{ path: "/transcribe?stem=vocals", token: "secret-tx", bytes: 5000 }]);
     })));
+
+test("passes the transcriber's warnings on; an older transcriber without them gives none", () => {
+  let calls = 0;
+  return fakeTranscriber(
+    () => ++calls === 1
+      ? [200, { ...okResult, stem: "harmonic", separation: "hpss", warnings: ["Demucs is not installed on this server, so vocals stay in."] }]
+      : [200, { notes, separation: "demucs", stem: "guitar", durationSeconds: 7.3, noteEventsDetected: 30 }],
+    (url) =>
+      withBackend(url, async (post) => {
+        const first = await (await post(audio, { stem: "guitar" })).json();
+        assert.deepEqual(first.warnings, ["Demucs is not installed on this server, so vocals stay in."]);
+        const second = await (await post(audio, { stem: "guitar" })).json();
+        assert.deepEqual([second.warnings, second.bleedNotesRemoved], [[], 0]);
+      }));
+});
+
+test("no guitar in the song is the user's 422 with the transcriber's message", () =>
+  fakeTranscriber(
+    () => [422, { error: { code: "no_guitar", message: "No guitar was found in this recording. To transcribe the sung melody instead, choose Vocals." } }],
+    (url) =>
+      withBackend(url, async (post) => {
+        const res = await post(audio, { stem: "guitar" });
+        assert.equal(res.status, 422);
+        assert.equal((await res.json()).error.code, "no_guitar");
+      })));
 
 test("checks auth, stem, content type, size and empty bodies before forwarding", () =>
   fakeTranscriber(() => [200, okResult], (url, seen) =>

@@ -15,7 +15,7 @@ struct AudioTranscribeView: View {
     @State private var guitarType: GuitarType = .cleanElectric
     @State private var tuning: Tuning = .standard
     @State private var fitToRange = true
-    @State private var stem = "auto"
+    @State private var stem = "guitar"
     /// Full band: transcribe on the F WORD server (stem separation) instead of on this iPhone.
     @State private var fullSongOnServer = false
     @State private var importing = false
@@ -197,9 +197,8 @@ struct AudioTranscribeView: View {
                         .font(.footnote).foregroundStyle(Theme.warning)
                 }
                 Picker("Melody from", selection: $stem) {
-                    Text("Auto (lead guitar first)").tag("auto")
                     Text("Lead guitar").tag("guitar")
-                    Text("Vocals").tag("vocals")
+                    Text("Vocals (sung melody)").tag("vocals")
                     Text("Other instruments").tag("other")
                     Text("Whole mix").tag("mix")
                 }
@@ -215,7 +214,7 @@ struct AudioTranscribeView: View {
             Text("Full band")
         } footer: {
             if fullSongOnServer {
-                Text("The file is uploaded to your F WORD server for this transcription only (up to 25 MB and 6 minutes). With Demucs installed the server separates a guitar stem, removes strummed chords and keeps the lead line. Rhythm and lead guitar share one stem, so the lead is picked by register and loudness. Links to YouTube, Instagram, TikTok or Spotify cannot be transcribed: those services do not allow downloading their audio.")
+                Text("The file is uploaded to your F WORD server for this transcription only (up to 25 MB and 6 minutes). With Demucs installed the server separates a guitar stem, drops notes that leaked in from the singer or keys, removes strummed chords and keeps the lead line. Lead guitar never switches to the singer: a song without guitar gives a message instead. Rhythm and lead guitar share one stem, so the lead is picked by register and loudness. Without Demucs the server cannot remove vocals and says so with the result. Links to YouTube, Instagram, TikTok or Spotify cannot be transcribed: those services do not allow downloading their audio.")
             } else {
                 Text("On this iPhone, without uploading: basic-pitch finds every note in the mix, then F WORD keeps one line: bass notes and overtones are left out, strummed chords count for less and higher notes win close calls. This is not stem separation: where a singer or keyboard is louder than the guitar in the same register, F WORD follows that instead, and during guitar rests accompaniment notes can slip in. For songs like that, the F WORD server (stem separation) is more accurate.")
             }
