@@ -17,7 +17,7 @@ public enum Ticks {
 }
 
 public enum Genre: String, CaseIterable, Codable, Sendable, Identifiable {
-    case pop, rock, alternativeRock, indie, blues, jazz, metal, acoustic, ambient, folk, cinematic
+    case pop, rock, alternativeRock, indie, blues, jazz, metal, acoustic, ambient, folk, cinematic, dangdut
     public var id: String { rawValue }
     public var displayName: String {
         switch self {
@@ -32,6 +32,7 @@ public enum Genre: String, CaseIterable, Codable, Sendable, Identifiable {
         case .ambient: "Ambient"
         case .folk: "Folk"
         case .cinematic: "Cinematic"
+        case .dangdut: "Dangdut"
         }
     }
 }

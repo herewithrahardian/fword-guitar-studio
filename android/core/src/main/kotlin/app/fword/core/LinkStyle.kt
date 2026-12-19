@@ -183,6 +183,7 @@ object LinkStyleMatcher {
 
     // Longer and more specific phrases come first: the first rule that matches wins.
     internal val genreRules = listOf(
+        Rule(listOf("dangdut koplo", "dangdut", "koplo", "orkes melayu", "irama melayu", "pantura"), Genre.DANGDUT),
         Rule(listOf("blues rock", "blues", "bluesy", "12 bar"), Genre.BLUES),
         Rule(listOf("prog metal", "heavy metal", "death metal", "metalcore", "metal", "djent", "thrash", "deathcore"), Genre.METAL),
         Rule(listOf("bossa nova", "jazz", "jazzy", "bossa", "bebop", "swing", "fusion"), Genre.JAZZ),
@@ -271,6 +272,12 @@ object LinkStyleMatcher {
             "iwan fals", "ebiet g ade", "nadin amizah"))
         genre(Genre.CINEMATIC, listOf("hans zimmer", "ludovico einaudi", "joe hisaishi", "explosions in the sky", "ennio morricone"))
         genre(Genre.AMBIENT, listOf("brian eno", "sigur ros", "lofi girl", "chillhop music"))
+        genre(Genre.DANGDUT, listOf("rhoma irama", "soneta group", "evi tamala", "evie tamala", "elvy sukaesih", "rita sugiarto", "meggi z",
+            "meggy z", "mansyur s", "a rafiq", "iis dahlia", "ikke nurjanah", "cucu cahyati", "camelia malik",
+            "hamdan att", "muchsin alatas", "ida laila", "itje trisnawati", "noer halimah", "jhonny iskandar",
+            "dewi perssik", "inul daratista", "via vallen", "nella kharisma", "happy asmara", "denny caknan",
+            "lesti kejora", "ayu ting ting", "cita citata", "siti badriah", "iyeth bustami", "mega mustika",
+            "wiwik sagita", "tasya rosmala", "om monata", "new pallapa", "om sera", "om adella", "fildan"))
     }
 
     /** What each guitar-friendly genre default sets when the text names a genre but not these. */
@@ -288,6 +295,7 @@ object LinkStyleMatcher {
         Genre.AMBIENT -> GenreDefault(MusicKey(2, KeyMode.MAJOR), ScaleType.MAJOR_PENTATONIC, 68, MelodyStyle.AMBIENT_LEAD, GuitarType.CLEAN_ELECTRIC)
         Genre.FOLK -> GenreDefault(MusicKey(7, KeyMode.MAJOR), ScaleType.MAJOR, 96, MelodyStyle.MAIN_MELODY, GuitarType.ACOUSTIC_STEEL)
         Genre.CINEMATIC -> GenreDefault(MusicKey(2, KeyMode.MINOR), ScaleType.MINOR, 72, MelodyStyle.EMOTIONAL_LEAD, null)
+        Genre.DANGDUT -> GenreDefault(MusicKey(9, KeyMode.MINOR), ScaleType.HARMONIC_MINOR, 124, MelodyStyle.MAIN_MELODY, null)
     }
 
     /** One piece of text to read, in priority order: the user's description, then the title, then the author. */

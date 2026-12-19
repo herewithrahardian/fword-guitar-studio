@@ -135,11 +135,35 @@ struct InfluenceProfile: Sendable {
     var bend = 1.0
     var vibrato = 1.0
     var bendAmounts: [Double]? = nil
+    /// Chance that a held note on the beat gets a cengkok mordent (note, neighbour, note).
+    var mordent = 0.0
 
     static let neutral = InfluenceProfile()
 
-    static func of(_ influence: PlayerInfluence?) -> InfluenceProfile {
-        guard let influence else { return .neutral }
+    /// Dangdut phrasing, used when the genre is Dangdut and no player influence is chosen:
+    /// harmonic minor (its augmented second between the sixth and the leading tone), cengkok
+    /// mordents and slides into held notes, half-step bends, a wide vibrato, and the pickup
+    /// figures (eighth + two sixteenths, triplets, off-beat entries) of an orkes Melayu melody.
+    static var dangdut: InfluenceProfile {
+        typealias C = Context.Cell
+        var p = InfluenceProfile()
+        p.minorParent = .harmonicMinor
+        p.space = 1.2
+        p.extraCells = [(C(durations: [24, 12, 12], minDifficulty: .intermediate), 1.4),
+                        (C(durations: [16, 16, 16], minDifficulty: .intermediate), 1.0),
+                        (C(durations: [-12, 12, 24], minDifficulty: .intermediate), 1.2),
+                        (C(durations: [36, 12], minDifficulty: .intermediate), 1.0)]
+        p.legato = 1.3
+        p.slide = 1.8
+        p.bend = 0.8
+        p.vibrato = 1.5
+        p.bendAmounts = [1, 1, 2]
+        p.mordent = 0.35
+        return p
+    }
+
+    static func of(_ influence: PlayerInfluence?, genre: Genre? = nil) -> InfluenceProfile {
+        guard let influence else { return genre == .dangdut ? .dangdut : .neutral }
         typealias C = Context.Cell
         var p = InfluenceProfile()
         switch influence {

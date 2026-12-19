@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const CONTRACT_VERSION = 1;
 
-export const GENRES = ["pop", "rock", "alternativeRock", "indie", "blues", "jazz", "metal", "acoustic", "ambient", "folk", "cinematic"] as const;
+export const GENRES = ["pop", "rock", "alternativeRock", "indie", "blues", "jazz", "metal", "acoustic", "ambient", "folk", "cinematic", "dangdut"] as const;
 export const MOODS = ["sad", "dark", "romantic", "happy", "melancholic", "emotional", "mysterious", "energetic", "peaceful"] as const;
 export const STYLES = ["emotionalLead", "guitarHook", "mainMelody", "guitarSolo", "bluesLicks", "melodicRiff", "ambientLead"] as const;
 export const SCALES = ["major", "minor", "majorPentatonic", "minorPentatonic", "blues", "dorian", "mixolydian", "harmonicMinor"] as const;

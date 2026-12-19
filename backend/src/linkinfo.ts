@@ -142,6 +142,8 @@ You only get the link's public metadata (platform, title, author) and maybe a sh
 
 Suggest: genre, mood, melody style, key, scale, tempo (bpm 40-220) and time signature for an original melody in the spirit of that kind of music. If you recognise the artist or track, you may use what is generally known about its style (genre, energy, typical tempo range). Do not try to recall or describe the actual melody, riff or chord progression, and do not suggest copying it: the app will compose something new.
 
+Genres are the app's list; use dangdut for Indonesian dangdut, koplo and orkes Melayu.
+
 Choose a guitar-friendly key that fits the style; it does not have to be the original's key. Confidence: "high" only when the metadata clearly identifies a well-known style, "low" when the title says little (for example a generic video title).
 
 reasoning: one or two plain sentences for the user, saying what the guess is based on (for example "Based on the artist's usual style: ..."), and never claiming you listened to the track.`;

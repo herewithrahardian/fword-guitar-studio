@@ -201,6 +201,7 @@ public enum LinkStyleMatcher {
 
     // Longer and more specific phrases come first: the first rule that matches wins.
     static let genreRules: [Rule<Genre>] = [
+        Rule(phrases: ["dangdut koplo", "dangdut", "koplo", "orkes melayu", "irama melayu", "pantura"], value: .dangdut),
         Rule(phrases: ["blues rock", "blues", "bluesy", "12 bar"], value: .blues),
         Rule(phrases: ["prog metal", "heavy metal", "death metal", "metalcore", "metal", "djent", "thrash", "deathcore"], value: .metal),
         Rule(phrases: ["bossa nova", "jazz", "jazzy", "bossa", "bebop", "swing", "fusion"], value: .jazz),
@@ -296,6 +297,12 @@ public enum LinkStyleMatcher {
                     "iwan fals", "ebiet g ade", "nadin amizah"])
         add(.cinematic, ["hans zimmer", "ludovico einaudi", "joe hisaishi", "explosions in the sky", "ennio morricone"])
         add(.ambient, ["brian eno", "sigur ros", "lofi girl", "chillhop music"])
+        add(.dangdut, ["rhoma irama", "soneta group", "evi tamala", "evie tamala", "elvy sukaesih", "rita sugiarto", "meggi z",
+                       "meggy z", "mansyur s", "a rafiq", "iis dahlia", "ikke nurjanah", "cucu cahyati", "camelia malik",
+                       "hamdan att", "muchsin alatas", "ida laila", "itje trisnawati", "noer halimah", "jhonny iskandar",
+                       "dewi perssik", "inul daratista", "via vallen", "nella kharisma", "happy asmara", "denny caknan",
+                       "lesti kejora", "ayu ting ting", "cita citata", "siti badriah", "iyeth bustami", "mega mustika",
+                       "wiwik sagita", "tasya rosmala", "om monata", "new pallapa", "om sera", "om adella", "fildan"])
         return list
     }()
 
@@ -321,6 +328,7 @@ public enum LinkStyleMatcher {
         case .ambient: GenreDefault(key: MusicKey(tonic: 2, mode: .major), scale: .majorPentatonic, tempo: 68, style: .ambientLead, guitar: .cleanElectric)
         case .folk: GenreDefault(key: MusicKey(tonic: 7, mode: .major), scale: .major, tempo: 96, style: .mainMelody, guitar: .acousticSteel)
         case .cinematic: GenreDefault(key: MusicKey(tonic: 2, mode: .minor), scale: .minor, tempo: 72, style: .emotionalLead, guitar: nil)
+        case .dangdut: GenreDefault(key: MusicKey(tonic: 9, mode: .minor), scale: .harmonicMinor, tempo: 124, style: .mainMelody, guitar: nil)
         }
     }
 

@@ -40,7 +40,7 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
 
 | Field | Nilai |
 |---|---|
-| `genre` | pop, rock, alternativeRock, indie, blues, jazz, metal, acoustic, ambient, folk, cinematic |
+| `genre` | pop, rock, alternativeRock, indie, blues, jazz, metal, acoustic, ambient, folk, cinematic, dangdut |
 | `mood` | sad, dark, romantic, happy, melancholic, emotional, mysterious, energetic, peaceful |
 | `style` | emotionalLead, guitarHook, mainMelody, guitarSolo, bluesLicks, melodicRiff, ambientLead |
 | `key.root` | C, C#, Db, D, D#, Eb, E, F, F#, Gb, G, G#, Ab, A, A#, Bb, B |
@@ -56,6 +56,8 @@ Header: `Content-Type: application/json`, opsional `Authorization: Bearer <acces
 | `playableRange` | Rentang nada yang bisa dimainkan dengan tuning, capo dan tingkat kesulitan ini (dihitung aplikasi). |
 | `influence` | Opsional: bluesPopSoul, neoSoulLegato, cascadingPentatonic, progShred, jazzGospel, psychedelicBlues, modernBluesRock, classicBluesRock. Server menambahkan deskripsi ciri frasa umum ke prompt (`INFLUENCE_TRAITS`, sama dengan teks di aplikasi); nama pemain tidak pernah dikirim ke model. Nilai lain ditolak; server lama yang belum mengenal field ini mengabaikannya. |
 | `chords` | Opsional: progresi chord yang dipilih di chord pad, sudah disusun per bar (`symbol`, `startBeat`, `durationBeats`; maks. 256). Simbol harus bisa dibaca (huruf A–G, lalu sufiks seperti m7, maj7, sus4, 7b9, /B). Bila ada, model menulis melodi di atas chord ini dan server menyalinnya apa adanya ke `song.chords`. Bila tidak ada, model memilih progresi sendiri. |
+
+`dangdut` ditambahkan pada 19 Des 2026 tanpa menaikkan `contractVersion`: server lama menolak genre ini dengan 400, dan aplikasi lalu memakai Local Generator dengan alasannya. Untuk genre dangdut server menambahkan ciri umum genre ke prompt (minor harmonis, i–iv–V7–i, cengkok, slide, bend setengah nada), bukan lagu tertentu.
 
 ## Response 200
 

@@ -120,6 +120,30 @@ test("influence traits match the ones the apps show (FWordCore PlayerInfluence)"
   assert.deepEqual(found, INFLUENCE_TRAITS);
 });
 
+test("dangdut is accepted and its genre idioms go into the prompt", async () => {
+  const { GENRE_NOTES } = await import("../src/prompt.js");
+  const { GenerateRequestSchema } = await import("../src/contract.js");
+  const req = GenerateRequestSchema.parse({ ...f.request, genre: "dangdut" });
+  const p = userPrompt(req);
+  assert.ok(p.includes("Genre: dangdut"));
+  assert.ok(p.includes(GENRE_NOTES.dangdut!));
+  assert.match(p, /general traits of the genre only; the melody itself must be new/);
+  // Other genres get no extra line.
+  assert.ok(!userPrompt(f.request).includes("general traits of the genre"));
+});
+
+test("the server's genres are the apps' genres (FWordCore Genre)", async (t) => {
+  const { GENRES } = await import("../src/contract.js");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { join } = await import("node:path");
+  const path = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..", "Packages", "FWordCore", "Sources", "FWordCore", "Model", "Parameters.swift");
+  if (!existsSync(path)) return t.skip("FWordCore sources are not in this checkout");
+  const swift = readFileSync(path, "utf8");
+  const cases = swift.split("public enum Genre")[1].split("\n").find((l) => l.trim().startsWith("case "))!;
+  assert.deepEqual(cases.trim().slice(5).split(",").map((c) => c.trim()), [...GENRES]);
+});
+
 test("the user's chords win over the model's, and the model's chords are cleaned", () => {
   const chordCase = loadFixtures().find((x) => x.request.chords && x.request.chords.length > 0);
   assert.ok(chordCase, "a fixture with a chord progression");

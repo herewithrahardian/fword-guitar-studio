@@ -60,6 +60,7 @@ class LocalMelodyGenerator {
         notes.sortBy { it.start }
         ctx.applyApproachTones(notes, chords, rng)
         ctx.applyTechniques(notes, rng)
+        ctx.applyOrnaments(notes, chords, rng)
         ctx.applyVelocities(notes, rng)
 
         var composition = Composition(
@@ -164,18 +165,23 @@ internal object Harmony {
         val diatonic = if (request.scale.intervals.size == 7) request.scale.intervals
         else if (request.key.mode == KeyMode.MAJOR) ScaleType.MAJOR.intervals else ScaleType.MINOR.intervals
         // In natural minor the dominant (V) borrows the raised seventh from harmonic minor, the
-        // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v.
-        val raisedSeventh = request.key.mode == KeyMode.MINOR && request.scale == ScaleType.MINOR
+        // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v. Dangdut
+        // always cadences on a major V7, whatever minor scale is chosen.
+        val dangdut = request.genre == Genre.DANGDUT
+        val raisedSeventh = request.key.mode == KeyMode.MINOR && (request.scale == ScaleType.MINOR || dangdut)
         fun triad(degree: Int): HarmonyBar {
             val chord = setOf(diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]).map { (tonic + it) % 12 }.toMutableSet()
             if (raisedSeventh && degree % 7 == 4) { chord.remove((tonic + 10) % 12); chord.add((tonic + 11) % 12) }
             val root = (tonic + diatonic[degree % 7]) % 12
+            // Dangdut's dominant is a seventh chord (E7 in A minor): the melody may land on its b7.
+            val seventh = if (dangdut && degree % 7 == 4 && (root + 4) % 12 in chord) 10 else null
+            if (seventh != null) chord.add((root + 10) % 12)
             val quality = ChordPad.qualitySuffix(if ((root + 4) % 12 in chord) 4 else 3,
-                if ((root + 7) % 12 in chord) 7 else if ((root + 6) % 12 in chord) 6 else 8, null)
+                if ((root + 7) % 12 in chord) 7 else if ((root + 6) % 12 in chord) 6 else 8, seventh)
             return HarmonyBar(ChordSpelling.degreeName(root, degree % 7, request.key) + quality, root, chord, null)
         }
         val mode = request.key.mode
-        val verse = if (mode == KeyMode.MAJOR) when (request.mood) {
+        var verse = if (mode == KeyMode.MAJOR) when (request.mood) {
             Mood.HAPPY -> listOf(0, 4, 5, 3)
             Mood.ROMANTIC -> listOf(0, 5, 3, 4)
             Mood.PEACEFUL -> listOf(0, 3, 0, 4)
@@ -188,8 +194,16 @@ internal object Harmony {
             Mood.MYSTERIOUS -> listOf(0, 6, 5, 4)
             else -> listOf(0, 5, 3, 4)
         }
-        val chorus = verse.drop(1) + verse.take(1)
-        val bridge = if (mode == KeyMode.MAJOR) listOf(3, 4, 5, 4) else listOf(3, 4, 5, 6)
+        var chorus = verse.drop(1) + verse.take(1)
+        var bridge = if (mode == KeyMode.MAJOR) listOf(3, 4, 5, 4) else listOf(3, 4, 5, 6)
+        if (dangdut) {
+            // The dangdut / orkes Melayu cadence: i - iv - V7 - i (Am Dm E7 Am), the chorus opening
+            // on iv, and a bridge from the sixth (F Am Dm E7 in A minor). III and vii are left
+            // out: in harmonic minor they are augmented and diminished.
+            verse = listOf(0, 3, 4, 0)
+            chorus = listOf(3, 0, 4, 0)
+            bridge = if (mode == KeyMode.MAJOR) listOf(5, 3, 4, 4) else listOf(5, 0, 3, 4)
+        }
         val barsPerChord = if (request.style == MelodyStyle.AMBIENT_LEAD || request.genre == Genre.AMBIENT || request.genre == Genre.CINEMATIC) 2 else 1
         for (section in sections) {
             val prog = when (section.kind) {
@@ -222,7 +236,7 @@ internal data class Slot(val start: Int, val duration: Int, val isRest: Boolean,
 
 internal class GenContext(val request: GenerationRequest) {
     /** Phrasing knobs from the chosen player influence (neutral when none is chosen). */
-    val profile = InfluenceProfile.of(request.influence)
+    val profile = InfluenceProfile.of(request.influence, request.genre)
     /** The scale the user chose. Strong beats, long notes and phrase endings stay in it. */
     val scale = Scale(request.key.tonic, request.scale)
     /**
@@ -643,6 +657,44 @@ internal class GenContext(val request: GenerationRequest) {
                 notes[i] = n.copy(technique = Technique.PALM_MUTE)
             }
         }
+    }
+
+    /**
+     * Cengkok-style mordent (dangdut): a held note on the beat becomes the note, a quick scale
+     * neighbour and the note again (sixteenth, sixteenth, the rest of its length), played as a
+     * hammer-on and pull-off on one string. Only genres whose profile asks for it.
+     */
+    fun applyOrnaments(notes: MutableList<NoteEvent>, chords: List<HarmonyBar>, rng: SeededRandom) {
+        val p = profile.mordent * when (request.difficulty) {
+            Difficulty.BEGINNER -> 0.0
+            Difficulty.INTERMEDIATE -> 0.6
+            Difficulty.ADVANCED -> 1.0
+            Difficulty.PROFESSIONAL -> 1.2
+        }
+        if (p <= 0 || chords.isEmpty()) return
+        val out = ArrayList<NoteEvent>(notes.size + 8)
+        for ((i, n) in notes.withIndex()) {
+            val next = notes.getOrNull(i + 1)
+            if (!(n.duration >= Ticks.QUARTER && n.start % ts.pulseTicks == 0 && n.bendSemitones == null &&
+                    (n.technique == Technique.NORMAL || n.technique == Technique.VIBRATO) && (next == null || next.start >= n.end) &&
+                    rng.chance(p))) { out += n; continue }
+            val chord = chords[min(chords.size - 1, n.start / ts.measureTicks)]
+            val idx = indexOfPitch(n.pitch)
+            val up = rng.chance(0.7)
+            val candidates = (if (up) listOf(idx + 1, idx - 1) else listOf(idx - 1, idx + 1)).filter { it in pool.indices && isCore(it) }
+            val neighbour = candidates.map { fit(pool[it], chord) }.firstOrNull {
+                it != n.pitch && abs(it - n.pitch) <= 3 && chord.chordScale?.alterations?.containsKey(mod12(it)) != true
+            }
+            if (neighbour == null) { out += n; continue }
+            val upward = neighbour > n.pitch
+            out += NoteEvent(pitch = n.pitch, start = n.start, duration = Ticks.SIXTEENTH, velocity = n.velocity)
+            out += NoteEvent(pitch = neighbour, start = n.start + Ticks.SIXTEENTH, duration = Ticks.SIXTEENTH, velocity = n.velocity,
+                technique = if (upward) Technique.HAMMER_ON else Technique.PULL_OFF)
+            out += NoteEvent(pitch = n.pitch, start = n.start + 2 * Ticks.SIXTEENTH, duration = n.duration - 2 * Ticks.SIXTEENTH,
+                velocity = n.velocity, technique = if (upward) Technique.PULL_OFF else Technique.HAMMER_ON)
+        }
+        notes.clear()
+        notes.addAll(out)
     }
 
     fun applyVelocities(notes: MutableList<NoteEvent>, rng: SeededRandom) {

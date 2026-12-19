@@ -96,11 +96,37 @@ internal class InfluenceProfile {
     var bend = 1.0
     var vibrato = 1.0
     var bendAmounts: List<Double>? = null
+    /** Chance that a held note on the beat gets a cengkok mordent (note, neighbour, note). */
+    var mordent = 0.0
 
     companion object {
-        fun of(influence: PlayerInfluence?): InfluenceProfile {
+        /**
+         * Dangdut phrasing, used when the genre is Dangdut and no player influence is chosen:
+         * harmonic minor (its augmented second between the sixth and the leading tone), cengkok
+         * mordents and slides into held notes, half-step bends, a wide vibrato, and the pickup
+         * figures (eighth + two sixteenths, triplets, off-beat entries) of an orkes Melayu melody.
+         */
+        fun dangdut(): InfluenceProfile {
+            fun C(durations: List<Int>, minDifficulty: Difficulty) = GenContext.Cell(durations, minDifficulty)
             val p = InfluenceProfile()
-            if (influence == null) return p
+            p.minorParent = ScaleType.HARMONIC_MINOR
+            p.space = 1.2
+            p.extraCells = listOf(C(listOf(24, 12, 12), Difficulty.INTERMEDIATE) to 1.4,
+                C(listOf(16, 16, 16), Difficulty.INTERMEDIATE) to 1.0,
+                C(listOf(-12, 12, 24), Difficulty.INTERMEDIATE) to 1.2,
+                C(listOf(36, 12), Difficulty.INTERMEDIATE) to 1.0)
+            p.legato = 1.3
+            p.slide = 1.8
+            p.bend = 0.8
+            p.vibrato = 1.5
+            p.bendAmounts = listOf(1.0, 1.0, 2.0)
+            p.mordent = 0.35
+            return p
+        }
+
+        fun of(influence: PlayerInfluence?, genre: Genre? = null): InfluenceProfile {
+            val p = InfluenceProfile()
+            if (influence == null) return if (genre == Genre.DANGDUT) dangdut() else p
             fun C(durations: List<Int>, minDifficulty: Difficulty) = GenContext.Cell(durations, minDifficulty)
             when (influence) {
                 PlayerInfluence.BLUES_POP_SOUL -> {

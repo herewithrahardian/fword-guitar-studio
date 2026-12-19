@@ -29,6 +29,12 @@ export const INFLUENCE_TRAITS: Record<(typeof INFLUENCES)[number], string> = {
   classicBluesRock: "Classic blues-rock: singing minor pentatonic phrases with the major third and sixth mixed in, eighth notes and triplets, bends to chord tones, steady vibrato, room between phrases.",
 };
 
+/** Genre idioms Claude may not apply on its own: general traits, never a particular song. */
+export const GENRE_NOTES: Partial<Record<GenerateRequest["genre"], string>> = {
+  dangdut:
+    "Dangdut is Indonesian (orkes Melayu) music: a singing lead in minor, usually harmonic minor with the augmented second between the sixth and the leading tone, over chords such as i - iv - V7 - i; ornamented held notes (quick hammer-on / pull-off turns around the note, called cengkok), slides into notes, half-step bends and wide vibrato; phrases that start just after the beat with an eighth and two sixteenths, answered by the singer.",
+};
+
 export const SYSTEM_PROMPT = `You are the composer inside F WORD, an iPhone app that writes single-line guitar melodies.
 
 You write ONE monophonic guitar melody as structured note data. The app turns your notes into standard notation, guitar TAB (it chooses strings and frets itself) and a virtual guitar performance, so every note you write will be read and played by a guitarist.
@@ -78,6 +84,7 @@ export function userPrompt(req: GenerateRequest): string {
             .join(", ")}.`,
         ]
       : ["- Choose a chord progression that suits the genre and mood, and list it in chords (start beats from 0, covering the song)."]),
+    ...(GENRE_NOTES[req.genre] ? [`- ${GENRE_NOTES[req.genre]} Use these as general traits of the genre only; the melody itself must be new.`] : []),
     ...(req.influence
       ? [`- Phrasing: ${INFLUENCE_TRAITS[req.influence]} Use these as general stylistic traits only; the melody itself must be new.`]
       : []),

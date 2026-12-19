@@ -62,6 +62,7 @@ public struct LocalMelodyGenerator: Sendable {
         notes.sort { $0.start < $1.start }
         ctx.applyApproachTones(&notes, chords: chords, rng: &rng)
         ctx.applyTechniques(&notes, rng: &rng)
+        ctx.applyOrnaments(&notes, chords: chords, rng: &rng)
         ctx.applyVelocities(&notes, rng: &rng)
 
         var composition = Composition(
@@ -191,8 +192,10 @@ enum Harmony {
         let diatonic: [Int] = request.scale.intervals.count == 7 ? request.scale.intervals
             : (request.key.mode == .major ? ScaleType.major.intervals : ScaleType.minor.intervals)
         // In natural minor the dominant (V) borrows the raised seventh from harmonic minor, the
-        // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v.
-        let raisedSeventh = request.key.mode == .minor && request.scale == .minor
+        // usual Western cadence (e.g. B major -> E minor), instead of a modal minor v. Dangdut
+        // always cadences on a major V7, whatever minor scale is chosen.
+        let dangdut = request.genre == .dangdut
+        let raisedSeventh = request.key.mode == .minor && (request.scale == .minor || dangdut)
         func triad(_ degree: Int) -> HarmonyBar {
             var chord = [diatonic[degree % 7], diatonic[(degree + 2) % 7], diatonic[(degree + 4) % 7]].reduce(into: Set<Int>()) {
                 $0.insert((tonic + $1) % 12)
@@ -202,12 +205,15 @@ enum Harmony {
                 chord.insert((tonic + 11) % 12)
             }
             let root = (tonic + diatonic[degree % 7]) % 12
+            // Dangdut's dominant is a seventh chord (E7 in A minor): the melody may land on its b7.
+            let seventh: Int? = dangdut && degree % 7 == 4 && chord.contains((root + 4) % 12) ? 10 : nil
+            if seventh != nil { chord.insert((root + 10) % 12) }
             let quality = ChordPad.qualitySuffix(third: chord.contains((root + 4) % 12) ? 4 : 3,
                                                  fifth: chord.contains((root + 7) % 12) ? 7 : (chord.contains((root + 6) % 12) ? 6 : 8),
-                                                 seventh: nil)
+                                                 seventh: seventh)
             return HarmonyBar(symbol: ChordSpelling.degreeName(root, degree: degree % 7, in: request.key) + quality, root: root, tones: chord, chordScale: nil)
         }
-        let verse: [Int]
+        var verse: [Int]
         let mode = request.key.mode
         switch (mode, request.mood) {
         case (.major, .happy): verse = [0, 4, 5, 3]
@@ -221,8 +227,16 @@ enum Harmony {
         case (.minor, .mysterious): verse = [0, 6, 5, 4]
         case (.minor, _): verse = [0, 5, 3, 4]
         }
-        let chorus = Array(verse[1...] + verse[..<1])
-        let bridge = mode == .major ? [3, 4, 5, 4] : [3, 4, 5, 6]
+        var chorus = Array(verse[1...] + verse[..<1])
+        var bridge = mode == .major ? [3, 4, 5, 4] : [3, 4, 5, 6]
+        if dangdut {
+            // The dangdut / orkes Melayu cadence: i - iv - V7 - i (Am Dm E7 Am), the chorus opening
+            // on iv, and a bridge from the sixth (F Am Dm E7 in A minor). III and vii are left
+            // out: in harmonic minor they are augmented and diminished.
+            verse = [0, 3, 4, 0]
+            chorus = [3, 0, 4, 0]
+            bridge = mode == .major ? [5, 3, 4, 4] : [5, 0, 3, 4]
+        }
         // Slow, atmospheric styles change chord every two bars.
         let barsPerChord = (request.style == .ambientLead || request.genre == .ambient || request.genre == .cinematic) ? 2 : 1
         for section in sections {
@@ -273,7 +287,7 @@ struct Context {
 
     init(request: GenerationRequest) {
         self.request = request
-        profile = InfluenceProfile.of(request.influence)
+        profile = InfluenceProfile.of(request.influence, genre: request.genre)
         scale = Scale(tonic: request.key.tonic, type: request.scale)
         let parent: ScaleType = switch request.scale {
         case .majorPentatonic: .major
@@ -735,6 +749,38 @@ struct Context {
                 notes[i].technique = .palmMute
             }
         }
+    }
+
+    /// Cengkok-style mordent (dangdut): a held note on the beat becomes the note, a quick scale
+    /// neighbour and the note again (sixteenth, sixteenth, the rest of its length), played as a
+    /// hammer-on and pull-off on one string. Only genres whose profile asks for it.
+    func applyOrnaments(_ notes: inout [NoteEvent], chords: [HarmonyBar], rng: inout SeededRandom) {
+        let p = profile.mordent * (request.difficulty == .beginner ? 0 : request.difficulty == .intermediate ? 0.6
+            : request.difficulty == .advanced ? 1 : 1.2)
+        guard p > 0, !chords.isEmpty else { return }
+        var out: [NoteEvent] = []
+        out.reserveCapacity(notes.count + 8)
+        for (i, n) in notes.enumerated() {
+            let next = i + 1 < notes.count ? notes[i + 1] : nil
+            guard n.duration >= Ticks.quarter, n.start % ts.pulseTicks == 0, n.bendSemitones == nil,
+                  n.technique == .normal || n.technique == .vibrato, next.map({ $0.start >= n.end }) ?? true,
+                  rng.chance(p) else { out.append(n); continue }
+            let chord = chords[min(chords.count - 1, n.start / ts.measureTicks)]
+            let idx = index(ofPitch: n.pitch)
+            let up = rng.chance(0.7)
+            let candidates = (up ? [idx + 1, idx - 1] : [idx - 1, idx + 1]).filter { pool.indices.contains($0) && isCore($0) }
+            guard let neighbour = candidates.map({ fit(pool[$0], chord: chord) }).first(where: {
+                $0 != n.pitch && abs($0 - n.pitch) <= 3 && chord.chordScale?.alterations[Chords.mod12($0)] == nil
+            }) else { out.append(n); continue }
+            let first = NoteEvent(pitch: n.pitch, start: n.start, duration: Ticks.sixteenth, velocity: n.velocity)
+            var turn = NoteEvent(pitch: neighbour, start: n.start + Ticks.sixteenth, duration: Ticks.sixteenth, velocity: n.velocity)
+            turn.technique = neighbour > n.pitch ? .hammerOn : .pullOff
+            var back = NoteEvent(pitch: n.pitch, start: n.start + 2 * Ticks.sixteenth, duration: n.duration - 2 * Ticks.sixteenth,
+                                 velocity: n.velocity)
+            back.technique = neighbour > n.pitch ? .pullOff : .hammerOn
+            out += [first, turn, back]
+        }
+        notes = out
     }
 
     func applyVelocities(_ notes: inout [NoteEvent], rng: inout SeededRandom) {

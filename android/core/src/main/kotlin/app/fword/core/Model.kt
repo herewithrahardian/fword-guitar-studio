@@ -188,7 +188,8 @@ enum class Genre(val displayName: String) {
     @SerialName("acoustic") ACOUSTIC("Acoustic"),
     @SerialName("ambient") AMBIENT("Ambient"),
     @SerialName("folk") FOLK("Folk"),
-    @SerialName("cinematic") CINEMATIC("Cinematic");
+    @SerialName("cinematic") CINEMATIC("Cinematic"),
+    @SerialName("dangdut") DANGDUT("Dangdut");
     val raw: String get() = rawName(this)
     companion object { fun fromRaw(s: String) = entries.firstOrNull { it.raw == s } }
 }
