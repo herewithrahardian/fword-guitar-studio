@@ -20,10 +20,12 @@ The band and the guitar were not recorded together, so key and tempo do not matc
 
 Every method's lead stem goes through the same F WORD server note detection (`transcribe_separation`: basic-pitch, bleed rejection against the method's other stems, melody line). The only thing that changes is the separation.
 
+The separated audio of every method is kept as a workflow artifact (`stems-*`, 16-bit FLAC at 22,050 Hz, 7 days), so a change to note detection or line selection can be measured later on exactly the same stems without separating again.
+
 | Method | What it is |
 |---|---|
 | `none` | the mix itself |
-| `hpss` | harmonic/percussive split (the server without Demucs) |
+| `hpss` | harmonic/percussive split (the server's fallback without Demucs until it measured worse than `none` here) |
 | `oracle` | the lead recording alone: the upper bound |
 | `demucs6s` | Demucs `htdemucs_6s`, guitar stem (**the server today**) |
 | `demucs4` | Demucs `htdemucs`, "other" stem |
@@ -34,7 +36,9 @@ Every method's lead stem goes through the same F WORD server note detection (`tr
 | `bsroformer-sw` | BS-RoFormer SW (jarredou): its guitar stem, if it has one |
 | `bsroformer+demucs6s` | BS-RoFormer removes the singer, then `htdemucs_6s` takes the guitar |
 
-The report gives each method's speed on the CI runner (4 CPU cores, no GPU) and the size of the weights it downloaded.
+The report gives each method's speed on the CI runner (4 CPU cores, no GPU) and the size of the weights it downloaded. The two BS-RoFormer viperx methods take about 24 seconds per second of audio there, so each is split over 8 jobs (`--shard I/N`); `score.py` merges the parts.
+
+Licences of the weights: Open-Unmix `umxhq` weights are published under MIT ([Zenodo 3370489](https://zenodo.org/records/3370489); `umxl` is CC BY-NC-SA, so it is not a candidate). Demucs is released under MIT and its README gives the pretrained weights no other licence. The RoFormer checkpoints come from community repositories with their own terms; they are measured here, not shipped.
 
 Caveat: Demucs (with extra songs of its own) and Open-Unmix `umxhq` were trained on the MUSDB18 *training* set; these mixes use its *test* set. Community RoFormer models do not say what they were trained on. If they saw these tracks, they have an advantage.
 

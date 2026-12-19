@@ -63,6 +63,8 @@ def main():
                 tally.add(e["reference"], take["line"], None, with_strings=False)
                 if take.get("error"):
                     errors[take["error"]] = errors.get(take["error"], 0) + 1
+                if take.get("nonFiniteOutput"):
+                    errors["keluaran NaN"] = errors.get("keluaran NaN", 0) + 1
             if not tally.c["ref"]:
                 continue
             s = tally.summary()

@@ -49,9 +49,17 @@ AUDIO_SEPARATOR_MODELS = {
 METHODS = ["none", "hpss", "oracle", "demucs6s", "demucs4", "umx-vocals", "umx4-other", *AUDIO_SEPARATOR_MODELS]
 
 
+# Set when a separator's output held NaN or infinity (Open-Unmix does where the input is digital
+# silence): those samples become silence, and the take is marked in the result.
+NONFINITE = []
+
+
 def to_server_rate(y, rate):
     import librosa
     y = np.asarray(y, dtype=np.float32)
+    if not np.isfinite(y).all():
+        NONFINITE.append(True)
+        y = np.nan_to_num(y, nan=0.0, posinf=0.0, neginf=0.0)
     if y.ndim > 1:
         y = y.mean(axis=0)
     return librosa.resample(y, orig_sr=rate, target_sr=pipeline.SAMPLE_RATE) if rate != pipeline.SAMPLE_RATE else y
@@ -187,6 +195,7 @@ def main():
         audio_seconds += len(y) / pipeline.SAMPLE_RATE
         t = time.time()
         try:
+            NONFINITE.clear()
             sep = separate(m, y, path, e, args.mixes, umx, separator, stems_seen)
         except pipeline.TranscriptionError as err:  # e.g. no_guitar: the guitar stem is (nearly) silent
             sep_seconds += time.time() - t
@@ -194,7 +203,7 @@ def main():
             print(f"{m}: {k + 1}/{len(entries)} {e['id']} {err.code}", flush=True)
             continue
         sep_seconds += time.time() - t
-        take = {"stem": sep.stem, "warnings": list(sep.warnings)}
+        take = {"stem": sep.stem, "warnings": list(sep.warnings), "nonFiniteOutput": bool(NONFINITE)}
         if args.save_stems:
             save_stems(args.save_stems, e["id"], sep)
         try:
