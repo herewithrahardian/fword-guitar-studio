@@ -1,0 +1,2206 @@
+18:58:21,572 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:21,572 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:21,572 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:21,645 - INFO - mdxc_separator - Saving guitar stem to 33_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 33_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 18:58:21,645 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:21,645 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:21,645 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:21,717 - INFO - mdxc_separator - Saving piano stem to 33_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 33_(piano)_BS-Roformer-SW.wav...
+2026-12-19 18:58:21,718 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:21,718 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:21,718 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:21,950 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:58:21,950 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 67/100 vocal/33 22 notes 
+2026-12-19 18:58:22,190 - INFO - separator - Processing file: mixes/full/33.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/33.wav
+2026-12-19 18:58:22,190 - INFO - separator - Starting separation process for audio_file_path: mixes/full/33.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/33.wav
+2026-12-19 18:58:22,190 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:58:22,190 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:58:22,192 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:58:22,192 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.31s/it] 50%|█████     | 2/4 [00:18<00:18,  9.39s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.30s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]100%|██████████| 4/4 [00:37<00:00,  9.36s/it]
+2026-12-19 18:58:59,637 - INFO - mdxc_separator - Saving bass stem to 33_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 33_(bass)_BS-Roformer-SW.wav...
+2026-12-19 18:58:59,637 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:59,638 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:59,638 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:59,709 - INFO - mdxc_separator - Saving drums stem to 33_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 33_(drums)_BS-Roformer-SW.wav...
+2026-12-19 18:58:59,709 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:59,709 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:59,710 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:59,782 - INFO - mdxc_separator - Saving other stem to 33_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 33_(other)_BS-Roformer-SW.wav...
+2026-12-19 18:58:59,782 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:59,782 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:59,783 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:59,855 - INFO - mdxc_separator - Saving vocals stem to 33_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 33_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 18:58:59,856 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:59,856 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:59,856 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:58:59,927 - INFO - mdxc_separator - Saving guitar stem to 33_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 33_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 18:58:59,928 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:58:59,928 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:58:59,928 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:00,002 - INFO - mdxc_separator - Saving piano stem to 33_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 33_(piano)_BS-Roformer-SW.wav...
+2026-12-19 18:59:00,002 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:00,002 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:00,002 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:00,230 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:59:00,230 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 68/100 full/33 22 notes 
+2026-12-19 18:59:00,484 - INFO - separator - Processing file: mixes/vocal/34.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/34.wav
+2026-12-19 18:59:00,484 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/34.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/34.wav
+2026-12-19 18:59:00,484 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:59:00,484 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:59:00,485 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:59:00,486 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.31s/it] 50%|█████     | 2/4 [00:18<00:18,  9.30s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.29s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]
+2026-12-19 18:59:37,699 - INFO - mdxc_separator - Saving bass stem to 34_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 34_(bass)_BS-Roformer-SW.wav...
+2026-12-19 18:59:37,699 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:37,699 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:37,699 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:37,772 - INFO - mdxc_separator - Saving drums stem to 34_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 34_(drums)_BS-Roformer-SW.wav...
+2026-12-19 18:59:37,772 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:37,772 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:37,773 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:37,845 - INFO - mdxc_separator - Saving other stem to 34_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 34_(other)_BS-Roformer-SW.wav...
+2026-12-19 18:59:37,845 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:37,845 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:37,845 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:37,919 - INFO - mdxc_separator - Saving vocals stem to 34_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 34_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 18:59:37,919 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:37,919 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:37,919 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:37,991 - INFO - mdxc_separator - Saving guitar stem to 34_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 34_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 18:59:37,992 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:37,992 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:37,992 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:38,064 - INFO - mdxc_separator - Saving piano stem to 34_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 34_(piano)_BS-Roformer-SW.wav...
+2026-12-19 18:59:38,064 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:59:38,064 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:59:38,065 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:59:38,296 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:59:38,296 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 69/100 vocal/34 35 notes 
+2026-12-19 18:59:38,541 - INFO - separator - Processing file: mixes/full/34.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/34.wav
+2026-12-19 18:59:38,541 - INFO - separator - Starting separation process for audio_file_path: mixes/full/34.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/34.wav
+2026-12-19 18:59:38,541 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:59:38,541 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:59:38,543 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:59:38,543 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.32s/it] 50%|█████     | 2/4 [00:18<00:18,  9.26s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.28s/it]100%|██████████| 4/4 [00:37<00:00,  9.29s/it]
+2026-12-19 19:00:15,724 - INFO - mdxc_separator - Saving bass stem to 34_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 34_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:00:15,724 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:15,724 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:15,724 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:15,797 - INFO - mdxc_separator - Saving drums stem to 34_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 34_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:00:15,797 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:15,797 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:15,798 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:15,870 - INFO - mdxc_separator - Saving other stem to 34_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 34_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:00:15,870 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:15,871 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:15,871 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:15,943 - INFO - mdxc_separator - Saving vocals stem to 34_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 34_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:00:15,943 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:15,943 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:15,944 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:16,015 - INFO - mdxc_separator - Saving guitar stem to 34_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 34_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:00:16,016 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:16,016 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:16,016 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:16,089 - INFO - mdxc_separator - Saving piano stem to 34_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 34_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:00:16,089 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:16,089 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:16,090 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:16,321 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:00:16,322 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 70/100 full/34 33 notes 
+2026-12-19 19:00:16,576 - INFO - separator - Processing file: mixes/vocal/35.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/35.wav
+2026-12-19 19:00:16,576 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/35.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/35.wav
+2026-12-19 19:00:16,576 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:00:16,576 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:00:16,577 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:00:16,577 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.42s/it] 50%|█████     | 2/4 [00:18<00:18,  9.30s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.33s/it]100%|██████████| 4/4 [00:37<00:00,  9.33s/it]100%|██████████| 4/4 [00:37<00:00,  9.33s/it]
+2026-12-19 19:00:53,908 - INFO - mdxc_separator - Saving bass stem to 35_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 35_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:00:53,908 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:53,908 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:53,908 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:53,981 - INFO - mdxc_separator - Saving drums stem to 35_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 35_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:00:53,981 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:53,981 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:53,982 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:54,054 - INFO - mdxc_separator - Saving other stem to 35_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 35_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:00:54,055 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:54,055 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:54,055 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:54,127 - INFO - mdxc_separator - Saving vocals stem to 35_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 35_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:00:54,128 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:54,128 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:54,128 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:54,198 - INFO - mdxc_separator - Saving guitar stem to 35_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 35_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:00:54,199 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:54,199 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:54,199 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:54,271 - INFO - mdxc_separator - Saving piano stem to 35_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 35_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:00:54,271 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:00:54,271 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:00:54,271 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:00:54,501 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:00:54,501 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 71/100 vocal/35 24 notes 
+2026-12-19 19:00:54,739 - INFO - separator - Processing file: mixes/full/35.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/35.wav
+2026-12-19 19:00:54,739 - INFO - separator - Starting separation process for audio_file_path: mixes/full/35.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/35.wav
+2026-12-19 19:00:54,739 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:00:54,739 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:00:54,741 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:00:54,741 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.34s/it] 50%|█████     | 2/4 [00:18<00:18,  9.26s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.26s/it]100%|██████████| 4/4 [00:37<00:00,  9.32s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]
+2026-12-19 19:01:31,953 - INFO - mdxc_separator - Saving bass stem to 35_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 35_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:01:31,954 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:01:31,954 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:01:31,954 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:01:32,026 - INFO - mdxc_separator - Saving drums stem to 35_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 35_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:01:32,026 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:01:32,026 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:01:32,026 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:01:32,100 - INFO - mdxc_separator - Saving other stem to 35_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 35_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:01:32,100 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:01:32,100 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:01:32,100 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:01:32,172 - INFO - mdxc_separator - Saving vocals stem to 35_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 35_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:01:32,173 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:01:32,173 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:01:32,173 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:01:32,245 - INFO - mdxc_separator - Saving guitar stem to 35_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 35_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:01:32,245 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:01:32,245 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:01:32,245 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:01:32,317 - INFO - mdxc_separator - Saving piano stem to 35_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 35_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:01:32,318 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:01:32,318 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:01:32,318 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:01:32,565 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:01:32,566 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 72/100 full/35 19 notes 
+2026-12-19 19:01:32,816 - INFO - separator - Processing file: mixes/vocal/36.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/36.wav
+2026-12-19 19:01:32,816 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/36.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/36.wav
+2026-12-19 19:01:32,816 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:01:32,816 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:01:32,817 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:01:32,817 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.23s/it] 50%|█████     | 2/4 [00:18<00:18,  9.27s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.24s/it]100%|██████████| 4/4 [00:36<00:00,  9.25s/it]100%|██████████| 4/4 [00:36<00:00,  9.25s/it]
+2026-12-19 19:02:09,812 - INFO - mdxc_separator - Saving bass stem to 36_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 36_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:02:09,813 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:09,813 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:09,813 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:09,886 - INFO - mdxc_separator - Saving drums stem to 36_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 36_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:02:09,886 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:09,886 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:09,887 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:09,959 - INFO - mdxc_separator - Saving other stem to 36_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 36_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:02:09,959 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:09,959 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:09,960 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:10,032 - INFO - mdxc_separator - Saving vocals stem to 36_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 36_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:02:10,032 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:10,032 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:10,032 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:10,105 - INFO - mdxc_separator - Saving guitar stem to 36_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 36_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:02:10,106 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:10,106 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:10,106 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:10,177 - INFO - mdxc_separator - Saving piano stem to 36_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 36_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:02:10,178 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:10,178 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:10,178 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:10,409 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:02:10,409 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 73/100 vocal/36 24 notes 
+2026-12-19 19:02:10,649 - INFO - separator - Processing file: mixes/full/36.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/36.wav
+2026-12-19 19:02:10,649 - INFO - separator - Starting separation process for audio_file_path: mixes/full/36.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/36.wav
+2026-12-19 19:02:10,649 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:02:10,649 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:02:10,651 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:02:10,651 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.35s/it] 50%|█████     | 2/4 [00:18<00:18,  9.33s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.46s/it]100%|██████████| 4/4 [00:37<00:00,  9.41s/it]100%|██████████| 4/4 [00:37<00:00,  9.40s/it]
+2026-12-19 19:02:48,270 - INFO - mdxc_separator - Saving bass stem to 36_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 36_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:02:48,270 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:48,270 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:48,270 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:48,342 - INFO - mdxc_separator - Saving drums stem to 36_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 36_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:02:48,342 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:48,342 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:48,343 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:48,414 - INFO - mdxc_separator - Saving other stem to 36_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 36_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:02:48,414 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:48,414 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:48,414 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:48,487 - INFO - mdxc_separator - Saving vocals stem to 36_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 36_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:02:48,487 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:48,487 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:48,488 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:48,560 - INFO - mdxc_separator - Saving guitar stem to 36_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 36_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:02:48,561 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:48,561 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:48,561 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:48,633 - INFO - mdxc_separator - Saving piano stem to 36_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 36_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:02:48,633 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:02:48,633 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:02:48,633 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:02:48,864 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:02:48,864 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 74/100 full/36 22 notes 
+2026-12-19 19:02:49,105 - INFO - separator - Processing file: mixes/vocal/37.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/37.wav
+2026-12-19 19:02:49,105 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/37.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/37.wav
+2026-12-19 19:02:49,106 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:02:49,106 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:02:49,107 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:02:49,107 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.24s/it] 50%|█████     | 2/4 [00:18<00:18,  9.26s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.25s/it]100%|██████████| 4/4 [00:37<00:00,  9.28s/it]100%|██████████| 4/4 [00:37<00:00,  9.27s/it]
+2026-12-19 19:03:26,191 - INFO - mdxc_separator - Saving bass stem to 37_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 37_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:03:26,191 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:03:26,191 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:03:26,191 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:03:26,264 - INFO - mdxc_separator - Saving drums stem to 37_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 37_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:03:26,265 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:03:26,265 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:03:26,265 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:03:26,338 - INFO - mdxc_separator - Saving other stem to 37_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 37_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:03:26,338 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:03:26,338 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:03:26,338 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:03:26,410 - INFO - mdxc_separator - Saving vocals stem to 37_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 37_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:03:26,410 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:03:26,411 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:03:26,411 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:03:26,484 - INFO - mdxc_separator - Saving guitar stem to 37_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 37_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:03:26,484 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:03:26,484 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:03:26,484 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:03:26,557 - INFO - mdxc_separator - Saving piano stem to 37_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 37_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:03:26,558 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:03:26,558 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:03:26,558 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:03:26,783 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:03:26,783 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 75/100 vocal/37 28 notes 
+2026-12-19 19:03:27,024 - INFO - separator - Processing file: mixes/full/37.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/37.wav
+2026-12-19 19:03:27,025 - INFO - separator - Starting separation process for audio_file_path: mixes/full/37.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/37.wav
+2026-12-19 19:03:27,025 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:03:27,025 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:03:27,027 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:03:27,027 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.34s/it] 50%|█████     | 2/4 [00:18<00:18,  9.39s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.40s/it]100%|██████████| 4/4 [00:37<00:00,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]
+2026-12-19 19:04:04,510 - INFO - mdxc_separator - Saving bass stem to 37_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 37_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:04:04,510 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:04,510 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:04,510 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:04,583 - INFO - mdxc_separator - Saving drums stem to 37_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 37_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:04:04,583 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:04,583 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:04,584 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:04,656 - INFO - mdxc_separator - Saving other stem to 37_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 37_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:04:04,656 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:04,656 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:04,656 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:04,727 - INFO - mdxc_separator - Saving vocals stem to 37_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 37_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:04:04,728 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:04,728 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:04,728 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:04,801 - INFO - mdxc_separator - Saving guitar stem to 37_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 37_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:04:04,801 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:04,801 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:04,801 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:04,874 - INFO - mdxc_separator - Saving piano stem to 37_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 37_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:04:04,874 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:04,874 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:04,874 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:05,118 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:04:05,118 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 76/100 full/37 27 notes 
+2026-12-19 19:04:05,369 - INFO - separator - Processing file: mixes/vocal/38.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/38.wav
+2026-12-19 19:04:05,370 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/38.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/38.wav
+2026-12-19 19:04:05,370 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:04:05,370 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:04:05,371 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:04:05,372 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.42s/it] 50%|█████     | 2/4 [00:18<00:18,  9.38s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.44s/it]100%|██████████| 4/4 [00:37<00:00,  9.34s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]
+2026-12-19 19:04:42,857 - INFO - mdxc_separator - Saving bass stem to 38_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 38_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:04:42,857 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:42,857 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:42,857 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:42,930 - INFO - mdxc_separator - Saving drums stem to 38_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 38_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:04:42,930 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:42,930 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:42,931 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:43,002 - INFO - mdxc_separator - Saving other stem to 38_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 38_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:04:43,002 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:43,002 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:43,003 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:43,075 - INFO - mdxc_separator - Saving vocals stem to 38_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 38_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:04:43,075 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:43,075 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:43,075 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:43,148 - INFO - mdxc_separator - Saving guitar stem to 38_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 38_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:04:43,149 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:43,149 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:43,149 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:43,221 - INFO - mdxc_separator - Saving piano stem to 38_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 38_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:04:43,221 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:04:43,221 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:04:43,222 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:04:43,448 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:04:43,449 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 77/100 vocal/38 22 notes 
+2026-12-19 19:04:43,721 - INFO - separator - Processing file: mixes/full/38.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/38.wav
+2026-12-19 19:04:43,722 - INFO - separator - Starting separation process for audio_file_path: mixes/full/38.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/38.wav
+2026-12-19 19:04:43,722 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:04:43,722 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:04:43,723 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:04:43,723 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.36s/it] 50%|█████     | 2/4 [00:18<00:18,  9.31s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.34s/it]100%|██████████| 4/4 [00:37<00:00,  9.34s/it]
+2026-12-19 19:05:21,097 - INFO - mdxc_separator - Saving bass stem to 38_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 38_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:05:21,097 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:21,097 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:21,098 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:21,171 - INFO - mdxc_separator - Saving drums stem to 38_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 38_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:05:21,171 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:21,171 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:21,172 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:21,245 - INFO - mdxc_separator - Saving other stem to 38_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 38_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:05:21,245 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:21,245 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:21,245 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:21,318 - INFO - mdxc_separator - Saving vocals stem to 38_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 38_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:05:21,319 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:21,319 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:21,319 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:21,392 - INFO - mdxc_separator - Saving guitar stem to 38_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 38_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:05:21,392 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:21,392 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:21,392 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:21,465 - INFO - mdxc_separator - Saving piano stem to 38_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 38_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:05:21,465 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:21,465 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:21,465 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:21,697 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:05:21,697 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 78/100 full/38 22 notes 
+2026-12-19 19:05:21,939 - INFO - separator - Processing file: mixes/vocal/39.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/39.wav
+2026-12-19 19:05:21,939 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/39.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/39.wav
+2026-12-19 19:05:21,940 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:05:21,940 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:05:21,941 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:05:21,941 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.31s/it] 50%|█████     | 2/4 [00:18<00:18,  9.24s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.28s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]100%|██████████| 4/4 [00:37<00:00,  9.29s/it]
+2026-12-19 19:05:59,100 - INFO - mdxc_separator - Saving bass stem to 39_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 39_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:05:59,100 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:59,100 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:59,100 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:59,173 - INFO - mdxc_separator - Saving drums stem to 39_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 39_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:05:59,173 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:59,173 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:59,173 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:59,246 - INFO - mdxc_separator - Saving other stem to 39_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 39_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:05:59,246 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:59,246 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:59,247 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:59,319 - INFO - mdxc_separator - Saving vocals stem to 39_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 39_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:05:59,319 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:59,319 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:59,320 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:59,392 - INFO - mdxc_separator - Saving guitar stem to 39_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 39_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:05:59,392 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:59,393 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:59,393 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:59,464 - INFO - mdxc_separator - Saving piano stem to 39_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 39_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:05:59,464 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:05:59,464 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:05:59,465 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:05:59,698 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:05:59,698 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 79/100 vocal/39 27 notes 
+2026-12-19 19:05:59,966 - INFO - separator - Processing file: mixes/full/39.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/39.wav
+2026-12-19 19:05:59,966 - INFO - separator - Starting separation process for audio_file_path: mixes/full/39.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/39.wav
+2026-12-19 19:05:59,966 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:05:59,966 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:05:59,968 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:05:59,968 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.36s/it] 50%|█████     | 2/4 [00:18<00:18,  9.44s/it] 75%|███████▌  | 3/4 [00:29<00:09,  9.83s/it]100%|██████████| 4/4 [00:38<00:00,  9.70s/it]100%|██████████| 4/4 [00:38<00:00,  9.66s/it]
+2026-12-19 19:06:38,614 - INFO - mdxc_separator - Saving bass stem to 39_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 39_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:06:38,614 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:06:38,615 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:06:38,615 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:06:38,687 - INFO - mdxc_separator - Saving drums stem to 39_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 39_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:06:38,687 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:06:38,687 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:06:38,688 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:06:38,760 - INFO - mdxc_separator - Saving other stem to 39_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 39_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:06:38,761 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:06:38,761 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:06:38,761 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:06:38,833 - INFO - mdxc_separator - Saving vocals stem to 39_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 39_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:06:38,833 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:06:38,833 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:06:38,834 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:06:38,906 - INFO - mdxc_separator - Saving guitar stem to 39_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 39_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:06:38,906 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:06:38,906 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:06:38,906 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:06:38,978 - INFO - mdxc_separator - Saving piano stem to 39_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 39_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:06:38,978 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:06:38,979 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:06:38,979 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:06:39,202 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:06:39,202 - INFO - separator - Separation duration: 00:00:39
+INFO:audio_separator.separator.separator:Separation duration: 00:00:39
+bsroformer-sw: 80/100 full/39 29 notes 
+2026-12-19 19:06:39,456 - INFO - separator - Processing file: mixes/vocal/40.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/40.wav
+2026-12-19 19:06:39,456 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/40.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/40.wav
+2026-12-19 19:06:39,457 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:06:39,457 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:06:39,458 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:06:39,458 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.37s/it] 50%|█████     | 2/4 [00:18<00:18,  9.27s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.29s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]
+2026-12-19 19:07:16,666 - INFO - mdxc_separator - Saving bass stem to 40_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 40_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:07:16,667 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:16,667 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:16,667 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:16,739 - INFO - mdxc_separator - Saving drums stem to 40_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 40_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:07:16,739 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:16,739 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:16,740 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:16,812 - INFO - mdxc_separator - Saving other stem to 40_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 40_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:07:16,812 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:16,812 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:16,813 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:16,885 - INFO - mdxc_separator - Saving vocals stem to 40_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 40_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:07:16,885 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:16,886 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:16,886 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:16,958 - INFO - mdxc_separator - Saving guitar stem to 40_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 40_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:07:16,959 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:16,959 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:16,959 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:17,031 - INFO - mdxc_separator - Saving piano stem to 40_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 40_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:07:17,031 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:17,031 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:17,031 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:17,261 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:07:17,261 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 81/100 vocal/40 30 notes 
+2026-12-19 19:07:17,507 - INFO - separator - Processing file: mixes/full/40.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/40.wav
+2026-12-19 19:07:17,507 - INFO - separator - Starting separation process for audio_file_path: mixes/full/40.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/40.wav
+2026-12-19 19:07:17,507 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:07:17,507 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:07:17,509 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:07:17,509 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.37s/it] 50%|█████     | 2/4 [00:18<00:18,  9.38s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.41s/it]100%|██████████| 4/4 [00:37<00:00,  9.51s/it]100%|██████████| 4/4 [00:37<00:00,  9.47s/it]
+2026-12-19 19:07:55,393 - INFO - mdxc_separator - Saving bass stem to 40_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 40_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:07:55,393 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:55,393 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:55,394 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:55,466 - INFO - mdxc_separator - Saving drums stem to 40_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 40_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:07:55,466 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:55,466 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:55,467 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:55,540 - INFO - mdxc_separator - Saving other stem to 40_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 40_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:07:55,540 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:55,540 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:55,540 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:55,612 - INFO - mdxc_separator - Saving vocals stem to 40_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 40_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:07:55,612 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:55,612 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:55,612 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:55,684 - INFO - mdxc_separator - Saving guitar stem to 40_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 40_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:07:55,684 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:55,684 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:55,685 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:55,758 - INFO - mdxc_separator - Saving piano stem to 40_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 40_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:07:55,758 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:07:55,758 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:07:55,759 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:07:56,013 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:07:56,013 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 82/100 full/40 25 notes 
+2026-12-19 19:07:56,256 - INFO - separator - Processing file: mixes/vocal/41.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/41.wav
+2026-12-19 19:07:56,257 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/41.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/41.wav
+2026-12-19 19:07:56,257 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:07:56,257 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:07:56,259 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:07:56,259 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.38s/it] 50%|█████     | 2/4 [00:18<00:18,  9.33s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.29s/it]100%|██████████| 4/4 [00:37<00:00,  9.30s/it]100%|██████████| 4/4 [00:37<00:00,  9.31s/it]
+2026-12-19 19:08:33,510 - INFO - mdxc_separator - Saving bass stem to 41_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 41_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:08:33,510 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:08:33,510 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:08:33,511 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:08:33,584 - INFO - mdxc_separator - Saving drums stem to 41_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 41_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:08:33,585 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:08:33,585 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:08:33,585 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:08:33,659 - INFO - mdxc_separator - Saving other stem to 41_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 41_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:08:33,659 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:08:33,659 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:08:33,660 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:08:33,731 - INFO - mdxc_separator - Saving vocals stem to 41_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 41_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:08:33,732 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:08:33,732 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:08:33,732 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:08:33,804 - INFO - mdxc_separator - Saving guitar stem to 41_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 41_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:08:33,805 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:08:33,805 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:08:33,805 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:08:33,877 - INFO - mdxc_separator - Saving piano stem to 41_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 41_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:08:33,878 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:08:33,878 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:08:33,878 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:08:34,116 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:08:34,117 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 83/100 vocal/41 31 notes 
+2026-12-19 19:08:34,360 - INFO - separator - Processing file: mixes/full/41.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/41.wav
+2026-12-19 19:08:34,360 - INFO - separator - Starting separation process for audio_file_path: mixes/full/41.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/41.wav
+2026-12-19 19:08:34,360 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:08:34,360 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:08:34,362 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:08:34,362 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.32s/it] 50%|█████     | 2/4 [00:18<00:18,  9.28s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.30s/it]100%|██████████| 4/4 [00:37<00:00,  9.34s/it]100%|██████████| 4/4 [00:37<00:00,  9.32s/it]
+2026-12-19 19:09:11,667 - INFO - mdxc_separator - Saving bass stem to 41_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 41_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:09:11,667 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:11,667 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:11,668 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:11,739 - INFO - mdxc_separator - Saving drums stem to 41_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 41_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:09:11,740 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:11,740 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:11,740 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:11,811 - INFO - mdxc_separator - Saving other stem to 41_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 41_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:09:11,812 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:11,812 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:11,812 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:11,885 - INFO - mdxc_separator - Saving vocals stem to 41_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 41_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:09:11,885 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:11,885 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:11,886 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:11,957 - INFO - mdxc_separator - Saving guitar stem to 41_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 41_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:09:11,958 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:11,958 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:11,958 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:12,030 - INFO - mdxc_separator - Saving piano stem to 41_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 41_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:09:12,030 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:12,030 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:12,030 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:12,261 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:09:12,261 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 84/100 full/41 21 notes 
+2026-12-19 19:09:12,504 - INFO - separator - Processing file: mixes/vocal/42.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/42.wav
+2026-12-19 19:09:12,504 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/42.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/42.wav
+2026-12-19 19:09:12,505 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:09:12,505 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:09:12,506 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:09:12,506 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.35s/it] 50%|█████     | 2/4 [00:18<00:18,  9.32s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.40s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]
+2026-12-19 19:09:49,978 - INFO - mdxc_separator - Saving bass stem to 42_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 42_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:09:49,979 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:49,979 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:49,979 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:50,051 - INFO - mdxc_separator - Saving drums stem to 42_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 42_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:09:50,052 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:50,052 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:50,052 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:50,124 - INFO - mdxc_separator - Saving other stem to 42_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 42_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:09:50,124 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:50,124 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:50,125 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:50,197 - INFO - mdxc_separator - Saving vocals stem to 42_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 42_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:09:50,197 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:50,198 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:50,198 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:50,270 - INFO - mdxc_separator - Saving guitar stem to 42_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 42_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:09:50,270 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:50,270 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:50,271 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:50,342 - INFO - mdxc_separator - Saving piano stem to 42_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 42_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:09:50,343 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:09:50,343 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:09:50,343 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:09:50,571 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:09:50,571 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 85/100 vocal/42 22 notes 
+2026-12-19 19:09:50,838 - INFO - separator - Processing file: mixes/full/42.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/42.wav
+2026-12-19 19:09:50,838 - INFO - separator - Starting separation process for audio_file_path: mixes/full/42.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/42.wav
+2026-12-19 19:09:50,838 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:09:50,839 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:09:50,840 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:09:50,840 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.34s/it] 50%|█████     | 2/4 [00:18<00:18,  9.36s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.32s/it]100%|██████████| 4/4 [00:37<00:00,  9.33s/it]
+2026-12-19 19:10:28,182 - INFO - mdxc_separator - Saving bass stem to 42_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 42_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:10:28,182 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:10:28,182 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:10:28,182 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:10:28,263 - INFO - mdxc_separator - Saving drums stem to 42_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 42_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:10:28,263 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:10:28,263 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:10:28,263 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:10:28,335 - INFO - mdxc_separator - Saving other stem to 42_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 42_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:10:28,335 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:10:28,335 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:10:28,335 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:10:28,409 - INFO - mdxc_separator - Saving vocals stem to 42_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 42_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:10:28,410 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:10:28,410 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:10:28,410 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:10:28,483 - INFO - mdxc_separator - Saving guitar stem to 42_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 42_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:10:28,483 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:10:28,483 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:10:28,484 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:10:28,557 - INFO - mdxc_separator - Saving piano stem to 42_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 42_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:10:28,557 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:10:28,557 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:10:28,557 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:10:28,785 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:10:28,785 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 86/100 full/42 30 notes 
+2026-12-19 19:10:29,054 - INFO - separator - Processing file: mixes/vocal/43.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/43.wav
+2026-12-19 19:10:29,054 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/43.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/43.wav
+2026-12-19 19:10:29,054 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:10:29,054 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:10:29,056 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:10:29,056 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.13s/it] 50%|█████     | 2/4 [00:18<00:18,  9.25s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.27s/it]100%|██████████| 4/4 [00:37<00:00,  9.31s/it]100%|██████████| 4/4 [00:37<00:00,  9.28s/it]
+2026-12-19 19:11:06,187 - INFO - mdxc_separator - Saving bass stem to 43_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 43_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:11:06,187 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:06,187 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:06,188 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:06,260 - INFO - mdxc_separator - Saving drums stem to 43_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 43_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:11:06,261 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:06,261 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:06,261 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:06,335 - INFO - mdxc_separator - Saving other stem to 43_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 43_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:11:06,336 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:06,336 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:06,336 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:06,409 - INFO - mdxc_separator - Saving vocals stem to 43_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 43_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:11:06,409 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:06,409 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:06,409 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:06,489 - INFO - mdxc_separator - Saving guitar stem to 43_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 43_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:11:06,489 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:06,489 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:06,490 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:06,565 - INFO - mdxc_separator - Saving piano stem to 43_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 43_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:11:06,566 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:06,566 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:06,566 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:06,798 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:11:06,798 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 87/100 vocal/43 22 notes 
+2026-12-19 19:11:07,057 - INFO - separator - Processing file: mixes/full/43.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/43.wav
+2026-12-19 19:11:07,057 - INFO - separator - Starting separation process for audio_file_path: mixes/full/43.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/43.wav
+2026-12-19 19:11:07,057 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:11:07,057 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:11:07,059 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:11:07,059 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.42s/it] 50%|█████     | 2/4 [00:18<00:18,  9.34s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.39s/it]100%|██████████| 4/4 [00:37<00:00,  9.40s/it]100%|██████████| 4/4 [00:37<00:00,  9.39s/it]
+2026-12-19 19:11:44,638 - INFO - mdxc_separator - Saving bass stem to 43_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 43_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:11:44,638 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:44,638 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:44,639 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:44,711 - INFO - mdxc_separator - Saving drums stem to 43_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 43_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:11:44,711 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:44,712 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:44,712 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:44,784 - INFO - mdxc_separator - Saving other stem to 43_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 43_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:11:44,785 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:44,785 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:44,785 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:44,859 - INFO - mdxc_separator - Saving vocals stem to 43_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 43_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:11:44,859 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:44,859 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:44,859 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:44,932 - INFO - mdxc_separator - Saving guitar stem to 43_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 43_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:11:44,932 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:44,932 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:44,932 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:45,004 - INFO - mdxc_separator - Saving piano stem to 43_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 43_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:11:45,004 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:11:45,004 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:11:45,005 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:11:45,246 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:11:45,246 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 88/100 full/43 24 notes 
+2026-12-19 19:11:45,496 - INFO - separator - Processing file: mixes/vocal/44.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/44.wav
+2026-12-19 19:11:45,496 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/44.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/44.wav
+2026-12-19 19:11:45,496 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:11:45,496 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:11:45,498 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:11:45,498 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.28s/it] 50%|█████     | 2/4 [00:18<00:18,  9.27s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.26s/it]100%|██████████| 4/4 [00:36<00:00,  9.22s/it]100%|██████████| 4/4 [00:36<00:00,  9.24s/it]
+2026-12-19 19:12:22,453 - INFO - mdxc_separator - Saving bass stem to 44_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 44_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:12:22,454 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:12:22,454 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:12:22,454 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:12:22,527 - INFO - mdxc_separator - Saving drums stem to 44_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 44_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:12:22,527 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:12:22,527 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:12:22,527 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:12:22,599 - INFO - mdxc_separator - Saving other stem to 44_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 44_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:12:22,599 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:12:22,599 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:12:22,600 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:12:22,671 - INFO - mdxc_separator - Saving vocals stem to 44_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 44_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:12:22,671 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:12:22,671 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:12:22,672 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:12:22,745 - INFO - mdxc_separator - Saving guitar stem to 44_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 44_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:12:22,745 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:12:22,745 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:12:22,745 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:12:22,817 - INFO - mdxc_separator - Saving piano stem to 44_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 44_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:12:22,817 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:12:22,817 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:12:22,818 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:12:23,046 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:12:23,046 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 89/100 vocal/44 39 notes 
+2026-12-19 19:12:23,319 - INFO - separator - Processing file: mixes/full/44.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/44.wav
+2026-12-19 19:12:23,319 - INFO - separator - Starting separation process for audio_file_path: mixes/full/44.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/44.wav
+2026-12-19 19:12:23,320 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:12:23,320 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:12:23,321 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:12:23,321 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.36s/it] 50%|█████     | 2/4 [00:18<00:18,  9.32s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.32s/it]100%|██████████| 4/4 [00:37<00:00,  9.33s/it]
+2026-12-19 19:13:00,656 - INFO - mdxc_separator - Saving bass stem to 44_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 44_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:13:00,656 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:00,656 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:00,656 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:00,730 - INFO - mdxc_separator - Saving drums stem to 44_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 44_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:13:00,730 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:00,730 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:00,730 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:00,804 - INFO - mdxc_separator - Saving other stem to 44_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 44_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:13:00,804 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:00,804 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:00,804 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:00,877 - INFO - mdxc_separator - Saving vocals stem to 44_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 44_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:13:00,878 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:00,878 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:00,878 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:00,950 - INFO - mdxc_separator - Saving guitar stem to 44_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 44_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:13:00,951 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:00,951 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:00,951 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:01,022 - INFO - mdxc_separator - Saving piano stem to 44_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 44_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:13:01,023 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:01,023 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:01,023 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:01,253 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:13:01,254 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 90/100 full/44 42 notes 
+2026-12-19 19:13:01,510 - INFO - separator - Processing file: mixes/vocal/45.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/45.wav
+2026-12-19 19:13:01,510 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/45.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/45.wav
+2026-12-19 19:13:01,510 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:13:01,510 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:13:01,512 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:13:01,512 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:27,  9.25s/it] 50%|█████     | 2/4 [00:18<00:18,  9.30s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.33s/it]100%|██████████| 4/4 [00:37<00:00,  9.35s/it]100%|██████████| 4/4 [00:37<00:00,  9.33s/it]
+2026-12-19 19:13:38,845 - INFO - mdxc_separator - Saving bass stem to 45_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 45_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:13:38,845 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:38,845 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:38,846 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:38,920 - INFO - mdxc_separator - Saving drums stem to 45_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 45_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:13:38,920 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:38,920 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:38,921 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:38,994 - INFO - mdxc_separator - Saving other stem to 45_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 45_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:13:38,994 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:38,994 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:38,994 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:39,068 - INFO - mdxc_separator - Saving vocals stem to 45_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 45_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:13:39,068 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:39,068 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:39,068 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:39,142 - INFO - mdxc_separator - Saving guitar stem to 45_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 45_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:13:39,142 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:39,142 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:39,142 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:39,216 - INFO - mdxc_separator - Saving piano stem to 45_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 45_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:13:39,217 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:13:39,217 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:13:39,217 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:13:39,466 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:13:39,466 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 91/100 vocal/45 25 notes 
+2026-12-19 19:13:39,708 - INFO - separator - Processing file: mixes/full/45.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/45.wav
+2026-12-19 19:13:39,709 - INFO - separator - Starting separation process for audio_file_path: mixes/full/45.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/45.wav
+2026-12-19 19:13:39,709 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:13:39,709 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:13:39,711 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:13:39,711 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.38s/it] 50%|█████     | 2/4 [00:18<00:18,  9.37s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.42s/it]100%|██████████| 4/4 [00:37<00:00,  9.44s/it]100%|██████████| 4/4 [00:37<00:00,  9.42s/it]
+2026-12-19 19:14:17,414 - INFO - mdxc_separator - Saving bass stem to 45_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 45_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:14:17,414 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:17,414 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:17,414 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:17,487 - INFO - mdxc_separator - Saving drums stem to 45_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 45_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:14:17,487 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:17,487 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:17,487 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:17,559 - INFO - mdxc_separator - Saving other stem to 45_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 45_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:14:17,559 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:17,559 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:17,559 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:17,631 - INFO - mdxc_separator - Saving vocals stem to 45_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 45_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:14:17,631 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:17,631 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:17,631 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:17,704 - INFO - mdxc_separator - Saving guitar stem to 45_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 45_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:14:17,705 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:17,705 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:17,705 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:17,777 - INFO - mdxc_separator - Saving piano stem to 45_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 45_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:14:17,778 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:17,778 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:17,778 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:18,011 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:14:18,011 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 92/100 full/45 19 notes 
+2026-12-19 19:14:18,269 - INFO - separator - Processing file: mixes/vocal/46.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/46.wav
+2026-12-19 19:14:18,269 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/46.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/46.wav
+2026-12-19 19:14:18,270 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:14:18,270 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:14:18,271 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:14:18,271 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.33s/it] 50%|█████     | 2/4 [00:18<00:18,  9.22s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.29s/it]100%|██████████| 4/4 [00:37<00:00,  9.25s/it]100%|██████████| 4/4 [00:37<00:00,  9.26s/it]
+2026-12-19 19:14:55,324 - INFO - mdxc_separator - Saving bass stem to 46_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 46_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:14:55,324 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:55,324 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:55,325 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:55,397 - INFO - mdxc_separator - Saving drums stem to 46_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 46_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:14:55,398 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:55,398 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:55,398 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:55,471 - INFO - mdxc_separator - Saving other stem to 46_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 46_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:14:55,471 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:55,471 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:55,471 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:55,544 - INFO - mdxc_separator - Saving vocals stem to 46_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 46_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:14:55,544 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:55,544 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:55,544 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:55,616 - INFO - mdxc_separator - Saving guitar stem to 46_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 46_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:14:55,616 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:55,616 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:55,616 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:55,694 - INFO - mdxc_separator - Saving piano stem to 46_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 46_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:14:55,695 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:14:55,695 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:14:55,695 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:14:55,933 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:14:55,934 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 93/100 vocal/46 37 notes 
+2026-12-19 19:14:56,180 - INFO - separator - Processing file: mixes/full/46.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/46.wav
+2026-12-19 19:14:56,180 - INFO - separator - Starting separation process for audio_file_path: mixes/full/46.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/46.wav
+2026-12-19 19:14:56,180 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:14:56,180 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:14:56,182 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:14:56,182 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.42s/it] 50%|█████     | 2/4 [00:18<00:18,  9.36s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.43s/it]100%|██████████| 4/4 [00:37<00:00,  9.40s/it]100%|██████████| 4/4 [00:37<00:00,  9.40s/it]
+2026-12-19 19:15:33,799 - INFO - mdxc_separator - Saving bass stem to 46_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 46_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:15:33,799 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:15:33,799 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:15:33,800 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:15:33,872 - INFO - mdxc_separator - Saving drums stem to 46_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 46_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:15:33,873 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:15:33,873 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:15:33,873 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:15:33,946 - INFO - mdxc_separator - Saving other stem to 46_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 46_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:15:33,946 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:15:33,946 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:15:33,946 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:15:34,021 - INFO - mdxc_separator - Saving vocals stem to 46_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 46_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:15:34,021 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:15:34,021 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:15:34,021 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:15:34,093 - INFO - mdxc_separator - Saving guitar stem to 46_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 46_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:15:34,094 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:15:34,094 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:15:34,094 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:15:34,166 - INFO - mdxc_separator - Saving piano stem to 46_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 46_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:15:34,167 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:15:34,167 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:15:34,167 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:15:34,401 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:15:34,402 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 94/100 full/46 41 notes 
+2026-12-19 19:15:34,659 - INFO - separator - Processing file: mixes/vocal/47.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/47.wav
+2026-12-19 19:15:34,659 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/47.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/47.wav
+2026-12-19 19:15:34,659 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:15:34,659 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:15:34,661 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:15:34,661 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.37s/it] 50%|█████     | 2/4 [00:18<00:18,  9.40s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.43s/it]100%|██████████| 4/4 [00:37<00:00,  9.45s/it]100%|██████████| 4/4 [00:37<00:00,  9.43s/it]
+2026-12-19 19:16:12,393 - INFO - mdxc_separator - Saving bass stem to 47_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 47_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:16:12,394 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:12,394 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:12,394 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:12,467 - INFO - mdxc_separator - Saving drums stem to 47_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 47_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:16:12,467 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:12,467 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:12,467 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:12,540 - INFO - mdxc_separator - Saving other stem to 47_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 47_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:16:12,540 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:12,540 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:12,541 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:12,613 - INFO - mdxc_separator - Saving vocals stem to 47_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 47_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:16:12,614 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:12,614 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:12,614 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:12,686 - INFO - mdxc_separator - Saving guitar stem to 47_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 47_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:16:12,686 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:12,686 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:12,687 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:12,758 - INFO - mdxc_separator - Saving piano stem to 47_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 47_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:16:12,758 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:12,758 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:12,758 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:12,989 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:16:12,990 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 95/100 vocal/47 32 notes 
+2026-12-19 19:16:13,238 - INFO - separator - Processing file: mixes/full/47.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/47.wav
+2026-12-19 19:16:13,238 - INFO - separator - Starting separation process for audio_file_path: mixes/full/47.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/47.wav
+2026-12-19 19:16:13,239 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:16:13,239 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:16:13,240 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:16:13,240 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.37s/it] 50%|█████     | 2/4 [00:18<00:18,  9.27s/it] 75%|███████▌  | 3/4 [00:27<00:09,  9.29s/it]100%|██████████| 4/4 [00:37<00:00,  9.31s/it]100%|██████████| 4/4 [00:37<00:00,  9.31s/it]
+2026-12-19 19:16:50,480 - INFO - mdxc_separator - Saving bass stem to 47_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 47_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:16:50,480 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:50,480 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:50,481 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:50,557 - INFO - mdxc_separator - Saving drums stem to 47_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 47_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:16:50,557 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:50,557 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:50,558 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:50,631 - INFO - mdxc_separator - Saving other stem to 47_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 47_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:16:50,632 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:50,632 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:50,632 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:50,705 - INFO - mdxc_separator - Saving vocals stem to 47_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 47_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:16:50,705 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:50,705 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:50,705 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:50,777 - INFO - mdxc_separator - Saving guitar stem to 47_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 47_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:16:50,777 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:50,777 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:50,777 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:50,850 - INFO - mdxc_separator - Saving piano stem to 47_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 47_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:16:50,850 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:16:50,850 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:16:50,850 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:16:51,082 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:16:51,082 - INFO - separator - Separation duration: 00:00:37
+INFO:audio_separator.separator.separator:Separation duration: 00:00:37
+bsroformer-sw: 96/100 full/47 36 notes 
+2026-12-19 19:16:51,335 - INFO - separator - Processing file: mixes/vocal/48.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/48.wav
+2026-12-19 19:16:51,335 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/48.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/48.wav
+2026-12-19 19:16:51,335 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:16:51,335 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:16:51,337 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:16:51,337 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.42s/it] 50%|█████     | 2/4 [00:18<00:18,  9.40s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.34s/it]100%|██████████| 4/4 [00:37<00:00,  9.36s/it]
+2026-12-19 19:17:28,773 - INFO - mdxc_separator - Saving bass stem to 48_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 48_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:17:28,774 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:17:28,774 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:17:28,774 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:17:28,847 - INFO - mdxc_separator - Saving drums stem to 48_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 48_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:17:28,847 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:17:28,847 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:17:28,848 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:17:28,919 - INFO - mdxc_separator - Saving other stem to 48_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 48_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:17:28,920 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:17:28,920 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:17:28,920 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:17:28,992 - INFO - mdxc_separator - Saving vocals stem to 48_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 48_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:17:28,992 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:17:28,992 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:17:28,992 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:17:29,065 - INFO - mdxc_separator - Saving guitar stem to 48_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 48_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:17:29,065 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:17:29,065 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:17:29,065 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:17:29,139 - INFO - mdxc_separator - Saving piano stem to 48_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 48_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:17:29,139 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:17:29,139 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:17:29,140 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:17:29,369 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:17:29,369 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 97/100 vocal/48 17 notes 
+2026-12-19 19:17:29,615 - INFO - separator - Processing file: mixes/full/48.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/48.wav
+2026-12-19 19:17:29,615 - INFO - separator - Starting separation process for audio_file_path: mixes/full/48.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/48.wav
+2026-12-19 19:17:29,616 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:17:29,616 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:17:29,617 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:17:29,617 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.38s/it] 50%|█████     | 2/4 [00:18<00:18,  9.37s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.37s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]100%|██████████| 4/4 [00:37<00:00,  9.37s/it]
+2026-12-19 19:18:07,102 - INFO - mdxc_separator - Saving bass stem to 48_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 48_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:18:07,102 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:07,102 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:07,102 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:07,174 - INFO - mdxc_separator - Saving drums stem to 48_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 48_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:18:07,174 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:07,174 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:07,174 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:07,247 - INFO - mdxc_separator - Saving other stem to 48_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 48_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:18:07,247 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:07,248 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:07,248 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:07,321 - INFO - mdxc_separator - Saving vocals stem to 48_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 48_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:18:07,321 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:07,321 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:07,321 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:07,394 - INFO - mdxc_separator - Saving guitar stem to 48_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 48_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:18:07,394 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:07,394 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:07,394 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:07,467 - INFO - mdxc_separator - Saving piano stem to 48_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 48_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:18:07,467 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:07,467 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:07,468 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:07,704 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:18:07,704 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 98/100 full/48 22 notes 
+2026-12-19 19:18:07,974 - INFO - separator - Processing file: mixes/vocal/49.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/49.wav
+2026-12-19 19:18:07,974 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/49.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/49.wav
+2026-12-19 19:18:07,974 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:18:07,974 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:18:07,975 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:18:07,976 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.37s/it] 50%|█████     | 2/4 [00:18<00:19,  9.51s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.41s/it]100%|██████████| 4/4 [00:37<00:00,  9.36s/it]100%|██████████| 4/4 [00:37<00:00,  9.39s/it]
+2026-12-19 19:18:45,545 - INFO - mdxc_separator - Saving bass stem to 49_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 49_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:18:45,546 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:45,546 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:45,546 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:45,619 - INFO - mdxc_separator - Saving drums stem to 49_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 49_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:18:45,619 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:45,619 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:45,619 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:45,692 - INFO - mdxc_separator - Saving other stem to 49_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 49_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:18:45,692 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:45,692 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:45,693 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:45,765 - INFO - mdxc_separator - Saving vocals stem to 49_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 49_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:18:45,765 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:45,765 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:45,766 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:45,838 - INFO - mdxc_separator - Saving guitar stem to 49_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 49_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:18:45,838 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:45,838 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:45,838 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:45,910 - INFO - mdxc_separator - Saving piano stem to 49_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 49_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:18:45,910 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:18:45,910 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:18:45,911 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:18:46,150 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:18:46,151 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 99/100 vocal/49 29 notes 
+2026-12-19 19:18:46,394 - INFO - separator - Processing file: mixes/full/49.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/49.wav
+2026-12-19 19:18:46,394 - INFO - separator - Starting separation process for audio_file_path: mixes/full/49.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/49.wav
+2026-12-19 19:18:46,394 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 19:18:46,394 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 19:18:46,396 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 19:18:46,396 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:09<00:28,  9.36s/it] 50%|█████     | 2/4 [00:18<00:18,  9.33s/it] 75%|███████▌  | 3/4 [00:28<00:09,  9.55s/it]100%|██████████| 4/4 [00:37<00:00,  9.46s/it]100%|██████████| 4/4 [00:37<00:00,  9.45s/it]
+2026-12-19 19:19:24,209 - INFO - mdxc_separator - Saving bass stem to 49_(bass)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving bass stem to 49_(bass)_BS-Roformer-SW.wav...
+2026-12-19 19:19:24,209 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:19:24,209 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:19:24,209 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:19:24,282 - INFO - mdxc_separator - Saving drums stem to 49_(drums)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving drums stem to 49_(drums)_BS-Roformer-SW.wav...
+2026-12-19 19:19:24,282 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:19:24,282 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:19:24,282 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:19:24,355 - INFO - mdxc_separator - Saving other stem to 49_(other)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving other stem to 49_(other)_BS-Roformer-SW.wav...
+2026-12-19 19:19:24,355 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:19:24,355 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:19:24,355 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:19:24,428 - INFO - mdxc_separator - Saving vocals stem to 49_(vocals)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving vocals stem to 49_(vocals)_BS-Roformer-SW.wav...
+2026-12-19 19:19:24,428 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:19:24,428 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:19:24,428 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:19:24,502 - INFO - mdxc_separator - Saving guitar stem to 49_(guitar)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving guitar stem to 49_(guitar)_BS-Roformer-SW.wav...
+2026-12-19 19:19:24,502 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:19:24,502 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:19:24,503 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:19:24,576 - INFO - mdxc_separator - Saving piano stem to 49_(piano)_BS-Roformer-SW.wav...
+INFO:audio_separator.separator.separator:Saving piano stem to 49_(piano)_BS-Roformer-SW.wav...
+2026-12-19 19:19:24,576 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 19:19:24,576 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 19:19:24,576 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 19:19:24,810 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 19:19:24,810 - INFO - separator - Separation duration: 00:00:38
+INFO:audio_separator.separator.separator:Separation duration: 00:00:38
+bsroformer-sw: 100/100 full/49 21 notes 
+bsroformer-sw: 100 mixes, separation 3813 s for 700 s of audio -> out/notes.json

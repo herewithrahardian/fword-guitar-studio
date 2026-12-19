@@ -1,0 +1,413 @@
+[0;93m2026-12-19 18:15:06.695789121 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+2026-12-19 18:15:07,354 - INFO - separator - Separator version 0.49.1 instantiating with output_dir: /tmp/sep-fm64rl6k, output_format: WAV
+2026-12-19 18:15:07,354 - INFO - separator - Using model directory from model_file_dir parameter: /home/runner/.cache/audio-separator
+2026-12-19 18:15:07,354 - INFO - separator - Operating System: Linux #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026
+2026-12-19 18:15:07,354 - INFO - separator - System: Linux Node: runnervmdxvd2 Release: 7.0.0-1020-azure Machine: x86_64 Proc: x86_64
+2026-12-19 18:15:07,354 - INFO - separator - Python Version: 3.12.16
+2026-12-19 18:15:07,354 - INFO - separator - PyTorch Version: 2.16.0+cpu
+2026-12-19 18:15:07,456 - INFO - separator - FFmpeg installed: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+2026-12-19 18:15:07,457 - INFO - separator - ONNX Runtime CPU package installed with version: 1.32.0
+2026-12-19 18:15:07,457 - INFO - separator - No hardware acceleration could be configured, running in CPU mode
+2026-12-19 18:15:07,457 - INFO - separator - Loading model model_bs_roformer_ep_317_sdr_12.9755.ckpt...
+  0%|          | 0.00/3.54k [00:00<?, ?iB/s]28.3kiB [00:00, 77.8MiB/s]                  
+  0%|          | 0.00/639M [00:00<?, ?iB/s]  1%|          | 5.55M/639M [00:00<00:11, 55.5MiB/s]  4%|▍         | 26.8M/639M [00:00<00:04, 148MiB/s]   8%|▊         | 52.7M/639M [00:00<00:02, 198MiB/s] 13%|█▎        | 84.1M/639M [00:00<00:02, 244MiB/s] 18%|█▊        | 114M/639M [00:00<00:01, 264MiB/s]  22%|██▏       | 143M/639M [00:00<00:01, 271MiB/s] 27%|██▋       | 170M/639M [00:00<00:01, 265MiB/s] 31%|███▏      | 201M/639M [00:00<00:01, 279MiB/s] 36%|███▌      | 229M/639M [00:00<00:01, 247MiB/s] 40%|███▉      | 254M/639M [00:01<00:01, 221MiB/s] 45%|████▌     | 289M/639M [00:01<00:01, 254MiB/s] 51%|█████     | 324M/639M [00:01<00:01, 281MiB/s] 55%|█████▌    | 353M/639M [00:01<00:01, 251MiB/s] 59%|█████▉    | 380M/639M [00:01<00:01, 247MiB/s] 63%|██████▎   | 406M/639M [00:01<00:00, 251MiB/s] 70%|██████▉   | 445M/639M [00:01<00:00, 290MiB/s] 74%|███████▍  | 475M/639M [00:01<00:00, 292MiB/s] 79%|███████▉  | 505M/639M [00:01<00:00, 290MiB/s] 84%|████████▍ | 536M/639M [00:02<00:00, 297MiB/s] 89%|████████▊ | 566M/639M [00:02<00:00, 240MiB/s] 93%|█████████▎| 592M/639M [00:02<00:00, 220MiB/s] 97%|█████████▋| 620M/639M [00:02<00:00, 233MiB/s]100%|██████████| 639M/639M [00:02<00:00, 251MiB/s]
+  0%|          | 0.00/2.27k [00:00<?, ?iB/s]100%|██████████| 2.27k/2.27k [00:00<00:00, 10.5MiB/s]
+2026-12-19 18:15:12,674 - INFO - mdxc_separator - MDXC Separator initialisation complete
+2026-12-19 18:15:12,674 - INFO - separator - Roformer loading stats: {'new_implementation_success': 1, 'total_failures': 0}
+2026-12-19 18:15:12,674 - INFO - separator - Load model duration: 00:00:05
+2026-12-19 18:15:23,168 - INFO - separator - Processing file: mixes/vocal/03.wav
+2026-12-19 18:15:23,168 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/03.wav
+2026-12-19 18:15:23,169 - INFO - common_separator - Input audio subtype: PCM_16
+2026-12-19 18:15:23,169 - INFO - common_separator - Detected input bit depth: 16-bit
+2026-12-19 18:15:23,359 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:15:23,359 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:43, 14.72s/it] 25%|██▌       | 2/8 [00:29<01:27, 14.53s/it] 38%|███▊      | 3/8 [00:43<01:12, 14.45s/it] 50%|█████     | 4/8 [00:57<00:57, 14.45s/it] 62%|██████▎   | 5/8 [01:12<00:43, 14.43s/it] 75%|███████▌  | 6/8 [01:26<00:28, 14.46s/it] 88%|████████▊ | 7/8 [01:41<00:14, 14.48s/it]100%|██████████| 8/8 [01:55<00:00, 14.50s/it]100%|██████████| 8/8 [01:55<00:00, 14.49s/it]
+2026-12-19 18:17:19,266 - INFO - mdxc_separator - Saving Instrumental stem to 03_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:17:19,267 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:17:19,267 - INFO - common_separator - Using pydub for writing.
+2026-12-19 18:17:19,267 - INFO - common_separator - Writing output with 16-bit depth
+2026-12-19 18:17:19,354 - INFO - mdxc_separator - Saving Vocals stem to 03_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:17:19,354 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:17:19,354 - INFO - common_separator - Using pydub for writing.
+2026-12-19 18:17:19,355 - INFO - common_separator - Writing output with 16-bit depth
+2026-12-19 18:17:19,541 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+2026-12-19 18:17:19,541 - INFO - separator - Separation duration: 00:01:56
+WARNING:root:Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`
+WARNING:root:tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'
+WARNING:root:Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`
+bsroformer-vocals: 1/12 vocal/03 30 notes 
+2026-12-19 18:17:19,798 - INFO - separator - Processing file: mixes/full/03.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/03.wav
+2026-12-19 18:17:19,798 - INFO - separator - Starting separation process for audio_file_path: mixes/full/03.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/03.wav
+2026-12-19 18:17:19,799 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:17:19,799 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:17:19,800 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:17:19,800 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:42, 14.59s/it] 25%|██▌       | 2/8 [00:29<01:27, 14.60s/it] 38%|███▊      | 3/8 [00:43<01:13, 14.62s/it] 50%|█████     | 4/8 [00:58<00:58, 14.58s/it] 62%|██████▎   | 5/8 [01:13<00:43, 14.63s/it] 75%|███████▌  | 6/8 [01:27<00:29, 14.69s/it] 88%|████████▊ | 7/8 [01:42<00:14, 14.65s/it]100%|██████████| 8/8 [01:56<00:00, 14.55s/it]100%|██████████| 8/8 [01:56<00:00, 14.59s/it]
+2026-12-19 18:19:16,565 - INFO - mdxc_separator - Saving Instrumental stem to 03_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 03_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:19:16,566 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:19:16,566 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:19:16,566 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:19:16,620 - INFO - mdxc_separator - Saving Vocals stem to 03_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 03_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:19:16,620 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:19:16,620 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:19:16,620 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:19:16,782 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:19:16,782 - INFO - separator - Separation duration: 00:01:56
+INFO:audio_separator.separator.separator:Separation duration: 00:01:56
+bsroformer-vocals: 2/12 full/03 30 notes 
+2026-12-19 18:19:16,958 - INFO - separator - Processing file: mixes/vocal/11.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/11.wav
+2026-12-19 18:19:16,958 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/11.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/11.wav
+2026-12-19 18:19:16,958 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:19:16,958 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:19:16,959 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:19:16,959 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:39, 14.16s/it] 25%|██▌       | 2/8 [00:28<01:24, 14.05s/it] 38%|███▊      | 3/8 [00:42<01:10, 14.16s/it] 50%|█████     | 4/8 [00:56<00:57, 14.28s/it] 62%|██████▎   | 5/8 [01:10<00:42, 14.13s/it] 75%|███████▌  | 6/8 [01:25<00:28, 14.23s/it] 88%|████████▊ | 7/8 [01:39<00:14, 14.23s/it]100%|██████████| 8/8 [01:53<00:00, 14.30s/it]100%|██████████| 8/8 [01:53<00:00, 14.23s/it]
+2026-12-19 18:21:10,828 - INFO - mdxc_separator - Saving Instrumental stem to 11_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 11_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:21:10,829 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:21:10,829 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:21:10,829 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:21:10,888 - INFO - mdxc_separator - Saving Vocals stem to 11_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 11_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:21:10,888 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:21:10,888 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:21:10,889 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:21:11,073 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:21:11,073 - INFO - separator - Separation duration: 00:01:54
+INFO:audio_separator.separator.separator:Separation duration: 00:01:54
+bsroformer-vocals: 3/12 vocal/11 24 notes 
+2026-12-19 18:21:11,227 - INFO - separator - Processing file: mixes/full/11.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/11.wav
+2026-12-19 18:21:11,227 - INFO - separator - Starting separation process for audio_file_path: mixes/full/11.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/11.wav
+2026-12-19 18:21:11,228 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:21:11,228 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:21:11,229 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:21:11,229 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:43, 14.85s/it] 25%|██▌       | 2/8 [00:29<01:28, 14.75s/it] 38%|███▊      | 3/8 [00:44<01:13, 14.74s/it] 50%|█████     | 4/8 [00:58<00:58, 14.57s/it] 62%|██████▎   | 5/8 [01:12<00:43, 14.41s/it] 75%|███████▌  | 6/8 [01:27<00:28, 14.44s/it] 88%|████████▊ | 7/8 [01:41<00:14, 14.39s/it]100%|██████████| 8/8 [01:55<00:00, 14.32s/it]100%|██████████| 8/8 [01:55<00:00, 14.46s/it]
+2026-12-19 18:23:06,882 - INFO - mdxc_separator - Saving Instrumental stem to 11_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 11_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:23:06,883 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:23:06,883 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:23:06,883 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:23:06,940 - INFO - mdxc_separator - Saving Vocals stem to 11_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 11_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:23:06,941 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:23:06,941 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:23:06,941 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:23:07,121 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:23:07,121 - INFO - separator - Separation duration: 00:01:55
+INFO:audio_separator.separator.separator:Separation duration: 00:01:55
+bsroformer-vocals: 4/12 full/11 25 notes 
+2026-12-19 18:23:07,258 - INFO - separator - Processing file: mixes/vocal/19.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/19.wav
+2026-12-19 18:23:07,258 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/19.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/19.wav
+2026-12-19 18:23:07,258 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:23:07,258 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:23:07,259 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:23:07,260 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:43, 14.82s/it] 25%|██▌       | 2/8 [00:29<01:29, 14.84s/it] 38%|███▊      | 3/8 [00:44<01:13, 14.72s/it] 50%|█████     | 4/8 [00:59<00:59, 14.77s/it] 62%|██████▎   | 5/8 [01:13<00:44, 14.77s/it] 75%|███████▌  | 6/8 [01:28<00:29, 14.64s/it] 88%|████████▊ | 7/8 [01:42<00:14, 14.57s/it]100%|██████████| 8/8 [01:57<00:00, 14.56s/it]100%|██████████| 8/8 [01:57<00:00, 14.65s/it]
+2026-12-19 18:25:04,479 - INFO - mdxc_separator - Saving Instrumental stem to 19_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 19_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:25:04,480 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:25:04,480 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:25:04,480 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:25:04,543 - INFO - mdxc_separator - Saving Vocals stem to 19_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 19_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:25:04,543 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:25:04,543 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:25:04,544 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:25:04,719 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:25:04,719 - INFO - separator - Separation duration: 00:01:57
+INFO:audio_separator.separator.separator:Separation duration: 00:01:57
+bsroformer-vocals: 5/12 vocal/19 37 notes 
+2026-12-19 18:25:04,860 - INFO - separator - Processing file: mixes/full/19.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/19.wav
+2026-12-19 18:25:04,860 - INFO - separator - Starting separation process for audio_file_path: mixes/full/19.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/19.wav
+2026-12-19 18:25:04,860 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:25:04,860 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:25:04,861 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:25:04,861 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:44, 14.95s/it] 25%|██▌       | 2/8 [00:29<01:29, 14.91s/it] 38%|███▊      | 3/8 [00:44<01:14, 14.86s/it] 50%|█████     | 4/8 [00:59<00:59, 14.87s/it] 62%|██████▎   | 5/8 [01:13<00:44, 14.72s/it] 75%|███████▌  | 6/8 [01:28<00:29, 14.70s/it] 88%|████████▊ | 7/8 [01:43<00:14, 14.61s/it]100%|██████████| 8/8 [01:57<00:00, 14.61s/it]100%|██████████| 8/8 [01:57<00:00, 14.71s/it]
+2026-12-19 18:27:02,525 - INFO - mdxc_separator - Saving Instrumental stem to 19_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 19_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:27:02,526 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:27:02,526 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:27:02,526 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:27:02,583 - INFO - mdxc_separator - Saving Vocals stem to 19_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 19_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:27:02,583 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:27:02,584 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:27:02,584 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:27:02,756 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:27:02,756 - INFO - separator - Separation duration: 00:01:57
+INFO:audio_separator.separator.separator:Separation duration: 00:01:57
+bsroformer-vocals: 6/12 full/19 38 notes 
+2026-12-19 18:27:02,893 - INFO - separator - Processing file: mixes/vocal/27.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/27.wav
+2026-12-19 18:27:02,893 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/27.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/27.wav
+2026-12-19 18:27:02,894 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:27:02,894 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:27:02,895 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:27:02,895 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:43, 14.72s/it] 25%|██▌       | 2/8 [00:29<01:27, 14.65s/it] 38%|███▊      | 3/8 [00:43<01:12, 14.60s/it] 50%|█████     | 4/8 [00:58<00:58, 14.58s/it] 62%|██████▎   | 5/8 [01:13<00:43, 14.60s/it] 75%|███████▌  | 6/8 [01:27<00:29, 14.60s/it] 88%|████████▊ | 7/8 [01:41<00:14, 14.48s/it]100%|██████████| 8/8 [01:55<00:00, 14.36s/it]100%|██████████| 8/8 [01:55<00:00, 14.50s/it]
+2026-12-19 18:28:58,883 - INFO - mdxc_separator - Saving Instrumental stem to 27_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 27_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:28:58,883 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:28:58,883 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:28:58,884 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:28:58,940 - INFO - mdxc_separator - Saving Vocals stem to 27_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 27_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:28:58,940 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:28:58,940 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:28:58,940 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:28:59,099 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:28:59,099 - INFO - separator - Separation duration: 00:01:56
+INFO:audio_separator.separator.separator:Separation duration: 00:01:56
+bsroformer-vocals: 7/12 vocal/27 31 notes 
+2026-12-19 18:28:59,230 - INFO - separator - Processing file: mixes/full/27.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/27.wav
+2026-12-19 18:28:59,230 - INFO - separator - Starting separation process for audio_file_path: mixes/full/27.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/27.wav
+2026-12-19 18:28:59,230 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:28:59,230 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:28:59,231 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:28:59,231 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:39, 14.15s/it] 25%|██▌       | 2/8 [00:28<01:24, 14.15s/it] 38%|███▊      | 3/8 [00:42<01:11, 14.27s/it] 50%|█████     | 4/8 [00:57<00:57, 14.29s/it] 62%|██████▎   | 5/8 [01:11<00:42, 14.27s/it] 75%|███████▌  | 6/8 [01:25<00:28, 14.29s/it] 88%|████████▊ | 7/8 [01:39<00:14, 14.26s/it]100%|██████████| 8/8 [01:54<00:00, 14.30s/it]100%|██████████| 8/8 [01:54<00:00, 14.27s/it]
+2026-12-19 18:30:53,407 - INFO - mdxc_separator - Saving Instrumental stem to 27_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 27_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:30:53,407 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:30:53,407 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:30:53,408 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:30:53,463 - INFO - mdxc_separator - Saving Vocals stem to 27_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 27_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:30:53,463 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:30:53,463 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:30:53,464 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:30:53,639 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:30:53,639 - INFO - separator - Separation duration: 00:01:54
+INFO:audio_separator.separator.separator:Separation duration: 00:01:54
+bsroformer-vocals: 8/12 full/27 23 notes 
+2026-12-19 18:30:53,773 - INFO - separator - Processing file: mixes/vocal/35.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/35.wav
+2026-12-19 18:30:53,773 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/35.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/35.wav
+2026-12-19 18:30:53,773 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:30:53,773 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:30:53,774 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:30:53,775 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:41, 14.44s/it] 25%|██▌       | 2/8 [00:28<01:26, 14.35s/it] 38%|███▊      | 3/8 [00:43<01:12, 14.48s/it] 50%|█████     | 4/8 [00:57<00:57, 14.48s/it] 62%|██████▎   | 5/8 [01:12<00:43, 14.41s/it] 75%|███████▌  | 6/8 [01:26<00:28, 14.32s/it] 88%|████████▊ | 7/8 [01:40<00:14, 14.38s/it]100%|██████████| 8/8 [01:55<00:00, 14.41s/it]100%|██████████| 8/8 [01:55<00:00, 14.41s/it]
+2026-12-19 18:32:49,038 - INFO - mdxc_separator - Saving Instrumental stem to 35_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 35_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:32:49,039 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:32:49,039 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:32:49,039 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:32:49,100 - INFO - mdxc_separator - Saving Vocals stem to 35_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 35_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:32:49,101 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:32:49,101 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:32:49,101 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:32:49,289 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:32:49,289 - INFO - separator - Separation duration: 00:01:55
+INFO:audio_separator.separator.separator:Separation duration: 00:01:55
+bsroformer-vocals: 9/12 vocal/35 24 notes 
+2026-12-19 18:32:49,480 - INFO - separator - Processing file: mixes/full/35.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/35.wav
+2026-12-19 18:32:49,480 - INFO - separator - Starting separation process for audio_file_path: mixes/full/35.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/35.wav
+2026-12-19 18:32:49,480 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:32:49,481 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:32:49,482 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:32:49,482 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:41, 14.44s/it] 25%|██▌       | 2/8 [00:28<01:26, 14.34s/it] 38%|███▊      | 3/8 [00:42<01:11, 14.23s/it] 50%|█████     | 4/8 [00:56<00:56, 14.06s/it] 62%|██████▎   | 5/8 [01:10<00:41, 13.98s/it] 75%|███████▌  | 6/8 [01:24<00:28, 14.01s/it] 88%|████████▊ | 7/8 [01:38<00:14, 14.07s/it]100%|██████████| 8/8 [01:52<00:00, 14.06s/it]100%|██████████| 8/8 [01:52<00:00, 14.09s/it]
+2026-12-19 18:34:42,234 - INFO - mdxc_separator - Saving Instrumental stem to 35_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 35_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:34:42,235 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:34:42,235 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:34:42,235 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:34:42,290 - INFO - mdxc_separator - Saving Vocals stem to 35_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 35_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:34:42,290 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:34:42,290 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:34:42,291 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:34:42,454 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:34:42,454 - INFO - separator - Separation duration: 00:01:52
+INFO:audio_separator.separator.separator:Separation duration: 00:01:52
+bsroformer-vocals: 10/12 full/35 14 notes 
+2026-12-19 18:34:42,631 - INFO - separator - Processing file: mixes/vocal/43.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/vocal/43.wav
+2026-12-19 18:34:42,631 - INFO - separator - Starting separation process for audio_file_path: mixes/vocal/43.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/vocal/43.wav
+2026-12-19 18:34:42,631 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:34:42,631 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:34:42,632 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:34:42,633 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:39, 14.22s/it] 25%|██▌       | 2/8 [00:28<01:25, 14.24s/it] 38%|███▊      | 3/8 [00:42<01:10, 14.10s/it] 50%|█████     | 4/8 [00:56<00:56, 14.03s/it] 62%|██████▎   | 5/8 [01:09<00:41, 13.90s/it] 75%|███████▌  | 6/8 [01:24<00:27, 13.95s/it] 88%|████████▊ | 7/8 [01:38<00:14, 14.07s/it]100%|██████████| 8/8 [01:52<00:00, 14.22s/it]100%|██████████| 8/8 [01:52<00:00, 14.11s/it]
+2026-12-19 18:36:35,528 - INFO - mdxc_separator - Saving Instrumental stem to 43_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 43_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:36:35,529 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:36:35,529 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:36:35,529 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:36:35,585 - INFO - mdxc_separator - Saving Vocals stem to 43_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 43_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:36:35,585 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:36:35,586 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:36:35,586 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:36:35,767 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:36:35,767 - INFO - separator - Separation duration: 00:01:53
+INFO:audio_separator.separator.separator:Separation duration: 00:01:53
+bsroformer-vocals: 11/12 vocal/43 23 notes 
+2026-12-19 18:36:35,900 - INFO - separator - Processing file: mixes/full/43.wav
+INFO:audio_separator.separator.separator:Processing file: mixes/full/43.wav
+2026-12-19 18:36:35,900 - INFO - separator - Starting separation process for audio_file_path: mixes/full/43.wav
+INFO:audio_separator.separator.separator:Starting separation process for audio_file_path: mixes/full/43.wav
+2026-12-19 18:36:35,900 - INFO - common_separator - Input audio subtype: PCM_16
+INFO:audio_separator.separator.separator:Input audio subtype: PCM_16
+2026-12-19 18:36:35,900 - INFO - common_separator - Detected input bit depth: 16-bit
+INFO:audio_separator.separator.separator:Detected input bit depth: 16-bit
+2026-12-19 18:36:35,901 - WARNING - mdxc_separator - Audio duration (7.00s) is less than 10 seconds.
+WARNING:audio_separator.separator.separator:Audio duration (7.00s) is less than 10 seconds.
+2026-12-19 18:36:35,902 - WARNING - mdxc_separator - Automatically enabling override_model_segment_size for better processing of short audio.
+WARNING:audio_separator.separator.separator:Automatically enabling override_model_segment_size for better processing of short audio.
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:14<01:39, 14.26s/it] 25%|██▌       | 2/8 [00:28<01:26, 14.39s/it] 38%|███▊      | 3/8 [00:43<01:12, 14.40s/it] 50%|█████     | 4/8 [00:57<00:57, 14.45s/it] 62%|██████▎   | 5/8 [01:12<00:43, 14.44s/it] 75%|███████▌  | 6/8 [01:26<00:28, 14.41s/it] 88%|████████▊ | 7/8 [01:40<00:14, 14.40s/it]100%|██████████| 8/8 [01:55<00:00, 14.47s/it]100%|██████████| 8/8 [01:55<00:00, 14.43s/it]
+2026-12-19 18:38:31,349 - INFO - mdxc_separator - Saving Instrumental stem to 43_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Instrumental stem to 43_(Instrumental)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:38:31,349 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:38:31,349 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:38:31,350 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:38:31,413 - INFO - mdxc_separator - Saving Vocals stem to 43_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+INFO:audio_separator.separator.separator:Saving Vocals stem to 43_(Vocals)_model_bs_roformer_ep_317_sdr_12.wav...
+2026-12-19 18:38:31,413 - INFO - common_separator - Audio duration is 0.00 hours (7.00 seconds).
+INFO:audio_separator.separator.separator:Audio duration is 0.00 hours (7.00 seconds).
+2026-12-19 18:38:31,413 - INFO - common_separator - Using pydub for writing.
+INFO:audio_separator.separator.separator:Using pydub for writing.
+2026-12-19 18:38:31,414 - INFO - common_separator - Writing output with 16-bit depth
+INFO:audio_separator.separator.separator:Writing output with 16-bit depth
+2026-12-19 18:38:31,581 - INFO - common_separator - Clearing input audio file paths, sources and stems...
+INFO:audio_separator.separator.separator:Clearing input audio file paths, sources and stems...
+2026-12-19 18:38:31,582 - INFO - separator - Separation duration: 00:01:55
+INFO:audio_separator.separator.separator:Separation duration: 00:01:55
+bsroformer-vocals: 12/12 full/43 14 notes 
+bsroformer-vocals: 12 mixes, separation 1387 s for 84 s of audio -> out/notes.json

@@ -1,0 +1,109 @@
+/home/runner/work/fword-guitar-studio/fword-guitar-studio/transcriber/.venv/lib/python3.12/site-packages/resampy/filters.py:50: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+Downloading: "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th" to /home/runner/.cache/torch/hub/checkpoints/955717e8-8726e21a.th
+  0%|          | 0.00/80.2M [00:00<?, ?B/s] 47%|████▋     | 37.9M/80.2M [00:00<00:00, 396MB/s]100%|██████████| 80.2M/80.2M [00:00<00:00, 436MB/s]
+WARNING:root:Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`
+WARNING:root:tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'
+[0;93m2026-12-19 18:15:21.538851295 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+WARNING:root:Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`
+demucs4: 1/100 vocal/00 25 notes 
+demucs4: 2/100 full/00 23 notes 
+demucs4: 3/100 vocal/01 30 notes 
+demucs4: 4/100 full/01 34 notes 
+demucs4: 5/100 vocal/02 27 notes 
+demucs4: 6/100 full/02 34 notes 
+demucs4: 7/100 vocal/03 28 notes 
+demucs4: 8/100 full/03 28 notes 
+demucs4: 9/100 vocal/04 19 notes 
+demucs4: 10/100 full/04 21 notes 
+demucs4: 11/100 vocal/05 29 notes 
+demucs4: 12/100 full/05 28 notes 
+demucs4: 13/100 vocal/06 20 notes 
+demucs4: 14/100 full/06 25 notes 
+demucs4: 15/100 vocal/07 30 notes 
+demucs4: 16/100 full/07 21 notes 
+demucs4: 17/100 vocal/08 29 notes 
+demucs4: 18/100 full/08 25 notes 
+demucs4: 19/100 vocal/09 24 notes 
+demucs4: 20/100 full/09 14 notes 
+demucs4: 21/100 vocal/10 18 notes 
+demucs4: 22/100 full/10 23 notes 
+demucs4: 23/100 vocal/11 24 notes 
+demucs4: 24/100 full/11 30 notes 
+demucs4: 25/100 vocal/12 19 notes 
+demucs4: 26/100 full/12 30 notes 
+demucs4: 27/100 vocal/13 23 notes 
+demucs4: 28/100 full/13 21 notes 
+demucs4: 29/100 vocal/14 28 notes 
+demucs4: 30/100 full/14 30 notes 
+demucs4: 31/100 vocal/15 26 notes 
+demucs4: 32/100 full/15 25 notes 
+demucs4: 33/100 vocal/16 22 notes 
+demucs4: 34/100 full/16 22 notes 
+demucs4: 35/100 vocal/17 25 notes 
+demucs4: 36/100 full/17 30 notes 
+demucs4: 37/100 vocal/18 21 notes 
+demucs4: 38/100 full/18 29 notes 
+demucs4: 39/100 vocal/19 32 notes 
+demucs4: 40/100 full/19 41 notes 
+demucs4: 41/100 vocal/20 24 notes 
+demucs4: 42/100 full/20 19 notes 
+demucs4: 43/100 vocal/21 22 notes 
+demucs4: 44/100 full/21 24 notes 
+demucs4: 45/100 vocal/22 19 notes 
+demucs4: 46/100 full/22 19 notes 
+demucs4: 47/100 vocal/23 17 notes 
+demucs4: 48/100 full/23 15 notes 
+demucs4: 49/100 vocal/24 21 notes 
+demucs4: 50/100 full/24 49 notes 
+demucs4: 51/100 vocal/25 21 notes 
+demucs4: 52/100 full/25 24 notes 
+demucs4: 53/100 vocal/26 31 notes 
+demucs4: 54/100 full/26 31 notes 
+demucs4: 55/100 vocal/27 30 notes 
+demucs4: 56/100 full/27 28 notes 
+demucs4: 57/100 vocal/28 30 notes 
+demucs4: 58/100 full/28 27 notes 
+demucs4: 59/100 vocal/29 21 notes 
+demucs4: 60/100 full/29 28 notes 
+demucs4: 61/100 vocal/30 17 notes 
+demucs4: 62/100 full/30 24 notes 
+demucs4: 63/100 vocal/31 34 notes 
+demucs4: 64/100 full/31 37 notes 
+demucs4: 65/100 vocal/32 24 notes 
+demucs4: 66/100 full/32 32 notes 
+demucs4: 67/100 vocal/33 22 notes 
+demucs4: 68/100 full/33 23 notes 
+demucs4: 69/100 vocal/34 33 notes 
+demucs4: 70/100 full/34 34 notes 
+demucs4: 71/100 vocal/35 23 notes 
+demucs4: 72/100 full/35 16 notes 
+demucs4: 73/100 vocal/36 25 notes 
+demucs4: 74/100 full/36 19 notes 
+demucs4: 75/100 vocal/37 28 notes 
+demucs4: 76/100 full/37 31 notes 
+demucs4: 77/100 vocal/38 21 notes 
+demucs4: 78/100 full/38 26 notes 
+demucs4: 79/100 vocal/39 25 notes 
+demucs4: 80/100 full/39 28 notes 
+demucs4: 81/100 vocal/40 22 notes 
+demucs4: 82/100 full/40 20 notes 
+demucs4: 83/100 vocal/41 29 notes 
+demucs4: 84/100 full/41 19 notes 
+demucs4: 85/100 vocal/42 17 notes 
+demucs4: 86/100 full/42 22 notes 
+demucs4: 87/100 vocal/43 22 notes 
+demucs4: 88/100 full/43 26 notes 
+demucs4: 89/100 vocal/44 38 notes 
+demucs4: 90/100 full/44 35 notes 
+demucs4: 91/100 vocal/45 23 notes 
+demucs4: 92/100 full/45 15 notes 
+demucs4: 93/100 vocal/46 35 notes 
+demucs4: 94/100 full/46 36 notes 
+demucs4: 95/100 vocal/47 33 notes 
+demucs4: 96/100 full/47 31 notes 
+demucs4: 97/100 vocal/48 16 notes 
+demucs4: 98/100 full/48 26 notes 
+demucs4: 99/100 vocal/49 27 notes 
+demucs4: 100/100 full/49 23 notes 
+demucs4: 100 mixes, separation 555 s for 700 s of audio -> out/notes.json

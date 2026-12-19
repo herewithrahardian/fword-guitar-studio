@@ -1,0 +1,108 @@
+/home/runner/work/fword-guitar-studio/fword-guitar-studio/transcriber/.venv/lib/python3.12/site-packages/resampy/filters.py:50: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+Downloading: "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/5c90dfd2-34c22ccb.th" to /home/runner/.cache/torch/hub/checkpoints/5c90dfd2-34c22ccb.th
+  0%|          | 0.00/52.4M [00:00<?, ?B/s] 95%|█████████▌| 49.9M/52.4M [00:00<00:00, 513MB/s]100%|██████████| 52.4M/52.4M [00:00<00:00, 521MB/s]
+WARNING:root:Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`
+WARNING:root:tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'
+WARNING:root:Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`
+demucs6s: 1/100 vocal/00 24 notes 
+demucs6s: 2/100 full/00 22 notes 
+demucs6s: 3/100 vocal/01 30 notes 
+demucs6s: 4/100 full/01 28 notes 
+demucs6s: 5/100 vocal/02 26 notes 
+demucs6s: 6/100 full/02 35 notes 
+demucs6s: 7/100 vocal/03 30 notes 
+demucs6s: 8/100 full/03 31 notes 
+demucs6s: 9/100 vocal/04 18 notes 
+demucs6s: 10/100 full/04 27 notes 
+demucs6s: 11/100 vocal/05 28 notes 
+demucs6s: 12/100 full/05 26 notes 
+demucs6s: 13/100 vocal/06 19 notes 
+demucs6s: 14/100 full/06 18 notes 
+demucs6s: 15/100 vocal/07 32 notes 
+demucs6s: 16/100 full/07 30 notes 
+demucs6s: 17/100 vocal/08 26 notes 
+demucs6s: 18/100 full/08 27 notes 
+demucs6s: 19/100 vocal/09 23 notes 
+demucs6s: 20/100 full/09 17 notes 
+demucs6s: 21/100 vocal/10 18 notes 
+demucs6s: 22/100 full/10 22 notes 
+demucs6s: 23/100 vocal/11 24 notes 
+demucs6s: 24/100 full/11 30 notes 
+demucs6s: 25/100 vocal/12 19 notes 
+demucs6s: 26/100 full/12 30 notes 
+demucs6s: 27/100 vocal/13 22 notes 
+demucs6s: 28/100 full/13 18 notes 
+demucs6s: 29/100 vocal/14 27 notes 
+demucs6s: 30/100 full/14 26 notes 
+demucs6s: 31/100 vocal/15 28 notes 
+demucs6s: 32/100 full/15 21 notes 
+demucs6s: 33/100 vocal/16 22 notes 
+demucs6s: 34/100 full/16 21 notes 
+demucs6s: 35/100 vocal/17 26 notes 
+demucs6s: 36/100 full/17 30 notes 
+demucs6s: 37/100 vocal/18 22 notes 
+demucs6s: 38/100 full/18 34 notes 
+demucs6s: 39/100 vocal/19 37 notes 
+demucs6s: 40/100 full/19 33 notes 
+demucs6s: 41/100 vocal/20 25 notes 
+demucs6s: 42/100 full/20 20 notes 
+demucs6s: 43/100 vocal/21 22 notes 
+demucs6s: 44/100 full/21 26 notes 
+demucs6s: 45/100 vocal/22 21 notes 
+demucs6s: 46/100 full/22 16 notes 
+demucs6s: 47/100 vocal/23 17 notes 
+demucs6s: 48/100 full/23 14 notes 
+demucs6s: 49/100 vocal/24 21 notes 
+demucs6s: 50/100 full/24 46 notes 
+demucs6s: 51/100 vocal/25 20 notes 
+demucs6s: 52/100 full/25 25 notes 
+demucs6s: 53/100 vocal/26 31 notes 
+demucs6s: 54/100 full/26 33 notes 
+demucs6s: 55/100 vocal/27 30 notes 
+demucs6s: 56/100 full/27 30 notes 
+demucs6s: 57/100 vocal/28 30 notes 
+demucs6s: 58/100 full/28 30 notes 
+demucs6s: 59/100 vocal/29 22 notes 
+demucs6s: 60/100 full/29 24 notes 
+demucs6s: 61/100 vocal/30 18 notes 
+demucs6s: 62/100 full/30 19 notes 
+demucs6s: 63/100 vocal/31 37 notes 
+demucs6s: 64/100 full/31 37 notes 
+demucs6s: 65/100 vocal/32 24 notes 
+demucs6s: 66/100 full/32 30 notes 
+demucs6s: 67/100 vocal/33 23 notes 
+demucs6s: 68/100 full/33 22 notes 
+demucs6s: 69/100 vocal/34 33 notes 
+demucs6s: 70/100 full/34 34 notes 
+demucs6s: 71/100 vocal/35 24 notes 
+demucs6s: 72/100 full/35 22 notes 
+demucs6s: 73/100 vocal/36 21 notes 
+demucs6s: 74/100 full/36 20 notes 
+demucs6s: 75/100 vocal/37 29 notes 
+demucs6s: 76/100 full/37 27 notes 
+demucs6s: 77/100 vocal/38 20 notes 
+demucs6s: 78/100 full/38 16 notes 
+demucs6s: 79/100 vocal/39 24 notes 
+demucs6s: 80/100 full/39 30 notes 
+demucs6s: 81/100 vocal/40 26 notes 
+demucs6s: 82/100 full/40 22 notes 
+demucs6s: 83/100 vocal/41 29 notes 
+demucs6s: 84/100 full/41 25 notes 
+demucs6s: 85/100 vocal/42 19 notes 
+demucs6s: 86/100 full/42 21 notes 
+demucs6s: 87/100 vocal/43 23 notes 
+demucs6s: 88/100 full/43 21 notes 
+demucs6s: 89/100 vocal/44 37 notes 
+demucs6s: 90/100 full/44 40 notes 
+demucs6s: 91/100 vocal/45 25 notes 
+demucs6s: 92/100 full/45 20 notes 
+demucs6s: 93/100 vocal/46 38 notes 
+demucs6s: 94/100 full/46 37 notes 
+demucs6s: 95/100 vocal/47 35 notes 
+demucs6s: 96/100 full/47 30 notes 
+demucs6s: 97/100 vocal/48 16 notes 
+demucs6s: 98/100 full/48 20 notes 
+demucs6s: 99/100 vocal/49 27 notes 
+demucs6s: 100/100 full/49 23 notes 
+demucs6s: 100 mixes, separation 343 s for 700 s of audio -> out/notes.json
