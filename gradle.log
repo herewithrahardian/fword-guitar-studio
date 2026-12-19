@@ -1,0 +1,523 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources
+> Task :core:processTestResources
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:processDebugResources
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:checkReleaseAarMetadata
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:processReleaseResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:generateDebugAndroidTestResources
+> Task :app:processDebugAndroidTestManifest
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:mergeDebugAndroidTestShaders
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeExtDexDebug
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes
+> Task :core:jar
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :app:mergeReleaseNativeLibs
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeLibDexDebug
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+
+> Task :core:test
+
+AIContractTest > badOutputIsRepairedOrRejected PASSED
+
+AIContractTest > roundTripThroughContract PASSED
+
+AIContractTest > requestCarriesPlayableRange PASSED
+
+AIContractTest > exampleFromSpecification PASSED
+
+AudioTest > scheduleLoopCountInAndGuitarOnly PASSED
+
+AudioTest > pitchOfSynthesizedNote PASSED
+
+AudioTest > offlineRenderIsAudibleAndClean PASSED
+
+BasicPitchTest > resamplerKeepsPitchAndLevel PASSED
+
+BasicPitchTest > networkMatchesTheReference PASSED
+
+BasicPitchTest > silenceGivesNoNotes PASSED
+
+BasicPitchTest > decoderMatchesBasicPitch PASSED
+
+BasicPitchTest > fixtureSignalIsBuiltTheSameWay PASSED
+
+BasicPitchTest > melodyLineDropsOvertoneGhosts PASSED
+
+BasicPitchTest > weightsLoad PASSED
+
+ChordTest > everyVoicingSoundsTheChordWithTheRightBass PASSED
+
+ChordTest > voicingsNameBackToTheTypedChord PASSED
+
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseKotlin
+
+> Task :core:test
+
+ChordTest > sameAnswersAsTheIPhoneCore PASSED
+
+ChordTest > fixtureSymbolsAreRead PASSED
+
+ChordTest > strumLetsEveryStringRing PASSED
+
+ChordTest > requestExamples PASSED
+
+ChordTest > fixtureShapesAreNamed PASSED
+
+ChordTest > tooFewNotesHaveNoName PASSED
+
+ChordTest > fixtureVoicingsAreOffered PASSED
+
+ChordTest > shapeStrings PASSED
+
+ChordTest > fixtureOnNamesNotesAndErrors PASSED
+
+ChordTest > fixtureFirstShapes PASSED
+
+ChordTrackTest > chordScaleBorrowsNotesWithTheSameLetter PASSED
+
+ChordTrackTest > changeAllMatchingChordsAndProgression PASSED
+
+ChordTrackTest > musicXMLHarmonyFromOtherAppsIsRead PASSED
+
+ChordTrackTest > chordPerBar PASSED
+
+ChordTrackTest > contractCarriesChords PASSED
+
+ChordTrackTest > chordPadPlaysUnderTheGuitar PASSED
+
+ChordTrackTest > chordSymbolsSitOverTheirBeats PASSED
+
+ChordTrackTest > progressionIsReadBackFromTheChordTrack PASSED
+
+ChordTrackTest > musicXMLKeepsChords PASSED
+
+ChordTrackTest > romanNumeralOfAnyChord PASSED
+
+ChordTrackTest > diatonicPadsAndRomanNumerals PASSED
+
+ChordTrackTest > validatorAcceptsBorrowedChordTones PASSED
+
+ChordTrackTest > chordChangeToABorrowedChordAndKeepOption PASSED
+
+ChordTrackTest > addAndRemoveChords PASSED
+
+ChordTrackTest > chordInfoSuffixBassAndTransposition PASSED
+
+ChordTrackTest > chordRootsAreSpelledForTheKey PASSED
+
+ChordTrackTest > chordChangeOnlyTouchesNotesUnderThatChord PASSED
+
+ChordTrackTest > modesKeepTheirNoteNames PASSED
+
+ChordTrackTest > padVoicingIsCloseAndLeadsSmoothly PASSED
+
+ChordTrackTest > generatorFollowsTheChosenChords PASSED
+
+ChordTrackTest > songsSavedWithoutChordsStillOpen PASSED
+
+ChordTrackTest > chordChangeMovesNotesTheShortestWay PASSED
+
+ChordTrackTest > progressionLayoutRepeatsAndMerges PASSED
+
+ChordTrackTest > badProgressionsAreRejected PASSED
+
+ChordTrackTest > midiKeepsChords PASSED
+
+ChordTrackTest > barEditsKeepTheChordTrackInStep PASSED
+
+ChordTrackTest > romanNumeralsResolve PASSED
+
+ChordTrackTest > progressionMovesWithTheKey PASSED
+
+ChordTrackTest > borrowedChordsBringTheirNotes PASSED
+
+ChordTrackTest > duplicatingBarsInsideALongChordKeepsItsTail PASSED
+
+ChordTrackTest > generatorWritesItsChordsAndPlannedChordsMatch PASSED
+
+DangdutTest > beginnerGetsNoOrnamentsAndEverySettingIsValid PASSED
+
+DangdutTest > dangdutWordsAndArtists PASSED
+
+DangdutTest > theUsersShortsLinkFindsDangdut PASSED
+
+DangdutTest > chordsAreTheDangdutCadence PASSED
+
+DangdutTest > melodyUsesTheAugmentedSecondAndCengkok PASSED
+
+DangdutTest > cengkokIsADangdutHabit PASSED
+
+DangdutTest > cengkokIsPlayedAsHammerOnAndPullOff PASSED
+
+EditorGeometryTest > tickForXInvertsTheLayout PASSED
+
+EditorGeometryTest > staffStepsGiveSoundingPitchesInTheKey PASSED
+
+EditorTest > tabEditChangesScorePitch PASSED
+
+EditorTest > retuneAndInvalidFrets PASSED
+
+EditorTest > undoRedo PASSED
+
+EditorTest > scoreEditChangesTab PASSED
+
+EditorTest > monophonyIsEnforced PASSED
+
+EditorTest > insertDeleteAndMove PASSED
+
+EditorTest > techniqueRules PASSED
+
+ExportTest > midiRoundTrip PASSED
+
+ExportTest > musicXMLIsWellFormedAndComplete PASSED
+
+ExportTest > wavHeaderAndLength PASSED
+
+FlexibleEditingTest > keyMeterAndGuitarChanges PASSED
+
+FlexibleEditingTest > dragGroupIsOneUndoStep PASSED
+
+FlexibleEditingTest > copyPasteBarsAndGrowingTheSong PASSED
+
+FlexibleEditingTest > overwritingDuration PASSED
+
+FlexibleEditingTest > blankSheetAndTypingFretsIntoTab PASSED
+
+FlexibleEditingTest > writingInsideASoundingNoteShortensItAndFitsBeforeTheNext PASSED
+
+FlexibleEditingTest > editedSongSurvivesMusicXmlRoundTrip PASSED
+
+FlexibleEditingTest > transposeAndScaleStepsOnASelection PASSED
+
+FlexibleEditingTest > duplicateInsertAndDeleteBarsKeepSectionsConsistent PASSED
+
+FlexibleEditingTest > moveSelectionTogether PASSED
+
+FretboardMapperTest > scaleRunStaysInPosition PASSED
+
+FretboardMapperTest > capoAndAlternateTunings PASSED
+
+FretboardMapperTest > advancedPartsStayInTheMiddleOfTheNeck PASSED
+
+FretboardMapperTest > twoOctaveRunShiftsFewTimes PASSED
+
+FretboardMapperTest > beginnerPrefersLowPositions PASSED
+
+FretboardMapperTest > outOfRangeIsFolded PASSED
+
+FretboardMapperTest > legatoAndImpossibleTechniques PASSED
+
+FretboardMapperTest > rangeAndCandidates PASSED
+
+GeneratorTest > pentatonicGetsWeakBeatPassingTones PASSED
+
+GeneratorTest > everyGenreMoodStyleCombination PASSED
+
+GeneratorTest > naturalMinorDominantUsesLeadingTone PASSED
+
+GeneratorTest > customLengthsAndExtremeTempos PASSED
+
+GeneratorTest > labelledAsLocalNotAI PASSED
+
+GeneratorTest > beginnerIsSimpler PASSED
+
+GeneratorTest > melodyStaysInKeyMostly PASSED
+
+GeneratorTest > capoUpToTwelveAndCustomTuning PASSED
+
+GeneratorTest > jsonRoundTrip PASSED
+
+GeneratorTest > requestValidation PASSED
+
+GeneratorTest > seedIsDeterministicAndSeedsDiffer PASSED
+
+GeneratorTest > sectionStructure PASSED
+
+GeneratorTest > defaultScaleIsSevenNoteMinor PASSED
+
+GuitarToneTest > eachGuitarTypePlaysWithItsOwnVoice PASSED
+
+GuitarToneTest > voicesHaveSimilarLoudness PASSED
+
+GuitarToneTest > softLimiterIsTransparentBelowItsKnee PASSED
+
+GuitarToneTest > highNotesSustainOnEveryVoice PASSED
+
+GuitarToneTest > driveAddsHarmonicsButKeepsTheFundamental PASSED
+
+GuitarToneTest > drivenHighNotesDoNotAlias PASSED
+
+GuitarToneTest > overdriveAndDistortionAreClearlyDrivenNotClean PASSED
+
+InfluenceTest > progShredPlaysMoreFastScaleSequences PASSED
+
+InfluenceTest > bluesPopSoulLeavesMoreSpace PASSED
+
+InfluenceTest > suggestionsKeepTheUsersTonicLengthAndDifficulty PASSED
+
+InfluenceTest > modernBluesRockRepeatsFastPatterns PASSED
+
+InfluenceTest > influenceIsOptionalInSavedRequestsAndSentAsAnIdOnly PASSED
+
+InfluenceTest > cascadingPentatonicUsesSextupletRunsInsideTheScale PASSED
+
+InfluenceTest > everyInfluenceIsValidAtEveryDifficultyAndSetting PASSED
+
+InfluenceTest > psychedelicBluesBendsBigAndOften PASSED
+
+InfluenceTest > jazzGospelUsesTripletsAndEnclosures PASSED
+
+LeakageTest > onDeviceFullBandLeakage PASSED
+
+LeakageTest > fixture PASSED
+
+LinkStyleTest > indonesianDescription PASSED
+
+LinkStyleTest > genreWordBeatsTheArtistList PASSED
+
+LinkStyleTest > explicitKeyTempoAndTime PASSED
+
+LinkStyleTest > nothingToGoOn PASSED
+
+LinkStyleTest > lofiAndNeoSoul PASSED
+
+LinkStyleTest > influenceAppliedWithOverrides PASSED
+
+LinkStyleTest > playerNameSetsTheInfluence PASSED
+
+LinkStyleTest > indonesianTitleWithoutAFalseKey PASSED
+
+LinkStyleTest > identifiesSupportedLinks PASSED
+
+LinkStyleTest > captionWithHashtagsAndKey PASSED
+
+LinkStyleTest > refusesOtherLinks PASSED
+
+LinkStyleTest > parsesOEmbed PASSED
+
+NotationLayoutTest > tieAcrossBarline PASSED
+
+NotationLayoutTest > accidentalsAndTriplets PASSED
+
+NotationLayoutTest > measuresAreFullAndEveryNoteIsShown PASSED
+
+NotationLayoutTest > playheadIsMonotonic PASSED
+
+OpenUnmixTest > singerMagnitudeMatchesReference PASSED
+
+OpenUnmixTest > shortAndResampledInput PASSED
+
+OpenUnmixTest > halfFloats PASSED
+
+OpenUnmixTest > wienerGainMatchesReference PASSED
+
+OpenUnmixTest > instrumentalMatchesReference PASSED
+
+OpenUnmixTest > fixtureSignalIsBuiltTheSameWay PASSED
+
+OpenUnmixTest > weightsLoad PASSED
+
+SheetImportTest > midiRoundTrip PASSED
+
+SheetImportTest > longSheetsAreAllowedPastTheGeneratorLimit PASSED
+
+SheetImportTest > musicXmlRoundTripKeepsNotesFingeringsAndTechniques PASSED
+
+SheetImportTest > unsupportedAndBrokenFilesExplainThemselves PASSED
+
+SheetImportTest > playedInMidiIsQuantizedAndChordsReduced PASSED
+
+SheetImportTest > compressedMusicXml PASSED
+
+SheetImportTest > roundTripWithCapoDropDCompoundMeterAndTechniques PASSED
+
+SheetImportTest > notationAnOctaveAboveTheTabIsCorrectedFromTheTab PASSED
+
+SheetImportTest > midiBelowStandardTuningUsesDropD PASSED
+
+SheetImportTest > guitarProStyleTabKeepsFileFingeringsAndTechniques PASSED
+
+SheetImportTest > museScoreStyleFixture PASSED
+
+TheoryTest > scalesAndTime PASSED
+
+TheoryTest > spellingInKeys PASSED
+
+TheoryTest > keySignatures PASSED
+
+TranscriptionTest > composeFromServerNotes PASSED
+
+TranscriptionTest > longRecordingsAreCutAt64Bars PASSED
+
+TranscriptionTest > serverNotesDecodeWithoutTechnique PASSED
+
+TranscriptionTest > keyEstimation PASSED
+
+TranscriptionTest > silenceAndNoiseGiveNoNotes PASSED
+
+TranscriptionTest > tempoIsEstimatedFromTheRecording PASSED
+
+TranscriptionTest > leadGuitarIsFollowedInAFullBandMix PASSED
+
+TranscriptionTest > guitarMelodyWithKnownTempo PASSED
+
+TranscriptionTest > basicPitchIsBetterThanTheClassicDetector PASSED
+
+TranscriptionTest > distortedLeadWithRoomInABandMix PASSED
+
+TranscriptionTest > repeatedNotesAreSeparated PASSED
+
+TranscriptionTest > pitchTrackerFindsGuitarPitchesAcrossTheNeck PASSED
+
+TranscriptionTest > voiceIsTranscribedAndMovedIntoGuitarRange PASSED
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:testDebugUnitTest
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeReleaseJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797713858374.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/fword-guitar-studio/fword-guitar-studio/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 58s
+120 actionable tasks: 120 executed
