@@ -1,0 +1,475 @@
+Building for production...
+[0/8] Copying basic-pitch-nmp.bin
+[1/8] /Users/runner/work/fword-guitar-studio/fword-guitar-studio/Packages/FWordCore/.build/arm64-apple-macosx/release/FWordCorePackageTests.derived/runner.swift
+[2/8] Write sources
+[5/8] Write swift-version--79AA4F9932D1E87A.txt
+[7/9] Compiling FWordCore AIContract.swift
+[8/10] Compiling FWordCoreTests BasicPitchFixture.swift
+[9/11] Compiling FWordCorePackageTests runner.swift
+[9/11] Write Objects.LinkFileList
+[10/11] Linking FWordCorePackageTests
+Build complete! (90.31s)
+Test Suite 'All tests' started at 2026-12-19 15:48:14.318.
+Test Suite 'FWordCorePackageTests.xctest' started at 2026-12-19 15:48:14.319.
+Test Suite 'AIContractTests' started at 2026-12-19 15:48:14.319.
+Test Case '-[FWordCoreTests.AIContractTests testBadAIOutputIsRepairedOrRejected]' started.
+Test Case '-[FWordCoreTests.AIContractTests testBadAIOutputIsRepairedOrRejected]' passed (0.005 seconds).
+Test Case '-[FWordCoreTests.AIContractTests testExampleEventFromSpecification]' started.
+Test Case '-[FWordCoreTests.AIContractTests testExampleEventFromSpecification]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.AIContractTests testRequestCarriesPlayableRange]' started.
+Test Case '-[FWordCoreTests.AIContractTests testRequestCarriesPlayableRange]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.AIContractTests testRoundTripThroughContract]' started.
+Test Case '-[FWordCoreTests.AIContractTests testRoundTripThroughContract]' passed (0.014 seconds).
+Test Suite 'AIContractTests' passed at 2026-12-19 15:48:14.339.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.020 (0.020) seconds
+Test Suite 'AudioTests' started at 2026-12-19 15:48:14.339.
+Test Case '-[FWordCoreTests.AudioTests testOfflineRenderIsAudibleAndClean]' started.
+Test Case '-[FWordCoreTests.AudioTests testOfflineRenderIsAudibleAndClean]' passed (0.315 seconds).
+Test Case '-[FWordCoreTests.AudioTests testPitchOfSynthesizedNote]' started.
+Test Case '-[FWordCoreTests.AudioTests testPitchOfSynthesizedNote]' passed (0.038 seconds).
+Test Case '-[FWordCoreTests.AudioTests testScheduleLoopCountInAndGuitarOnly]' started.
+Test Case '-[FWordCoreTests.AudioTests testScheduleLoopCountInAndGuitarOnly]' passed (0.081 seconds).
+Test Suite 'AudioTests' passed at 2026-12-19 15:48:14.774.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.435 (0.435) seconds
+Test Suite 'BasicPitchTests' started at 2026-12-19 15:48:14.775.
+Test Case '-[FWordCoreTests.BasicPitchTests testDecoderMatchesBasicPitch]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testDecoderMatchesBasicPitch]' passed (0.073 seconds).
+Test Case '-[FWordCoreTests.BasicPitchTests testFixtureSignalIsBuiltTheSameWay]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testFixtureSignalIsBuiltTheSameWay]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.BasicPitchTests testMelodyLineDropsOvertoneGhosts]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testMelodyLineDropsOvertoneGhosts]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.BasicPitchTests testNetworkMatchesTheReference]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testNetworkMatchesTheReference]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.BasicPitchTests testResamplerKeepsPitchAndLevel]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testResamplerKeepsPitchAndLevel]' passed (0.013 seconds).
+Test Case '-[FWordCoreTests.BasicPitchTests testSilenceGivesNoNotes]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testSilenceGivesNoNotes]' passed (0.052 seconds).
+Test Case '-[FWordCoreTests.BasicPitchTests testWeightsLoad]' started.
+Test Case '-[FWordCoreTests.BasicPitchTests testWeightsLoad]' passed (0.000 seconds).
+Test Suite 'BasicPitchTests' passed at 2026-12-19 15:48:14.915.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.140 (0.141) seconds
+Test Suite 'ChordTests' started at 2026-12-19 15:48:14.915.
+Test Case '-[FWordCoreTests.ChordTests testEveryVoicingSoundsTheChordWithTheRightBass]' started.
+Test Case '-[FWordCoreTests.ChordTests testEveryVoicingSoundsTheChordWithTheRightBass]' passed (1.847 seconds).
+Test Case '-[FWordCoreTests.ChordTests testFixtureFirstShapes]' started.
+Test Case '-[FWordCoreTests.ChordTests testFixtureFirstShapes]' passed (0.054 seconds).
+Test Case '-[FWordCoreTests.ChordTests testFixtureOnNamesNotesAndErrors]' started.
+Test Case '-[FWordCoreTests.ChordTests testFixtureOnNamesNotesAndErrors]' passed (0.006 seconds).
+Test Case '-[FWordCoreTests.ChordTests testFixtureShapesAreNamed]' started.
+Test Case '-[FWordCoreTests.ChordTests testFixtureShapesAreNamed]' passed (0.014 seconds).
+Test Case '-[FWordCoreTests.ChordTests testFixtureSymbolsAreRead]' started.
+Test Case '-[FWordCoreTests.ChordTests testFixtureSymbolsAreRead]' passed (0.032 seconds).
+Test Case '-[FWordCoreTests.ChordTests testFixtureVoicingsAreOffered]' started.
+Test Case '-[FWordCoreTests.ChordTests testFixtureVoicingsAreOffered]' passed (0.033 seconds).
+Test Case '-[FWordCoreTests.ChordTests testRequestExamples]' started.
+Test Case '-[FWordCoreTests.ChordTests testRequestExamples]' passed (0.003 seconds).
+Test Case '-[FWordCoreTests.ChordTests testSameAnswersAsTheAndroidCore]' started.
+Test Case '-[FWordCoreTests.ChordTests testSameAnswersAsTheAndroidCore]' passed (1.051 seconds).
+Test Case '-[FWordCoreTests.ChordTests testShapeStrings]' started.
+Test Case '-[FWordCoreTests.ChordTests testShapeStrings]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTests testStrumLetsEveryStringRing]' started.
+Test Case '-[FWordCoreTests.ChordTests testStrumLetsEveryStringRing]' passed (0.442 seconds).
+Test Case '-[FWordCoreTests.ChordTests testTooFewNotesHaveNoName]' started.
+Test Case '-[FWordCoreTests.ChordTests testTooFewNotesHaveNoName]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTests testVoicingsNameBackToTheTypedChord]' started.
+Test Case '-[FWordCoreTests.ChordTests testVoicingsNameBackToTheTypedChord]' passed (0.841 seconds).
+Test Suite 'ChordTests' passed at 2026-12-19 15:48:19.238.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 4.322 (4.323) seconds
+Test Suite 'ChordTrackTests' started at 2026-12-19 15:48:19.238.
+Test Case '-[FWordCoreTests.ChordTrackTests testAddAndRemoveChords]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testAddAndRemoveChords]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testBadProgressionsAreRejected]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testBadProgressionsAreRejected]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testBarEditsKeepTheChordTrackInStep]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testBarEditsKeepTheChordTrackInStep]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testBorrowedChordsBringTheirNotes]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testBorrowedChordsBringTheirNotes]' passed (0.065 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChangeAllMatchingChordsAndProgression]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChangeAllMatchingChordsAndProgression]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordChangeMovesNotesTheShortestWay]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordChangeMovesNotesTheShortestWay]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordChangeOnlyTouchesNotesUnderThatChord]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordChangeOnlyTouchesNotesUnderThatChord]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordChangeToABorrowedChordAndKeepOption]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordChangeToABorrowedChordAndKeepOption]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordInfoSuffixBassAndTransposition]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordInfoSuffixBassAndTransposition]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordPadPlaysUnderTheGuitar]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordPadPlaysUnderTheGuitar]' passed (0.033 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordPerBar]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordPerBar]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordRootsAreSpelledForTheKey]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordRootsAreSpelledForTheKey]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordScaleBorrowsNotesWithTheSameLetter]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordScaleBorrowsNotesWithTheSameLetter]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testChordSymbolsSitOverTheirBeats]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testChordSymbolsSitOverTheirBeats]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testContractCarriesChords]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testContractCarriesChords]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testDiatonicPadsAndRomanNumerals]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testDiatonicPadsAndRomanNumerals]' passed (0.008 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testDuplicatingBarsInsideALongChordKeepsItsTail]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testDuplicatingBarsInsideALongChordKeepsItsTail]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testGeneratorFollowsTheChosenChords]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testGeneratorFollowsTheChosenChords]' passed (0.104 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testGeneratorWritesItsChordsAndPlannedChordsMatch]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testGeneratorWritesItsChordsAndPlannedChordsMatch]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testMIDIKeepsChords]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testMIDIKeepsChords]' passed (0.004 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testModesKeepTheirNoteNames]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testModesKeepTheirNoteNames]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testMusicXMLHarmonyFromOtherAppsIsRead]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testMusicXMLHarmonyFromOtherAppsIsRead]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testMusicXMLKeepsChords]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testMusicXMLKeepsChords]' passed (0.005 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testPadVoicingIsCloseAndLeadsSmoothly]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testPadVoicingIsCloseAndLeadsSmoothly]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testProgressionIsReadBackFromTheChordTrack]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testProgressionIsReadBackFromTheChordTrack]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testProgressionLayoutRepeatsAndMerges]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testProgressionLayoutRepeatsAndMerges]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testProgressionMovesWithTheKey]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testProgressionMovesWithTheKey]' passed (0.003 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testRomanNumeralOfAnyChord]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testRomanNumeralOfAnyChord]' passed (0.036 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testRomanNumeralsResolve]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testRomanNumeralsResolve]' passed (0.022 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testSongsSavedWithoutChordsStillOpen]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testSongsSavedWithoutChordsStillOpen]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ChordTrackTests testValidatorAcceptsBorrowedChordTones]' started.
+Test Case '-[FWordCoreTests.ChordTrackTests testValidatorAcceptsBorrowedChordTones]' passed (0.000 seconds).
+Test Suite 'ChordTrackTests' passed at 2026-12-19 15:48:19.542.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.303 (0.304) seconds
+Test Suite 'DangdutTests' started at 2026-12-19 15:48:19.542.
+Test Case '-[FWordCoreTests.DangdutTests testBeginnerGetsNoOrnamentsAndEverySettingIsValid]' started.
+Test Case '-[FWordCoreTests.DangdutTests testBeginnerGetsNoOrnamentsAndEverySettingIsValid]' passed (0.403 seconds).
+Test Case '-[FWordCoreTests.DangdutTests testCengkokIsADangdutHabit]' started.
+Test Case '-[FWordCoreTests.DangdutTests testCengkokIsADangdutHabit]' passed (0.125 seconds).
+Test Case '-[FWordCoreTests.DangdutTests testCengkokIsPlayedAsHammerOnAndPullOff]' started.
+Test Case '-[FWordCoreTests.DangdutTests testCengkokIsPlayedAsHammerOnAndPullOff]' passed (0.023 seconds).
+Test Case '-[FWordCoreTests.DangdutTests testChordsAreTheDangdutCadence]' started.
+Test Case '-[FWordCoreTests.DangdutTests testChordsAreTheDangdutCadence]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.DangdutTests testDangdutWordsAndArtists]' started.
+Test Case '-[FWordCoreTests.DangdutTests testDangdutWordsAndArtists]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.DangdutTests testMelodyUsesTheAugmentedSecondAndCengkok]' started.
+Test Case '-[FWordCoreTests.DangdutTests testMelodyUsesTheAugmentedSecondAndCengkok]' passed (0.022 seconds).
+Test Case '-[FWordCoreTests.DangdutTests testTheUsersShortsLinkFindsDangdut]' started.
+Test Case '-[FWordCoreTests.DangdutTests testTheUsersShortsLinkFindsDangdut]' passed (0.002 seconds).
+Test Suite 'DangdutTests' passed at 2026-12-19 15:48:20.122.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.580 (0.580) seconds
+Test Suite 'EditorGeometryTests' started at 2026-12-19 15:48:20.122.
+Test Case '-[FWordCoreTests.EditorGeometryTests testStaffStepsGiveSoundingPitchesInTheKey]' started.
+Test Case '-[FWordCoreTests.EditorGeometryTests testStaffStepsGiveSoundingPitchesInTheKey]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.EditorGeometryTests testTickForXInvertsTheLayout]' started.
+Test Case '-[FWordCoreTests.EditorGeometryTests testTickForXInvertsTheLayout]' passed (0.001 seconds).
+Test Suite 'EditorGeometryTests' passed at 2026-12-19 15:48:20.124.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'EditorTests' started at 2026-12-19 15:48:20.124.
+Test Case '-[FWordCoreTests.EditorTests testInsertDeleteAndMove]' started.
+Test Case '-[FWordCoreTests.EditorTests testInsertDeleteAndMove]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testInvalidFretRejected]' started.
+Test Case '-[FWordCoreTests.EditorTests testInvalidFretRejected]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testMonophonyIsEnforced]' started.
+Test Case '-[FWordCoreTests.EditorTests testMonophonyIsEnforced]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testRetuneRemapsAllNotes]' started.
+Test Case '-[FWordCoreTests.EditorTests testRetuneRemapsAllNotes]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testScoreEditChangesTab]' started.
+Test Case '-[FWordCoreTests.EditorTests testScoreEditChangesTab]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testTabEditChangesScorePitch]' started.
+Test Case '-[FWordCoreTests.EditorTests testTabEditChangesScorePitch]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testTechniqueRules]' started.
+Test Case '-[FWordCoreTests.EditorTests testTechniqueRules]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.EditorTests testUndoRedo]' started.
+Test Case '-[FWordCoreTests.EditorTests testUndoRedo]' passed (0.001 seconds).
+Test Suite 'EditorTests' passed at 2026-12-19 15:48:20.132.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'ExportTests' started at 2026-12-19 15:48:20.132.
+Test Case '-[FWordCoreTests.ExportTests testMIDIRoundTrip]' started.
+Test Case '-[FWordCoreTests.ExportTests testMIDIRoundTrip]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.ExportTests testMusicXMLIsWellFormedAndComplete]' started.
+Test Case '-[FWordCoreTests.ExportTests testMusicXMLIsWellFormedAndComplete]' passed (0.005 seconds).
+Test Case '-[FWordCoreTests.ExportTests testWAVHeaderAndLength]' started.
+Test Case '-[FWordCoreTests.ExportTests testWAVHeaderAndLength]' passed (0.023 seconds).
+Test Suite 'ExportTests' passed at 2026-12-19 15:48:20.163.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.031 (0.031) seconds
+Test Suite 'FlexibleEditingTests' started at 2026-12-19 15:48:20.163.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testBlankSheetAndTypingFretsIntoTab]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testBlankSheetAndTypingFretsIntoTab]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testCopyPasteBarsAndGrowingTheSong]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testCopyPasteBarsAndGrowingTheSong]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testDragGroupIsOneUndoStep]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testDragGroupIsOneUndoStep]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testDuplicateInsertAndDeleteBarsKeepSectionsConsistent]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testDuplicateInsertAndDeleteBarsKeepSectionsConsistent]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testEditedSongSurvivesMusicXMLRoundTrip]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testEditedSongSurvivesMusicXMLRoundTrip]' passed (0.007 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testKeyMeterAndGuitarChanges]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testKeyMeterAndGuitarChanges]' passed (0.004 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testMoveSelectionTogether]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testMoveSelectionTogether]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testOverwritingDuration]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testOverwritingDuration]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testTransposeAndScaleStepsOnASelection]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testTransposeAndScaleStepsOnASelection]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.FlexibleEditingTests testWritingInsideASoundingNoteShortensItAndFitsBeforeTheNext]' started.
+Test Case '-[FWordCoreTests.FlexibleEditingTests testWritingInsideASoundingNoteShortensItAndFitsBeforeTheNext]' passed (0.000 seconds).
+Test Suite 'FlexibleEditingTests' passed at 2026-12-19 15:48:20.182.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'FretboardMapperTests' started at 2026-12-19 15:48:20.182.
+Test Case '-[FWordCoreTests.FretboardMapperTests testAdvancedPartsStayInTheMiddleOfTheNeck]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testAdvancedPartsStayInTheMiddleOfTheNeck]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testBeginnerPrefersLowPositions]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testBeginnerPrefersLowPositions]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testCapoAndAlternateTunings]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testCapoAndAlternateTunings]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testEveryCandidateProducesThePitch]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testEveryCandidateProducesThePitch]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testImpossibleTechniquesAreRemoved]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testImpossibleTechniquesAreRemoved]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testLegatoTechniquesStayOnOneString]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testLegatoTechniquesStayOnOneString]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testOutOfRangeIsFoldedByOctave]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testOutOfRangeIsFoldedByOctave]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testScaleRunStaysInPosition]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testScaleRunStaysInPosition]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testStandardTuningStrings]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testStandardTuningStrings]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.FretboardMapperTests testTwoOctaveRunShiftsPositionFewTimes]' started.
+Test Case '-[FWordCoreTests.FretboardMapperTests testTwoOctaveRunShiftsPositionFewTimes]' passed (0.000 seconds).
+Test Suite 'FretboardMapperTests' passed at 2026-12-19 15:48:20.184.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'GeneratorTests' started at 2026-12-19 15:48:20.184.
+Test Case '-[FWordCoreTests.GeneratorTests testBeginnerIsSimpler]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testBeginnerIsSimpler]' passed (0.019 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testCapoUpToTwelveAndCustomTuning]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testCapoUpToTwelveAndCustomTuning]' passed (0.005 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testCustomLengthsAndExtremeTempos]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testCustomLengthsAndExtremeTempos]' passed (0.029 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testDefaultScaleIsSevenNoteMinor]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testDefaultScaleIsSevenNoteMinor]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testEveryGenreMoodStyleCombination]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testEveryGenreMoodStyleCombination]' passed (0.921 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testLabelledAsLocalNotAI]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testLabelledAsLocalNotAI]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testMelodyStaysInKeyMostly]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testMelodyStaysInKeyMostly]' passed (0.010 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testNaturalMinorDominantUsesLeadingTone]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testNaturalMinorDominantUsesLeadingTone]' passed (0.031 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testPentatonicGetsWeakBeatPassingTones]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testPentatonicGetsWeakBeatPassingTones]' passed (0.051 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testRequestValidation]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testRequestValidation]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testSectionStructure]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testSectionStructure]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.GeneratorTests testSeedIsDeterministicAndSeedsDiffer]' started.
+Test Case '-[FWordCoreTests.GeneratorTests testSeedIsDeterministicAndSeedsDiffer]' passed (0.002 seconds).
+Test Suite 'GeneratorTests' passed at 2026-12-19 15:48:21.255.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.070 (1.071) seconds
+Test Suite 'GuitarSetEvalTests' started at 2026-12-19 15:48:21.255.
+Test Case '-[FWordCoreTests.GuitarSetEvalTests testRunGuitarSet]' started.
+/Users/runner/work/fword-guitar-studio/fword-guitar-studio/Packages/FWordCore/Tests/FWordCoreTests/GuitarSetEvalTests.swift:32: -[FWordCoreTests.GuitarSetEvalTests testRunGuitarSet] : Test skipped - Set FWORD_GUITARSET to a folder made by eval/guitarset/prepare.py to run the GuitarSet benchmark.
+Test Case '-[FWordCoreTests.GuitarSetEvalTests testRunGuitarSet]' skipped (0.001 seconds).
+Test Suite 'GuitarSetEvalTests' passed at 2026-12-19 15:48:21.256.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'GuitarToneTests' started at 2026-12-19 15:48:21.256.
+Test Case '-[FWordCoreTests.GuitarToneTests testDriveAddsHarmonicsButKeepsTheFundamental]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testDriveAddsHarmonicsButKeepsTheFundamental]' passed (0.196 seconds).
+Test Case '-[FWordCoreTests.GuitarToneTests testDrivenHighNotesDoNotAlias]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testDrivenHighNotesDoNotAlias]' passed (0.195 seconds).
+Test Case '-[FWordCoreTests.GuitarToneTests testEachGuitarTypePlaysWithItsOwnVoice]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testEachGuitarTypePlaysWithItsOwnVoice]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.GuitarToneTests testHighNotesSustainOnEveryVoice]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testHighNotesSustainOnEveryVoice]' passed (0.245 seconds).
+Test Case '-[FWordCoreTests.GuitarToneTests testOverdriveAndDistortionAreClearlyDrivenNotClean]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testOverdriveAndDistortionAreClearlyDrivenNotClean]' passed (0.197 seconds).
+Test Case '-[FWordCoreTests.GuitarToneTests testSoftLimiterIsTransparentBelowItsKnee]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testSoftLimiterIsTransparentBelowItsKnee]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.GuitarToneTests testVoicesHaveSimilarLoudness]' started.
+Test Case '-[FWordCoreTests.GuitarToneTests testVoicesHaveSimilarLoudness]' passed (0.582 seconds).
+Test Suite 'GuitarToneTests' passed at 2026-12-19 15:48:22.671.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.415 (1.416) seconds
+Test Suite 'InfluenceTests' started at 2026-12-19 15:48:22.672.
+Test Case '-[FWordCoreTests.InfluenceTests testBluesPopSoulLeavesMoreSpace]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testBluesPopSoulLeavesMoreSpace]' passed (0.081 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testCascadingPentatonicUsesSextupletRunsInsideTheScale]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testCascadingPentatonicUsesSextupletRunsInsideTheScale]' passed (0.136 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testEveryInfluenceIsValidAtEveryDifficultyAndSetting]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testEveryInfluenceIsValidAtEveryDifficultyAndSetting]' passed (0.387 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testInfluenceIsOptionalInSavedRequestsAndSentAsAnIdOnly]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testInfluenceIsOptionalInSavedRequestsAndSentAsAnIdOnly]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testJazzGospelUsesTripletsAndEnclosures]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testJazzGospelUsesTripletsAndEnclosures]' passed (0.064 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testModernBluesRockRepeatsFastPatterns]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testModernBluesRockRepeatsFastPatterns]' passed (0.105 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testProgShredPlaysMoreFastScaleSequences]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testProgShredPlaysMoreFastScaleSequences]' passed (0.086 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testPsychedelicBluesBendsBigAndOften]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testPsychedelicBluesBendsBigAndOften]' passed (0.107 seconds).
+Test Case '-[FWordCoreTests.InfluenceTests testSuggestionsKeepTheUsersTonicLengthAndDifficulty]' started.
+Test Case '-[FWordCoreTests.InfluenceTests testSuggestionsKeepTheUsersTonicLengthAndDifficulty]' passed (0.000 seconds).
+Test Suite 'InfluenceTests' passed at 2026-12-19 15:48:23.639.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.967 (0.967) seconds
+Test Suite 'LeakageTests' started at 2026-12-19 15:48:23.639.
+Test Case '-[FWordCoreTests.LeakageTests testFixture]' started.
+Test Case '-[FWordCoreTests.LeakageTests testFixture]' passed (0.004 seconds).
+Test Case '-[FWordCoreTests.LeakageTests testOnDeviceFullBandLeakage]' started.
+Test Case '-[FWordCoreTests.LeakageTests testOnDeviceFullBandLeakage]' passed (1.007 seconds).
+Test Suite 'LeakageTests' passed at 2026-12-19 15:48:24.650.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.011 (1.011) seconds
+Test Suite 'LinkStyleTests' started at 2026-12-19 15:48:24.650.
+Test Case '-[FWordCoreTests.LinkStyleTests testCaptionWithHashtagsAndKey]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testCaptionWithHashtagsAndKey]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testExplicitKeyTempoAndTime]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testExplicitKeyTempoAndTime]' passed (0.005 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testGenreWordBeatsTheArtistList]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testGenreWordBeatsTheArtistList]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testIdentifiesSupportedLinks]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testIdentifiesSupportedLinks]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testIndonesianDescription]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testIndonesianDescription]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testIndonesianTitleWithoutAFalseKey]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testIndonesianTitleWithoutAFalseKey]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testInfluenceAppliedWithOverrides]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testInfluenceAppliedWithOverrides]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testLofiAndNeoSoul]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testLofiAndNeoSoul]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testNothingToGoOn]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testNothingToGoOn]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testParsesOEmbed]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testParsesOEmbed]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testPlayerNameSetsTheInfluence]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testPlayerNameSetsTheInfluence]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.LinkStyleTests testRefusesOtherLinks]' started.
+Test Case '-[FWordCoreTests.LinkStyleTests testRefusesOtherLinks]' passed (0.000 seconds).
+Test Suite 'LinkStyleTests' passed at 2026-12-19 15:48:24.664.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'NotationLayoutTests' started at 2026-12-19 15:48:24.664.
+Test Case '-[FWordCoreTests.NotationLayoutTests testAccidentalsAndTriplets]' started.
+Test Case '-[FWordCoreTests.NotationLayoutTests testAccidentalsAndTriplets]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.NotationLayoutTests testMeasuresAreFullAndEveryNoteIsShown]' started.
+Test Case '-[FWordCoreTests.NotationLayoutTests testMeasuresAreFullAndEveryNoteIsShown]' passed (0.075 seconds).
+Test Case '-[FWordCoreTests.NotationLayoutTests testPlayheadIsMonotonic]' started.
+Test Case '-[FWordCoreTests.NotationLayoutTests testPlayheadIsMonotonic]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.NotationLayoutTests testTieAcrossBarline]' started.
+Test Case '-[FWordCoreTests.NotationLayoutTests testTieAcrossBarline]' passed (0.000 seconds).
+Test Suite 'NotationLayoutTests' passed at 2026-12-19 15:48:24.742.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.078 (0.078) seconds
+Test Suite 'SheetImportTests' started at 2026-12-19 15:48:24.742.
+Test Case '-[FWordCoreTests.SheetImportTests testCompressedMusicXML]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testCompressedMusicXML]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testGuitarProStyleTabKeepsFileFingeringsAndTechniques]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testGuitarProStyleTabKeepsFileFingeringsAndTechniques]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testInflateMatchesZlib]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testInflateMatchesZlib]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testLongSheetsAreAllowedPastTheGeneratorLimit]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testLongSheetsAreAllowedPastTheGeneratorLimit]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testMIDIBelowStandardTuningUsesDropD]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testMIDIBelowStandardTuningUsesDropD]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testMIDIRoundTrip]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testMIDIRoundTrip]' passed (0.013 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testMuseScoreStyleFixture]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testMuseScoreStyleFixture]' passed (0.001 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testMusicXMLRoundTripKeepsNotesFingeringsAndTechniques]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testMusicXMLRoundTripKeepsNotesFingeringsAndTechniques]' passed (0.038 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testNotationAnOctaveAboveTheTabIsCorrectedFromTheTab]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testNotationAnOctaveAboveTheTabIsCorrectedFromTheTab]' passed (0.009 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testPlayedInMIDIIsQuantizedAndChordsReduced]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testPlayedInMIDIIsQuantizedAndChordsReduced]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testRoundTripWithCapoDropDCompoundMeterAndTechniques]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testRoundTripWithCapoDropDCompoundMeterAndTechniques]' passed (0.008 seconds).
+Test Case '-[FWordCoreTests.SheetImportTests testUnsupportedAndBrokenFilesExplainThemselves]' started.
+Test Case '-[FWordCoreTests.SheetImportTests testUnsupportedAndBrokenFilesExplainThemselves]' passed (0.003 seconds).
+Test Suite 'SheetImportTests' passed at 2026-12-19 15:48:24.820.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.077 (0.077) seconds
+Test Suite 'TheoryTests' started at 2026-12-19 15:48:24.820.
+Test Case '-[FWordCoreTests.TheoryTests testKeySignatures]' started.
+Test Case '-[FWordCoreTests.TheoryTests testKeySignatures]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.TheoryTests testScales]' started.
+Test Case '-[FWordCoreTests.TheoryTests testScales]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.TheoryTests testSpellingInKeys]' started.
+Test Case '-[FWordCoreTests.TheoryTests testSpellingInKeys]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.TheoryTests testTimeSignatures]' started.
+Test Case '-[FWordCoreTests.TheoryTests testTimeSignatures]' passed (0.000 seconds).
+Test Suite 'TheoryTests' passed at 2026-12-19 15:48:24.821.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TranscriptionTests' started at 2026-12-19 15:48:24.821.
+Test Case '-[FWordCoreTests.TranscriptionTests testBasicPitchIsBetterThanTheClassicDetector]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testBasicPitchIsBetterThanTheClassicDetector]' passed (7.622 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testComposeFromServerNotes]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testComposeFromServerNotes]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testDistortedLeadWithRoomInABandMix]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testDistortedLeadWithRoomInABandMix]' passed (2.387 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testGuitarMelodyWithKnownTempo]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testGuitarMelodyWithKnownTempo]' passed (0.644 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testKeyEstimation]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testKeyEstimation]' passed (0.004 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testLeadGuitarIsFollowedInAFullBandMix]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testLeadGuitarIsFollowedInAFullBandMix]' passed (1.602 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testLongRecordingsAreCutAt64Bars]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testLongRecordingsAreCutAt64Bars]' passed (0.005 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testOldSongsWithoutSourceDetailStillDecode]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testOldSongsWithoutSourceDetailStillDecode]' passed (0.002 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testPitchTrackerFindsGuitarPitchesAcrossTheNeck]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testPitchTrackerFindsGuitarPitchesAcrossTheNeck]' passed (0.314 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testRepeatedNotesAreSeparated]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testRepeatedNotesAreSeparated]' passed (0.049 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testServerNotesDecodeWithoutTechnique]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testServerNotesDecodeWithoutTechnique]' passed (0.000 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testSilenceAndNoiseGiveNoNotes]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testSilenceAndNoiseGiveNoNotes]' passed (0.140 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testTempoIsEstimatedFromTheRecording]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testTempoIsEstimatedFromTheRecording]' passed (3.179 seconds).
+Test Case '-[FWordCoreTests.TranscriptionTests testVoiceIsTranscribedAndMovedIntoGuitarRange]' started.
+Test Case '-[FWordCoreTests.TranscriptionTests testVoiceIsTranscribedAndMovedIntoGuitarRange]' passed (0.137 seconds).
+Test Suite 'TranscriptionTests' passed at 2026-12-19 15:48:40.907.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 16.086 (16.086) seconds
+Test Suite 'FWordCorePackageTests.xctest' passed at 2026-12-19 15:48:40.907.
+	 Executed 174 tests, with 1 test skipped and 0 failures (0 unexpected) in 26.580 (26.588) seconds
+Test Suite 'All tests' passed at 2026-12-19 15:48:40.907.
+	 Executed 174 tests, with 1 test skipped and 0 failures (0 unexpected) in 26.580 (26.590) seconds
+basic-pitch: largest difference from the reference 1.592189e-05
+cengkok per song: dangdut 3.0, others 0.15454545454545457 (max 0.3)
+leakage on-device solo   recall=0.93 precision=0.93 notes=15 leaked: none other=0.07
+leakage on-device vocal  recall=0.80 precision=0.38 notes=32 leaked: vocal=0.62 other=0.00
+leakage on-device drums  recall=0.93 precision=0.95 notes=20 leaked: none other=0.05
+leakage on-device bass   recall=0.67 precision=1.00 notes=10 leaked: none other=0.00
+leakage on-device rhythm recall=0.73 precision=0.58 notes=19 leaked: rhythm=0.42 other=0.00
+leakage on-device full   recall=0.80 precision=0.39 notes=31 leaked: vocal=0.58 other=0.03
+detector comparison (note F1, onset within a 16th):
+  guitar, dry: classic 0.981 → basic-pitch 1.000
+  guitar, room + noise: classic 0.981 → basic-pitch 1.000
+  overdrive, room: classic 0.910 → basic-pitch 0.978
+  full band, clean lead: classic 0.909 → basic-pitch 0.898
+  full band, overdrive + room: classic 0.777 → basic-pitch 0.918
+band (overdrive, room true) 90 BPM: 44 lead notes, got 47, P=0.9148936170212766 R=0.9772727272727273
+band (overdrive, room true) 110 BPM: 43 lead notes, got 43, P=0.9302325581395349 R=0.9302325581395349
+band (overdrive, room true) 100 BPM: 44 lead notes, got 45, P=0.9111111111111111 R=0.9318181818181818
+band (overdrive, room true) 126 BPM: 51 lead notes, got 57, P=0.8947368421052632 R=1.0
+band mix (overdrive, room true) average P=0.9127435320942965 R=0.959830866807611
+guitar 80 BPM: 24 notes, got 25, P=0.96 R=1.0
+guitar 100 BPM: 26 notes, got 26, P=1.0 R=1.0
+guitar 120 BPM: 22 notes, got 22, P=1.0 R=1.0
+guitar 90 BPM: 26 notes, got 27, P=0.9629629629629629 R=1.0
+band (clean, room false) 90 BPM: 44 lead notes, got 44, P=0.9318181818181818 R=0.9318181818181818
+band (clean, room false) 110 BPM: 43 lead notes, got 41, P=0.926829268292683 R=0.8837209302325582
+band (clean, room false) 100 BPM: 44 lead notes, got 41, P=0.9512195121951219 R=0.8863636363636364
+band (clean, room false) 126 BPM: 51 lead notes, got 50, P=0.96 R=0.9411764705882353
+band mix (clean, room false) average P=0.9424667405764966 R=0.910769804750653
+tempo 60 → 120 (emotionalLead)
+tempo 70 → 70 (guitarHook)
+tempo 80 → 80 (mainMelody)
+tempo 90 → 90 (guitarSolo)
+tempo 100 → 100 (bluesLicks)
+tempo 110 → 110 (melodicRiff)
+tempo 120 → 120 (ambientLead)
+tempo 130 → 130 (emotionalLead)
+tempo 140 → 140 (guitarHook)
+tempo 150 → 150 (mainMelody)
+tempo 160 → 160 (guitarSolo)
+tempo 180 → 180 (bluesLicks)
+tempo: 11 exact, 1 ×2/÷2, other []; notes P=0.9925393791853417 R=0.9981884057971016
+voice: expected 10, got [57, 59, 60, 59, 57, 55, 57, 60, 62, 64], P=1.0 R=1.0
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

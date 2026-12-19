@@ -1,0 +1,26 @@
+IPA: 2.6M
+Binary: Non-fat file: build/device/Build/Products/Release-iphoneos/FWord.app/FWord is architecture: arm64
+Bundle ID: app.fword.studio
+Version: 1.0.0 (1)
+MinimumOSVersion: 18.0
+Platform: iphoneos SDK iphoneos18.5
+Files:
+Archive:  ../ci/FWord.ipa
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  12-19-2026 16:06   Payload/
+        0  12-19-2026 16:06   Payload/FWord.app/
+  7960728  12-19-2026 16:06   Payload/FWord.app/FWord
+        0  12-19-2026 16:06   Payload/FWord.app/FWordCore_FWordCore.bundle/
+   143194  12-19-2026 16:06   Payload/FWord.app/FWordCore_FWordCore.bundle/basic-pitch-nmp.bin
+      681  12-19-2026 16:06   Payload/FWord.app/FWordCore_FWordCore.bundle/Info.plist
+    12494  12-19-2026 16:06   Payload/FWord.app/basic-pitch-LICENSE.txt
+    10500  12-19-2026 16:06   Payload/FWord.app/AppIcon60x60@2x.png
+   152255  12-19-2026 16:06   Payload/FWord.app/Assets.car
+    13334  12-19-2026 16:06   Payload/FWord.app/AppIcon76x76@2x~ipad.png
+   889228  12-19-2026 16:06   Payload/FWord.app/Bravura.otf
+     1799  12-19-2026 16:06   Payload/FWord.app/Info.plist
+     4420  12-19-2026 16:06   Payload/FWord.app/Bravura-OFL.txt
+        8  12-19-2026 16:06   Payload/FWord.app/PkgInfo
+---------                     -------
+  9188641                     14 files

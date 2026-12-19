@@ -1,0 +1,1758 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "364BE462-64FB-4DF8-8207-68405537E436",
+      "deviceName" : "iPhone 17 Pro",
+      "modelName" : "iPhone 17 Pro",
+      "osBuildNumber" : "23C54",
+      "osVersion" : "26.2",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "0.11s",
+                  "durationInSeconds" : 0.10773801803588867,
+                  "name" : "testCloudResultIsLabelledAsCloudAI()",
+                  "nodeIdentifier" : "BackendClientTests/testCloudResultIsLabelledAsCloudAI()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests/testCloudResultIsLabelledAsCloudAI",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0031s",
+                  "durationInSeconds" : 0.0030710697174072266,
+                  "name" : "testHealthCheck()",
+                  "nodeIdentifier" : "BackendClientTests/testHealthCheck()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests/testHealthCheck",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.011s",
+                  "durationInSeconds" : 0.011134982109069824,
+                  "name" : "testMalformedSongFallsBackToLocalGenerator()",
+                  "nodeIdentifier" : "BackendClientTests/testMalformedSongFallsBackToLocalGenerator()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests/testMalformedSongFallsBackToLocalGenerator",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.64s",
+                  "durationInSeconds" : 0.6409990787506104,
+                  "name" : "testOfflineFallsBackToLocalGenerator()",
+                  "nodeIdentifier" : "BackendClientTests/testOfflineFallsBackToLocalGenerator()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests/testOfflineFallsBackToLocalGenerator",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.02s",
+                  "durationInSeconds" : 0.019780993461608887,
+                  "name" : "testSendsContractRequestWithBearerToken()",
+                  "nodeIdentifier" : "BackendClientTests/testSendsContractRequestWithBearerToken()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests/testSendsContractRequestWithBearerToken",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.011s",
+                  "durationInSeconds" : 0.0105360746383667,
+                  "name" : "testServerErrorFallsBackToLabelledLocalGenerator()",
+                  "nodeIdentifier" : "BackendClientTests/testServerErrorFallsBackToLabelledLocalGenerator()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests/testServerErrorFallsBackToLabelledLocalGenerator",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "BackendClientTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/BackendClientTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.014s",
+                  "durationInSeconds" : 0.013855934143066406,
+                  "name" : "testFullSongUploadsTheFileAndComposesTheServerNotes()",
+                  "nodeIdentifier" : "TranscriptionAppTests/testFullSongUploadsTheFileAndComposesTheServerNotes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests/testFullSongUploadsTheFileAndComposesTheServerNotes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "49s",
+                  "durationInSeconds" : 49.598576068878174,
+                  "name" : "testImportedWAVIsTranscribedOnDevice()",
+                  "nodeIdentifier" : "TranscriptionAppTests/testImportedWAVIsTranscribedOnDevice()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests/testImportedWAVIsTranscribedOnDevice",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.032s",
+                  "durationInSeconds" : 0.03214001655578613,
+                  "name" : "testLinkSuggestionFillsGenerationSettings()",
+                  "nodeIdentifier" : "TranscriptionAppTests/testLinkSuggestionFillsGenerationSettings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests/testLinkSuggestionFillsGenerationSettings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.018s",
+                  "durationInSeconds" : 0.01810002326965332,
+                  "name" : "testServerTranscriptionErrorsAreShown()",
+                  "nodeIdentifier" : "TranscriptionAppTests/testServerTranscriptionErrorsAreShown()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests/testServerTranscriptionErrorsAreShown",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00082s",
+                  "durationInSeconds" : 0.0008159875869750977,
+                  "name" : "testUnknownSuggestionValuesKeepCurrentSettings()",
+                  "nodeIdentifier" : "TranscriptionAppTests/testUnknownSuggestionValuesKeepCurrentSettings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests/testUnknownSuggestionValuesKeepCurrentSettings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.51s",
+                  "durationInSeconds" : 0.5136419534683228,
+                  "name" : "testUnreadableFileGivesAClearError()",
+                  "nodeIdentifier" : "TranscriptionAppTests/testUnreadableFileGivesAClearError()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests/testUnreadableFileGivesAClearError",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "TranscriptionAppTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests/TranscriptionAppTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "FWordTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        },
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "54s",
+                  "durationInSeconds" : 54.05382299423218,
+                  "name" : "testChordFinder()",
+                  "nodeIdentifier" : "ScreenshotTourTests/testChordFinder()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests/testChordFinder",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1m 58s",
+                  "durationInSeconds" : 118.08006596565247,
+                  "name" : "testChordPadAndChordChange()",
+                  "nodeIdentifier" : "ScreenshotTourTests/testChordPadAndChordChange()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests/testChordPadAndChordChange",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "44s",
+                  "durationInSeconds" : 44.45279395580292,
+                  "name" : "testGenerateModes()",
+                  "nodeIdentifier" : "ScreenshotTourTests/testGenerateModes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests/testGenerateModes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "20s",
+                  "durationInSeconds" : 20.112173080444336,
+                  "name" : "testPlayerInfluence()",
+                  "nodeIdentifier" : "ScreenshotTourTests/testPlayerInfluence()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests/testPlayerInfluence",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "48s",
+                  "durationInSeconds" : 48.32175397872925,
+                  "name" : "testSheetEditor()",
+                  "nodeIdentifier" : "ScreenshotTourTests/testSheetEditor()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests/testSheetEditor",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "3m 11s",
+                  "durationInSeconds" : 191.50277304649353,
+                  "name" : "testTourOfAllPages()",
+                  "nodeIdentifier" : "ScreenshotTourTests/testTourOfAllPages()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests/testTourOfAllPages",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ScreenshotTourTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests/ScreenshotTourTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "FWordUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/FWord/FWordUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Passed"
+        },
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "0.019s",
+                  "durationInSeconds" : 0.018580913543701172,
+                  "name" : "testBadAIOutputIsRepairedOrRejected()",
+                  "nodeIdentifier" : "AIContractTests/testBadAIOutputIsRepairedOrRejected()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AIContractTests/testBadAIOutputIsRepairedOrRejected",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.046s",
+                  "durationInSeconds" : 0.04621398448944092,
+                  "name" : "testExampleEventFromSpecification()",
+                  "nodeIdentifier" : "AIContractTests/testExampleEventFromSpecification()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AIContractTests/testExampleEventFromSpecification",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0022s",
+                  "durationInSeconds" : 0.0022330284118652344,
+                  "name" : "testRequestCarriesPlayableRange()",
+                  "nodeIdentifier" : "AIContractTests/testRequestCarriesPlayableRange()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AIContractTests/testRequestCarriesPlayableRange",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.13s",
+                  "durationInSeconds" : 0.13128399848937988,
+                  "name" : "testRoundTripThroughContract()",
+                  "nodeIdentifier" : "AIContractTests/testRoundTripThroughContract()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AIContractTests/testRoundTripThroughContract",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "AIContractTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AIContractTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "10s",
+                  "durationInSeconds" : 10.902694940567017,
+                  "name" : "testOfflineRenderIsAudibleAndClean()",
+                  "nodeIdentifier" : "AudioTests/testOfflineRenderIsAudibleAndClean()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AudioTests/testOfflineRenderIsAudibleAndClean",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "2s",
+                  "durationInSeconds" : 2.331318974494934,
+                  "name" : "testPitchOfSynthesizedNote()",
+                  "nodeIdentifier" : "AudioTests/testPitchOfSynthesizedNote()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AudioTests/testPitchOfSynthesizedNote",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "5s",
+                  "durationInSeconds" : 5.442471027374268,
+                  "name" : "testScheduleLoopCountInAndGuitarOnly()",
+                  "nodeIdentifier" : "AudioTests/testScheduleLoopCountInAndGuitarOnly()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AudioTests/testScheduleLoopCountInAndGuitarOnly",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "AudioTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/AudioTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "16s",
+                  "durationInSeconds" : 16.18118190765381,
+                  "name" : "testEveryVoicingSoundsTheChordWithTheRightBass()",
+                  "nodeIdentifier" : "ChordTests/testEveryVoicingSoundsTheChordWithTheRightBass()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testEveryVoicingSoundsTheChordWithTheRightBass",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.46s",
+                  "durationInSeconds" : 0.4617159366607666,
+                  "name" : "testFixtureFirstShapes()",
+                  "nodeIdentifier" : "ChordTests/testFixtureFirstShapes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testFixtureFirstShapes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.026s",
+                  "durationInSeconds" : 0.026437044143676758,
+                  "name" : "testFixtureOnNamesNotesAndErrors()",
+                  "nodeIdentifier" : "ChordTests/testFixtureOnNamesNotesAndErrors()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testFixtureOnNamesNotesAndErrors",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.11s",
+                  "durationInSeconds" : 0.1111069917678833,
+                  "name" : "testFixtureShapesAreNamed()",
+                  "nodeIdentifier" : "ChordTests/testFixtureShapesAreNamed()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testFixtureShapesAreNamed",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.21s",
+                  "durationInSeconds" : 0.20848298072814941,
+                  "name" : "testFixtureSymbolsAreRead()",
+                  "nodeIdentifier" : "ChordTests/testFixtureSymbolsAreRead()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testFixtureSymbolsAreRead",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.26s",
+                  "durationInSeconds" : 0.2635068893432617,
+                  "name" : "testFixtureVoicingsAreOffered()",
+                  "nodeIdentifier" : "ChordTests/testFixtureVoicingsAreOffered()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testFixtureVoicingsAreOffered",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.014s",
+                  "durationInSeconds" : 0.014440059661865234,
+                  "name" : "testRequestExamples()",
+                  "nodeIdentifier" : "ChordTests/testRequestExamples()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testRequestExamples",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "9s",
+                  "durationInSeconds" : 9.584580063819885,
+                  "name" : "testSameAnswersAsTheAndroidCore()",
+                  "nodeIdentifier" : "ChordTests/testSameAnswersAsTheAndroidCore()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testSameAnswersAsTheAndroidCore",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0013190507888793945,
+                  "name" : "testShapeStrings()",
+                  "nodeIdentifier" : "ChordTests/testShapeStrings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testShapeStrings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "14s",
+                  "durationInSeconds" : 14.623733043670654,
+                  "name" : "testStrumLetsEveryStringRing()",
+                  "nodeIdentifier" : "ChordTests/testStrumLetsEveryStringRing()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testStrumLetsEveryStringRing",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0012s",
+                  "durationInSeconds" : 0.0011510848999023438,
+                  "name" : "testTooFewNotesHaveNoName()",
+                  "nodeIdentifier" : "ChordTests/testTooFewNotesHaveNoName()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testTooFewNotesHaveNoName",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "8s",
+                  "durationInSeconds" : 8.337695956230164,
+                  "name" : "testVoicingsNameBackToTheTypedChord()",
+                  "nodeIdentifier" : "ChordTests/testVoicingsNameBackToTheTypedChord()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests/testVoicingsNameBackToTheTypedChord",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ChordTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.015s",
+                  "durationInSeconds" : 0.014552950859069824,
+                  "name" : "testAddAndRemoveChords()",
+                  "nodeIdentifier" : "ChordTrackTests/testAddAndRemoveChords()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testAddAndRemoveChords",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.021s",
+                  "durationInSeconds" : 0.020548105239868164,
+                  "name" : "testBadProgressionsAreRejected()",
+                  "nodeIdentifier" : "ChordTrackTests/testBadProgressionsAreRejected()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testBadProgressionsAreRejected",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.018s",
+                  "durationInSeconds" : 0.017513036727905273,
+                  "name" : "testBarEditsKeepTheChordTrackInStep()",
+                  "nodeIdentifier" : "ChordTrackTests/testBarEditsKeepTheChordTrackInStep()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testBarEditsKeepTheChordTrackInStep",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.5s",
+                  "durationInSeconds" : 0.4961889982223511,
+                  "name" : "testBorrowedChordsBringTheirNotes()",
+                  "nodeIdentifier" : "ChordTrackTests/testBorrowedChordsBringTheirNotes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testBorrowedChordsBringTheirNotes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.016s",
+                  "durationInSeconds" : 0.01585209369659424,
+                  "name" : "testChangeAllMatchingChordsAndProgression()",
+                  "nodeIdentifier" : "ChordTrackTests/testChangeAllMatchingChordsAndProgression()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChangeAllMatchingChordsAndProgression",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0043s",
+                  "durationInSeconds" : 0.004299044609069824,
+                  "name" : "testChordChangeMovesNotesTheShortestWay()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordChangeMovesNotesTheShortestWay()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordChangeMovesNotesTheShortestWay",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0045s",
+                  "durationInSeconds" : 0.004536986351013184,
+                  "name" : "testChordChangeOnlyTouchesNotesUnderThatChord()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordChangeOnlyTouchesNotesUnderThatChord()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordChangeOnlyTouchesNotesUnderThatChord",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.024s",
+                  "durationInSeconds" : 0.023867011070251465,
+                  "name" : "testChordChangeToABorrowedChordAndKeepOption()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordChangeToABorrowedChordAndKeepOption()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordChangeToABorrowedChordAndKeepOption",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.01s",
+                  "durationInSeconds" : 0.010087013244628906,
+                  "name" : "testChordInfoSuffixBassAndTransposition()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordInfoSuffixBassAndTransposition()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordInfoSuffixBassAndTransposition",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "3s",
+                  "durationInSeconds" : 3.2124569416046143,
+                  "name" : "testChordPadPlaysUnderTheGuitar()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordPadPlaysUnderTheGuitar()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordPadPlaysUnderTheGuitar",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00075s",
+                  "durationInSeconds" : 0.0007470846176147461,
+                  "name" : "testChordPerBar()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordPerBar()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordPerBar",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00061s",
+                  "durationInSeconds" : 0.0006099939346313477,
+                  "name" : "testChordRootsAreSpelledForTheKey()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordRootsAreSpelledForTheKey()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordRootsAreSpelledForTheKey",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0067s",
+                  "durationInSeconds" : 0.006658077239990234,
+                  "name" : "testChordScaleBorrowsNotesWithTheSameLetter()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordScaleBorrowsNotesWithTheSameLetter()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordScaleBorrowsNotesWithTheSameLetter",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0078s",
+                  "durationInSeconds" : 0.007794976234436035,
+                  "name" : "testChordSymbolsSitOverTheirBeats()",
+                  "nodeIdentifier" : "ChordTrackTests/testChordSymbolsSitOverTheirBeats()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testChordSymbolsSitOverTheirBeats",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.014s",
+                  "durationInSeconds" : 0.013839960098266602,
+                  "name" : "testContractCarriesChords()",
+                  "nodeIdentifier" : "ChordTrackTests/testContractCarriesChords()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testContractCarriesChords",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.07s",
+                  "durationInSeconds" : 0.06967401504516602,
+                  "name" : "testDiatonicPadsAndRomanNumerals()",
+                  "nodeIdentifier" : "ChordTrackTests/testDiatonicPadsAndRomanNumerals()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testDiatonicPadsAndRomanNumerals",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00049s",
+                  "durationInSeconds" : 0.0004869699478149414,
+                  "name" : "testDuplicatingBarsInsideALongChordKeepsItsTail()",
+                  "nodeIdentifier" : "ChordTrackTests/testDuplicatingBarsInsideALongChordKeepsItsTail()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testDuplicatingBarsInsideALongChordKeepsItsTail",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.9s",
+                  "durationInSeconds" : 0.9044380187988281,
+                  "name" : "testGeneratorFollowsTheChosenChords()",
+                  "nodeIdentifier" : "ChordTrackTests/testGeneratorFollowsTheChosenChords()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testGeneratorFollowsTheChosenChords",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.044s",
+                  "durationInSeconds" : 0.04444599151611328,
+                  "name" : "testGeneratorWritesItsChordsAndPlannedChordsMatch()",
+                  "nodeIdentifier" : "ChordTrackTests/testGeneratorWritesItsChordsAndPlannedChordsMatch()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testGeneratorWritesItsChordsAndPlannedChordsMatch",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.034s",
+                  "durationInSeconds" : 0.033735036849975586,
+                  "name" : "testMIDIKeepsChords()",
+                  "nodeIdentifier" : "ChordTrackTests/testMIDIKeepsChords()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testMIDIKeepsChords",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0017470121383666992,
+                  "name" : "testModesKeepTheirNoteNames()",
+                  "nodeIdentifier" : "ChordTrackTests/testModesKeepTheirNoteNames()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testModesKeepTheirNoteNames",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.011s",
+                  "durationInSeconds" : 0.01076197624206543,
+                  "name" : "testMusicXMLHarmonyFromOtherAppsIsRead()",
+                  "nodeIdentifier" : "ChordTrackTests/testMusicXMLHarmonyFromOtherAppsIsRead()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testMusicXMLHarmonyFromOtherAppsIsRead",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.03s",
+                  "durationInSeconds" : 0.030318021774291992,
+                  "name" : "testMusicXMLKeepsChords()",
+                  "nodeIdentifier" : "ChordTrackTests/testMusicXMLKeepsChords()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testMusicXMLKeepsChords",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.005s",
+                  "durationInSeconds" : 0.004974007606506348,
+                  "name" : "testPadVoicingIsCloseAndLeadsSmoothly()",
+                  "nodeIdentifier" : "ChordTrackTests/testPadVoicingIsCloseAndLeadsSmoothly()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testPadVoicingIsCloseAndLeadsSmoothly",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.011s",
+                  "durationInSeconds" : 0.01144099235534668,
+                  "name" : "testProgressionIsReadBackFromTheChordTrack()",
+                  "nodeIdentifier" : "ChordTrackTests/testProgressionIsReadBackFromTheChordTrack()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testProgressionIsReadBackFromTheChordTrack",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0017230510711669922,
+                  "name" : "testProgressionLayoutRepeatsAndMerges()",
+                  "nodeIdentifier" : "ChordTrackTests/testProgressionLayoutRepeatsAndMerges()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testProgressionLayoutRepeatsAndMerges",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.019s",
+                  "durationInSeconds" : 0.01933908462524414,
+                  "name" : "testProgressionMovesWithTheKey()",
+                  "nodeIdentifier" : "ChordTrackTests/testProgressionMovesWithTheKey()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testProgressionMovesWithTheKey",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.35s",
+                  "durationInSeconds" : 0.3531160354614258,
+                  "name" : "testRomanNumeralOfAnyChord()",
+                  "nodeIdentifier" : "ChordTrackTests/testRomanNumeralOfAnyChord()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testRomanNumeralOfAnyChord",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.2s",
+                  "durationInSeconds" : 0.2025279998779297,
+                  "name" : "testRomanNumeralsResolve()",
+                  "nodeIdentifier" : "ChordTrackTests/testRomanNumeralsResolve()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testRomanNumeralsResolve",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.041s",
+                  "durationInSeconds" : 0.041323065757751465,
+                  "name" : "testSongsSavedWithoutChordsStillOpen()",
+                  "nodeIdentifier" : "ChordTrackTests/testSongsSavedWithoutChordsStillOpen()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testSongsSavedWithoutChordsStillOpen",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0019s",
+                  "durationInSeconds" : 0.0019170045852661133,
+                  "name" : "testValidatorAcceptsBorrowedChordTones()",
+                  "nodeIdentifier" : "ChordTrackTests/testValidatorAcceptsBorrowedChordTones()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests/testValidatorAcceptsBorrowedChordTones",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ChordTrackTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ChordTrackTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "6s",
+                  "durationInSeconds" : 6.351830959320068,
+                  "name" : "testBeginnerGetsNoOrnamentsAndEverySettingIsValid()",
+                  "nodeIdentifier" : "DangdutTests/testBeginnerGetsNoOrnamentsAndEverySettingIsValid()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testBeginnerGetsNoOrnamentsAndEverySettingIsValid",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1s",
+                  "durationInSeconds" : 1.8998439311981201,
+                  "name" : "testCengkokIsADangdutHabit()",
+                  "nodeIdentifier" : "DangdutTests/testCengkokIsADangdutHabit()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testCengkokIsADangdutHabit",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.39s",
+                  "durationInSeconds" : 0.3900970220565796,
+                  "name" : "testCengkokIsPlayedAsHammerOnAndPullOff()",
+                  "nodeIdentifier" : "DangdutTests/testCengkokIsPlayedAsHammerOnAndPullOff()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testCengkokIsPlayedAsHammerOnAndPullOff",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.021s",
+                  "durationInSeconds" : 0.02117908000946045,
+                  "name" : "testChordsAreTheDangdutCadence()",
+                  "nodeIdentifier" : "DangdutTests/testChordsAreTheDangdutCadence()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testChordsAreTheDangdutCadence",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0044s",
+                  "durationInSeconds" : 0.004387974739074707,
+                  "name" : "testDangdutWordsAndArtists()",
+                  "nodeIdentifier" : "DangdutTests/testDangdutWordsAndArtists()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testDangdutWordsAndArtists",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.34s",
+                  "durationInSeconds" : 0.33727800846099854,
+                  "name" : "testMelodyUsesTheAugmentedSecondAndCengkok()",
+                  "nodeIdentifier" : "DangdutTests/testMelodyUsesTheAugmentedSecondAndCengkok()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testMelodyUsesTheAugmentedSecondAndCengkok",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0069s",
+                  "durationInSeconds" : 0.006923079490661621,
+                  "name" : "testTheUsersShortsLinkFindsDangdut()",
+                  "nodeIdentifier" : "DangdutTests/testTheUsersShortsLinkFindsDangdut()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests/testTheUsersShortsLinkFindsDangdut",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "DangdutTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/DangdutTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.00062s",
+                  "durationInSeconds" : 0.0006150007247924805,
+                  "name" : "testStaffStepsGiveSoundingPitchesInTheKey()",
+                  "nodeIdentifier" : "EditorGeometryTests/testStaffStepsGiveSoundingPitchesInTheKey()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorGeometryTests/testStaffStepsGiveSoundingPitchesInTheKey",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.012s",
+                  "durationInSeconds" : 0.011697053909301758,
+                  "name" : "testTickForXInvertsTheLayout()",
+                  "nodeIdentifier" : "EditorGeometryTests/testTickForXInvertsTheLayout()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorGeometryTests/testTickForXInvertsTheLayout",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "EditorGeometryTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorGeometryTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0093s",
+                  "durationInSeconds" : 0.009250044822692871,
+                  "name" : "testInsertDeleteAndMove()",
+                  "nodeIdentifier" : "EditorTests/testInsertDeleteAndMove()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testInsertDeleteAndMove",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0076s",
+                  "durationInSeconds" : 0.007558941841125488,
+                  "name" : "testInvalidFretRejected()",
+                  "nodeIdentifier" : "EditorTests/testInvalidFretRejected()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testInvalidFretRejected",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0076s",
+                  "durationInSeconds" : 0.007557988166809082,
+                  "name" : "testMonophonyIsEnforced()",
+                  "nodeIdentifier" : "EditorTests/testMonophonyIsEnforced()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testMonophonyIsEnforced",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.013s",
+                  "durationInSeconds" : 0.013296961784362793,
+                  "name" : "testRetuneRemapsAllNotes()",
+                  "nodeIdentifier" : "EditorTests/testRetuneRemapsAllNotes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testRetuneRemapsAllNotes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0089s",
+                  "durationInSeconds" : 0.008862972259521484,
+                  "name" : "testScoreEditChangesTab()",
+                  "nodeIdentifier" : "EditorTests/testScoreEditChangesTab()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testScoreEditChangesTab",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0079s",
+                  "durationInSeconds" : 0.007930994033813477,
+                  "name" : "testTabEditChangesScorePitch()",
+                  "nodeIdentifier" : "EditorTests/testTabEditChangesScorePitch()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testTabEditChangesScorePitch",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.011s",
+                  "durationInSeconds" : 0.010535001754760742,
+                  "name" : "testTechniqueRules()",
+                  "nodeIdentifier" : "EditorTests/testTechniqueRules()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testTechniqueRules",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0072s",
+                  "durationInSeconds" : 0.007243990898132324,
+                  "name" : "testUndoRedo()",
+                  "nodeIdentifier" : "EditorTests/testUndoRedo()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests/testUndoRedo",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "EditorTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/EditorTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.02s",
+                  "durationInSeconds" : 0.01969003677368164,
+                  "name" : "testMIDIRoundTrip()",
+                  "nodeIdentifier" : "ExportTests/testMIDIRoundTrip()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ExportTests/testMIDIRoundTrip",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.026s",
+                  "durationInSeconds" : 0.025916099548339844,
+                  "name" : "testMusicXMLIsWellFormedAndComplete()",
+                  "nodeIdentifier" : "ExportTests/testMusicXMLIsWellFormedAndComplete()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ExportTests/testMusicXMLIsWellFormedAndComplete",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1s",
+                  "durationInSeconds" : 1.1768269538879395,
+                  "name" : "testWAVHeaderAndLength()",
+                  "nodeIdentifier" : "ExportTests/testWAVHeaderAndLength()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ExportTests/testWAVHeaderAndLength",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ExportTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/ExportTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.001277923583984375,
+                  "name" : "testBlankSheetAndTypingFretsIntoTab()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testBlankSheetAndTypingFretsIntoTab()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testBlankSheetAndTypingFretsIntoTab",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0066s",
+                  "durationInSeconds" : 0.006576061248779297,
+                  "name" : "testCopyPasteBarsAndGrowingTheSong()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testCopyPasteBarsAndGrowingTheSong()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testCopyPasteBarsAndGrowingTheSong",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0078s",
+                  "durationInSeconds" : 0.007813096046447754,
+                  "name" : "testDragGroupIsOneUndoStep()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testDragGroupIsOneUndoStep()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testDragGroupIsOneUndoStep",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.012s",
+                  "durationInSeconds" : 0.01232302188873291,
+                  "name" : "testDuplicateInsertAndDeleteBarsKeepSectionsConsistent()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testDuplicateInsertAndDeleteBarsKeepSectionsConsistent()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testDuplicateInsertAndDeleteBarsKeepSectionsConsistent",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.024s",
+                  "durationInSeconds" : 0.024417996406555176,
+                  "name" : "testEditedSongSurvivesMusicXMLRoundTrip()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testEditedSongSurvivesMusicXMLRoundTrip()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testEditedSongSurvivesMusicXMLRoundTrip",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.027s",
+                  "durationInSeconds" : 0.027212977409362793,
+                  "name" : "testKeyMeterAndGuitarChanges()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testKeyMeterAndGuitarChanges()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testKeyMeterAndGuitarChanges",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00082s",
+                  "durationInSeconds" : 0.0008249282836914062,
+                  "name" : "testMoveSelectionTogether()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testMoveSelectionTogether()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testMoveSelectionTogether",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00071s",
+                  "durationInSeconds" : 0.0007110834121704102,
+                  "name" : "testOverwritingDuration()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testOverwritingDuration()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testOverwritingDuration",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.011s",
+                  "durationInSeconds" : 0.010586977005004883,
+                  "name" : "testTransposeAndScaleStepsOnASelection()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testTransposeAndScaleStepsOnASelection()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testTransposeAndScaleStepsOnASelection",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00091s",
+                  "durationInSeconds" : 0.0009139776229858398,
+                  "name" : "testWritingInsideASoundingNoteShortensItAndFitsBeforeTheNext()",
+                  "nodeIdentifier" : "FlexibleEditingTests/testWritingInsideASoundingNoteShortensItAndFitsBeforeTheNext()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests/testWritingInsideASoundingNoteShortensItAndFitsBeforeTheNext",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "FlexibleEditingTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FlexibleEditingTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0072s",
+                  "durationInSeconds" : 0.007205009460449219,
+                  "name" : "testAdvancedPartsStayInTheMiddleOfTheNeck()",
+                  "nodeIdentifier" : "FretboardMapperTests/testAdvancedPartsStayInTheMiddleOfTheNeck()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testAdvancedPartsStayInTheMiddleOfTheNeck",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0014s",
+                  "durationInSeconds" : 0.0014190673828125,
+                  "name" : "testBeginnerPrefersLowPositions()",
+                  "nodeIdentifier" : "FretboardMapperTests/testBeginnerPrefersLowPositions()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testBeginnerPrefersLowPositions",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00075s",
+                  "durationInSeconds" : 0.0007500648498535156,
+                  "name" : "testCapoAndAlternateTunings()",
+                  "nodeIdentifier" : "FretboardMapperTests/testCapoAndAlternateTunings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testCapoAndAlternateTunings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0011s",
+                  "durationInSeconds" : 0.0010600090026855469,
+                  "name" : "testEveryCandidateProducesThePitch()",
+                  "nodeIdentifier" : "FretboardMapperTests/testEveryCandidateProducesThePitch()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testEveryCandidateProducesThePitch",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00095s",
+                  "durationInSeconds" : 0.000946044921875,
+                  "name" : "testImpossibleTechniquesAreRemoved()",
+                  "nodeIdentifier" : "FretboardMapperTests/testImpossibleTechniquesAreRemoved()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testImpossibleTechniquesAreRemoved",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0018s",
+                  "durationInSeconds" : 0.00177001953125,
+                  "name" : "testLegatoTechniquesStayOnOneString()",
+                  "nodeIdentifier" : "FretboardMapperTests/testLegatoTechniquesStayOnOneString()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testLegatoTechniquesStayOnOneString",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00048s",
+                  "durationInSeconds" : 0.0004769563674926758,
+                  "name" : "testOutOfRangeIsFoldedByOctave()",
+                  "nodeIdentifier" : "FretboardMapperTests/testOutOfRangeIsFoldedByOctave()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testOutOfRangeIsFoldedByOctave",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0029s",
+                  "durationInSeconds" : 0.002856016159057617,
+                  "name" : "testScaleRunStaysInPosition()",
+                  "nodeIdentifier" : "FretboardMapperTests/testScaleRunStaysInPosition()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testScaleRunStaysInPosition",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00049s",
+                  "durationInSeconds" : 0.0004930496215820312,
+                  "name" : "testStandardTuningStrings()",
+                  "nodeIdentifier" : "FretboardMapperTests/testStandardTuningStrings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testStandardTuningStrings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.002s",
+                  "durationInSeconds" : 0.002043008804321289,
+                  "name" : "testTwoOctaveRunShiftsPositionFewTimes()",
+                  "nodeIdentifier" : "FretboardMapperTests/testTwoOctaveRunShiftsPositionFewTimes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests/testTwoOctaveRunShiftsPositionFewTimes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "FretboardMapperTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/FretboardMapperTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.25s",
+                  "durationInSeconds" : 0.24747300148010254,
+                  "name" : "testBeginnerIsSimpler()",
+                  "nodeIdentifier" : "GeneratorTests/testBeginnerIsSimpler()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testBeginnerIsSimpler",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.049s",
+                  "durationInSeconds" : 0.04887998104095459,
+                  "name" : "testCapoUpToTwelveAndCustomTuning()",
+                  "nodeIdentifier" : "GeneratorTests/testCapoUpToTwelveAndCustomTuning()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testCapoUpToTwelveAndCustomTuning",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.34s",
+                  "durationInSeconds" : 0.3365299701690674,
+                  "name" : "testCustomLengthsAndExtremeTempos()",
+                  "nodeIdentifier" : "GeneratorTests/testCustomLengthsAndExtremeTempos()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testCustomLengthsAndExtremeTempos",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00098s",
+                  "durationInSeconds" : 0.0009839534759521484,
+                  "name" : "testDefaultScaleIsSevenNoteMinor()",
+                  "nodeIdentifier" : "GeneratorTests/testDefaultScaleIsSevenNoteMinor()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testDefaultScaleIsSevenNoteMinor",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "11s",
+                  "durationInSeconds" : 11.710807085037231,
+                  "name" : "testEveryGenreMoodStyleCombination()",
+                  "nodeIdentifier" : "GeneratorTests/testEveryGenreMoodStyleCombination()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testEveryGenreMoodStyleCombination",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0078s",
+                  "durationInSeconds" : 0.007777094841003418,
+                  "name" : "testLabelledAsLocalNotAI()",
+                  "nodeIdentifier" : "GeneratorTests/testLabelledAsLocalNotAI()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testLabelledAsLocalNotAI",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.12s",
+                  "durationInSeconds" : 0.11852395534515381,
+                  "name" : "testMelodyStaysInKeyMostly()",
+                  "nodeIdentifier" : "GeneratorTests/testMelodyStaysInKeyMostly()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testMelodyStaysInKeyMostly",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.34s",
+                  "durationInSeconds" : 0.3369870185852051,
+                  "name" : "testNaturalMinorDominantUsesLeadingTone()",
+                  "nodeIdentifier" : "GeneratorTests/testNaturalMinorDominantUsesLeadingTone()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testNaturalMinorDominantUsesLeadingTone",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.66s",
+                  "durationInSeconds" : 0.6629989147186279,
+                  "name" : "testPentatonicGetsWeakBeatPassingTones()",
+                  "nodeIdentifier" : "GeneratorTests/testPentatonicGetsWeakBeatPassingTones()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testPentatonicGetsWeakBeatPassingTones",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00071s",
+                  "durationInSeconds" : 0.0007090568542480469,
+                  "name" : "testRequestValidation()",
+                  "nodeIdentifier" : "GeneratorTests/testRequestValidation()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testRequestValidation",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00072s",
+                  "durationInSeconds" : 0.0007200241088867188,
+                  "name" : "testSectionStructure()",
+                  "nodeIdentifier" : "GeneratorTests/testSectionStructure()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testSectionStructure",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.025s",
+                  "durationInSeconds" : 0.02544105052947998,
+                  "name" : "testSeedIsDeterministicAndSeedsDiffer()",
+                  "nodeIdentifier" : "GeneratorTests/testSeedIsDeterministicAndSeedsDiffer()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests/testSeedIsDeterministicAndSeedsDiffer",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "GeneratorTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GeneratorTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "children" : [
+                        {
+                          "name" : "Test skipped - Set FWORD_GUITARSET to a folder made by eval/guitarset/prepare.py to run the GuitarSet benchmark.",
+                          "nodeType" : "Failure Message",
+                          "result" : "Skipped"
+                        }
+                      ],
+                      "duration" : "0.028s",
+                      "durationInSeconds" : 0.028306007385253906,
+                      "name" : "Retry 1",
+                      "nodeIdentifier" : "1",
+                      "nodeType" : "Repetition",
+                      "result" : "Skipped"
+                    }
+                  ],
+                  "duration" : "0.028s",
+                  "durationInSeconds" : 0.028306007385253906,
+                  "name" : "testRunGuitarSet()",
+                  "nodeIdentifier" : "GuitarSetEvalTests/testRunGuitarSet()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarSetEvalTests/testRunGuitarSet",
+                  "nodeType" : "Test Case",
+                  "result" : "Skipped"
+                }
+              ],
+              "name" : "GuitarSetEvalTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarSetEvalTests",
+              "nodeType" : "Test Suite",
+              "result" : "Skipped"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "7s",
+                  "durationInSeconds" : 7.326902985572815,
+                  "name" : "testDriveAddsHarmonicsButKeepsTheFundamental()",
+                  "nodeIdentifier" : "GuitarToneTests/testDriveAddsHarmonicsButKeepsTheFundamental()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testDriveAddsHarmonicsButKeepsTheFundamental",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "4s",
+                  "durationInSeconds" : 4.688802003860474,
+                  "name" : "testDrivenHighNotesDoNotAlias()",
+                  "nodeIdentifier" : "GuitarToneTests/testDrivenHighNotesDoNotAlias()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testDrivenHighNotesDoNotAlias",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00054s",
+                  "durationInSeconds" : 0.0005379915237426758,
+                  "name" : "testEachGuitarTypePlaysWithItsOwnVoice()",
+                  "nodeIdentifier" : "GuitarToneTests/testEachGuitarTypePlaysWithItsOwnVoice()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testEachGuitarTypePlaysWithItsOwnVoice",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "10s",
+                  "durationInSeconds" : 10.946165084838867,
+                  "name" : "testHighNotesSustainOnEveryVoice()",
+                  "nodeIdentifier" : "GuitarToneTests/testHighNotesSustainOnEveryVoice()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testHighNotesSustainOnEveryVoice",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "7s",
+                  "durationInSeconds" : 7.31281304359436,
+                  "name" : "testOverdriveAndDistortionAreClearlyDrivenNotClean()",
+                  "nodeIdentifier" : "GuitarToneTests/testOverdriveAndDistortionAreClearlyDrivenNotClean()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testOverdriveAndDistortionAreClearlyDrivenNotClean",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00083s",
+                  "durationInSeconds" : 0.0008329153060913086,
+                  "name" : "testSoftLimiterIsTransparentBelowItsKnee()",
+                  "nodeIdentifier" : "GuitarToneTests/testSoftLimiterIsTransparentBelowItsKnee()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testSoftLimiterIsTransparentBelowItsKnee",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "22s",
+                  "durationInSeconds" : 22.793367981910706,
+                  "name" : "testVoicesHaveSimilarLoudness()",
+                  "nodeIdentifier" : "GuitarToneTests/testVoicesHaveSimilarLoudness()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests/testVoicesHaveSimilarLoudness",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "GuitarToneTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/GuitarToneTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.77s",
+                  "durationInSeconds" : 0.7719240188598633,
+                  "name" : "testBluesPopSoulLeavesMoreSpace()",
+                  "nodeIdentifier" : "InfluenceTests/testBluesPopSoulLeavesMoreSpace()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testBluesPopSoulLeavesMoreSpace",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1s",
+                  "durationInSeconds" : 1.8975980281829834,
+                  "name" : "testCascadingPentatonicUsesSextupletRunsInsideTheScale()",
+                  "nodeIdentifier" : "InfluenceTests/testCascadingPentatonicUsesSextupletRunsInsideTheScale()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testCascadingPentatonicUsesSextupletRunsInsideTheScale",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "4s",
+                  "durationInSeconds" : 4.446447968482971,
+                  "name" : "testEveryInfluenceIsValidAtEveryDifficultyAndSetting()",
+                  "nodeIdentifier" : "InfluenceTests/testEveryInfluenceIsValidAtEveryDifficultyAndSetting()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testEveryInfluenceIsValidAtEveryDifficultyAndSetting",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.012s",
+                  "durationInSeconds" : 0.012440085411071777,
+                  "name" : "testInfluenceIsOptionalInSavedRequestsAndSentAsAnIdOnly()",
+                  "nodeIdentifier" : "InfluenceTests/testInfluenceIsOptionalInSavedRequestsAndSentAsAnIdOnly()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testInfluenceIsOptionalInSavedRequestsAndSentAsAnIdOnly",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.92s",
+                  "durationInSeconds" : 0.9173740148544312,
+                  "name" : "testJazzGospelUsesTripletsAndEnclosures()",
+                  "nodeIdentifier" : "InfluenceTests/testJazzGospelUsesTripletsAndEnclosures()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testJazzGospelUsesTripletsAndEnclosures",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1s",
+                  "durationInSeconds" : 1.8027420043945312,
+                  "name" : "testModernBluesRockRepeatsFastPatterns()",
+                  "nodeIdentifier" : "InfluenceTests/testModernBluesRockRepeatsFastPatterns()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testModernBluesRockRepeatsFastPatterns",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1s",
+                  "durationInSeconds" : 1.709839105606079,
+                  "name" : "testProgShredPlaysMoreFastScaleSequences()",
+                  "nodeIdentifier" : "InfluenceTests/testProgShredPlaysMoreFastScaleSequences()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testProgShredPlaysMoreFastScaleSequences",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1s",
+                  "durationInSeconds" : 1.5256900787353516,
+                  "name" : "testPsychedelicBluesBendsBigAndOften()",
+                  "nodeIdentifier" : "InfluenceTests/testPsychedelicBluesBendsBigAndOften()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testPsychedelicBluesBendsBigAndOften",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00087s",
+                  "durationInSeconds" : 0.0008660554885864258,
+                  "name" : "testSuggestionsKeepTheUsersTonicLengthAndDifficulty()",
+                  "nodeIdentifier" : "InfluenceTests/testSuggestionsKeepTheUsersTonicLengthAndDifficulty()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests/testSuggestionsKeepTheUsersTonicLengthAndDifficulty",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "InfluenceTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/InfluenceTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0055s",
+                  "durationInSeconds" : 0.005460023880004883,
+                  "name" : "testCaptionWithHashtagsAndKey()",
+                  "nodeIdentifier" : "LinkStyleTests/testCaptionWithHashtagsAndKey()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testCaptionWithHashtagsAndKey",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0084s",
+                  "durationInSeconds" : 0.008366942405700684,
+                  "name" : "testExplicitKeyTempoAndTime()",
+                  "nodeIdentifier" : "LinkStyleTests/testExplicitKeyTempoAndTime()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testExplicitKeyTempoAndTime",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0032s",
+                  "durationInSeconds" : 0.003226041793823242,
+                  "name" : "testGenreWordBeatsTheArtistList()",
+                  "nodeIdentifier" : "LinkStyleTests/testGenreWordBeatsTheArtistList()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testGenreWordBeatsTheArtistList",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.001s",
+                  "durationInSeconds" : 0.001043081283569336,
+                  "name" : "testIdentifiesSupportedLinks()",
+                  "nodeIdentifier" : "LinkStyleTests/testIdentifiesSupportedLinks()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testIdentifiesSupportedLinks",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.001280069351196289,
+                  "name" : "testIndonesianDescription()",
+                  "nodeIdentifier" : "LinkStyleTests/testIndonesianDescription()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testIndonesianDescription",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0009s",
+                  "durationInSeconds" : 0.0009011030197143555,
+                  "name" : "testIndonesianTitleWithoutAFalseKey()",
+                  "nodeIdentifier" : "LinkStyleTests/testIndonesianTitleWithoutAFalseKey()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testIndonesianTitleWithoutAFalseKey",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.002s",
+                  "durationInSeconds" : 0.001961946487426758,
+                  "name" : "testInfluenceAppliedWithOverrides()",
+                  "nodeIdentifier" : "LinkStyleTests/testInfluenceAppliedWithOverrides()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testInfluenceAppliedWithOverrides",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0021s",
+                  "durationInSeconds" : 0.0021039247512817383,
+                  "name" : "testLofiAndNeoSoul()",
+                  "nodeIdentifier" : "LinkStyleTests/testLofiAndNeoSoul()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testLofiAndNeoSoul",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0013480186462402344,
+                  "name" : "testNothingToGoOn()",
+                  "nodeIdentifier" : "LinkStyleTests/testNothingToGoOn()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testNothingToGoOn",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0016820430755615234,
+                  "name" : "testParsesOEmbed()",
+                  "nodeIdentifier" : "LinkStyleTests/testParsesOEmbed()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testParsesOEmbed",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0025s",
+                  "durationInSeconds" : 0.002496004104614258,
+                  "name" : "testPlayerNameSetsTheInfluence()",
+                  "nodeIdentifier" : "LinkStyleTests/testPlayerNameSetsTheInfluence()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testPlayerNameSetsTheInfluence",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00061s",
+                  "durationInSeconds" : 0.0006120204925537109,
+                  "name" : "testRefusesOtherLinks()",
+                  "nodeIdentifier" : "LinkStyleTests/testRefusesOtherLinks()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests/testRefusesOtherLinks",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "LinkStyleTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/LinkStyleTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0042s",
+                  "durationInSeconds" : 0.0041849613189697266,
+                  "name" : "testAccidentalsAndTriplets()",
+                  "nodeIdentifier" : "NotationLayoutTests/testAccidentalsAndTriplets()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/NotationLayoutTests/testAccidentalsAndTriplets",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.9s",
+                  "durationInSeconds" : 0.8990590572357178,
+                  "name" : "testMeasuresAreFullAndEveryNoteIsShown()",
+                  "nodeIdentifier" : "NotationLayoutTests/testMeasuresAreFullAndEveryNoteIsShown()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/NotationLayoutTests/testMeasuresAreFullAndEveryNoteIsShown",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.01s",
+                  "durationInSeconds" : 0.010136961936950684,
+                  "name" : "testPlayheadIsMonotonic()",
+                  "nodeIdentifier" : "NotationLayoutTests/testPlayheadIsMonotonic()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/NotationLayoutTests/testPlayheadIsMonotonic",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00062s",
+                  "durationInSeconds" : 0.0006159543991088867,
+                  "name" : "testTieAcrossBarline()",
+                  "nodeIdentifier" : "NotationLayoutTests/testTieAcrossBarline()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/NotationLayoutTests/testTieAcrossBarline",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "NotationLayoutTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/NotationLayoutTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.007s",
+                  "durationInSeconds" : 0.007025003433227539,
+                  "name" : "testCompressedMusicXML()",
+                  "nodeIdentifier" : "SheetImportTests/testCompressedMusicXML()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testCompressedMusicXML",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0035s",
+                  "durationInSeconds" : 0.0034979581832885742,
+                  "name" : "testGuitarProStyleTabKeepsFileFingeringsAndTechniques()",
+                  "nodeIdentifier" : "SheetImportTests/testGuitarProStyleTabKeepsFileFingeringsAndTechniques()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testGuitarProStyleTabKeepsFileFingeringsAndTechniques",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0084s",
+                  "durationInSeconds" : 0.008360028266906738,
+                  "name" : "testInflateMatchesZlib()",
+                  "nodeIdentifier" : "SheetImportTests/testInflateMatchesZlib()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testInflateMatchesZlib",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.037s",
+                  "durationInSeconds" : 0.037165045738220215,
+                  "name" : "testLongSheetsAreAllowedPastTheGeneratorLimit()",
+                  "nodeIdentifier" : "SheetImportTests/testLongSheetsAreAllowedPastTheGeneratorLimit()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testLongSheetsAreAllowedPastTheGeneratorLimit",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0024s",
+                  "durationInSeconds" : 0.002404928207397461,
+                  "name" : "testMIDIBelowStandardTuningUsesDropD()",
+                  "nodeIdentifier" : "SheetImportTests/testMIDIBelowStandardTuningUsesDropD()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testMIDIBelowStandardTuningUsesDropD",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.15s",
+                  "durationInSeconds" : 0.15335404872894287,
+                  "name" : "testMIDIRoundTrip()",
+                  "nodeIdentifier" : "SheetImportTests/testMIDIRoundTrip()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testMIDIRoundTrip",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0054s",
+                  "durationInSeconds" : 0.005442976951599121,
+                  "name" : "testMuseScoreStyleFixture()",
+                  "nodeIdentifier" : "SheetImportTests/testMuseScoreStyleFixture()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testMuseScoreStyleFixture",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.25s",
+                  "durationInSeconds" : 0.24628901481628418,
+                  "name" : "testMusicXMLRoundTripKeepsNotesFingeringsAndTechniques()",
+                  "nodeIdentifier" : "SheetImportTests/testMusicXMLRoundTripKeepsNotesFingeringsAndTechniques()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testMusicXMLRoundTripKeepsNotesFingeringsAndTechniques",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.075s",
+                  "durationInSeconds" : 0.07520902156829834,
+                  "name" : "testNotationAnOctaveAboveTheTabIsCorrectedFromTheTab()",
+                  "nodeIdentifier" : "SheetImportTests/testNotationAnOctaveAboveTheTabIsCorrectedFromTheTab()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testNotationAnOctaveAboveTheTabIsCorrectedFromTheTab",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0023s",
+                  "durationInSeconds" : 0.002303004264831543,
+                  "name" : "testPlayedInMIDIIsQuantizedAndChordsReduced()",
+                  "nodeIdentifier" : "SheetImportTests/testPlayedInMIDIIsQuantizedAndChordsReduced()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testPlayedInMIDIIsQuantizedAndChordsReduced",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.04s",
+                  "durationInSeconds" : 0.03989994525909424,
+                  "name" : "testRoundTripWithCapoDropDCompoundMeterAndTechniques()",
+                  "nodeIdentifier" : "SheetImportTests/testRoundTripWithCapoDropDCompoundMeterAndTechniques()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testRoundTripWithCapoDropDCompoundMeterAndTechniques",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.01s",
+                  "durationInSeconds" : 0.010161042213439941,
+                  "name" : "testUnsupportedAndBrokenFilesExplainThemselves()",
+                  "nodeIdentifier" : "SheetImportTests/testUnsupportedAndBrokenFilesExplainThemselves()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests/testUnsupportedAndBrokenFilesExplainThemselves",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "SheetImportTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/SheetImportTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.00044s",
+                  "durationInSeconds" : 0.00044405460357666016,
+                  "name" : "testKeySignatures()",
+                  "nodeIdentifier" : "TheoryTests/testKeySignatures()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/TheoryTests/testKeySignatures",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0004s",
+                  "durationInSeconds" : 0.0004010200500488281,
+                  "name" : "testScales()",
+                  "nodeIdentifier" : "TheoryTests/testScales()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/TheoryTests/testScales",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0015s",
+                  "durationInSeconds" : 0.0014829635620117188,
+                  "name" : "testSpellingInKeys()",
+                  "nodeIdentifier" : "TheoryTests/testSpellingInKeys()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/TheoryTests/testSpellingInKeys",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00049s",
+                  "durationInSeconds" : 0.0004850625991821289,
+                  "name" : "testTimeSignatures()",
+                  "nodeIdentifier" : "TheoryTests/testTimeSignatures()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/TheoryTests/testTimeSignatures",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "TheoryTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests/TheoryTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "FWordCoreTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/FWordCore/FWordCoreTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "FWord",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}
